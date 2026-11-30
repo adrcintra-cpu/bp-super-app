@@ -298,32 +298,62 @@
     if (!synth) voiceToggle.hidden = true;
     voiceToggle.addEventListener('click', () => setSpeak(!speakReplies));
 
+    // Reconhecimento de voz. No iPhone o Safari muitas vezes não marca o resultado como "final":
+    // por isso, ao terminar de ouvir, enviamos o que foi entendido. Cada toque cria um reconhecedor novo.
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null; let listening = false;
-    if (!Recognition) {
-      micButton.hidden = true;
-    } else {
+    let recognition = null; let listening = false; let heard = ''; let sent = false; let silenceTimer = 0;
+    function stopListening() {
+      listening = false; clearTimeout(silenceTimer);
+      micButton.classList.remove('listening'); micButton.setAttribute('aria-pressed', 'false'); micButton.setAttribute('aria-label', 'Falar sua dúvida'); input.placeholder = 'Digite ou toque no microfone';
+    }
+    const sendHeard = () => {
+      const text = heard.trim();
+      if (sent || !text) return;
+      sent = true; setSpeak(true); ask(text);
+    };
+    const unlockVoice = () => {
+      // iPhone só libera a fala do navegador dentro de um toque: uma fala vazia "destrava" as respostas em voz alta.
+      try { if (synth) { synth.cancel(); const u = new SpeechSynthesisUtterance(' '); u.volume = 0; synth.speak(u); } } catch {}
+    };
+    const startListening = () => {
+      heard = ''; sent = false;
       recognition = new Recognition();
-      recognition.lang = 'pt-BR'; recognition.interimResults = true; recognition.maxAlternatives = 1;
+      recognition.lang = 'pt-BR'; recognition.interimResults = true; recognition.continuous = false; recognition.maxAlternatives = 1;
       recognition.addEventListener('result', event => {
-        const transcript = [...event.results].map(result => result[0].transcript).join('');
-        input.value = transcript;
-        if (event.results[event.results.length - 1].isFinal) { stopListening(); setSpeak(true); ask(transcript); }
+        heard = [...event.results].map(result => result[0].transcript).join('');
+        input.value = heard;
+        clearTimeout(silenceTimer);
+        // Se a pessoa parar de falar por 1,6 s, encerramos e enviamos (o iPhone às vezes não encerra sozinho).
+        silenceTimer = setTimeout(() => { try { recognition.stop(); } catch {} }, 1600);
+        if (event.results[event.results.length - 1].isFinal) { try { recognition.stop(); } catch {} }
       });
-      recognition.addEventListener('end', () => stopListening());
+      recognition.addEventListener('end', () => { stopListening(); sendHeard(); });
       recognition.addEventListener('error', event => {
         stopListening();
-        const msg = event.error === 'not-allowed' || event.error === 'service-not-allowed' ? 'Não consegui acessar o microfone. Verifique a permissão do navegador ou digite sua dúvida.' : event.error === 'no-speech' ? 'Não ouvi nada. Toque no microfone e fale de novo.' : 'Não consegui ouvir agora. Você pode digitar sua dúvida.';
+        if (event.error === 'aborted') return;
+        if (heard.trim()) { sendHeard(); return; }
+        const msg = event.error === 'not-allowed' || event.error === 'service-not-allowed'
+          ? 'Não consegui usar o microfone. Libere o microfone para este site nas configurações do navegador (no iPhone, o Ditado também precisa estar ativado) ou use o microfone do teclado.'
+          : event.error === 'no-speech' ? 'Não ouvi nada. Toque no microfone e fale de novo.'
+          : event.error === 'network' ? 'Sem conexão para entender a voz agora. Tente de novo ou digite sua dúvida.'
+          : 'Não consegui ouvir agora. Você pode digitar sua dúvida.';
         addMessage('bot', msg);
       });
-    }
-    function stopListening() { listening = false; micButton.classList.remove('listening'); micButton.setAttribute('aria-pressed', 'false'); micButton.setAttribute('aria-label', 'Falar sua dúvida'); input.placeholder = 'Digite ou toque no microfone'; }
+      recognition.start();
+      listening = true; micButton.classList.add('listening'); micButton.setAttribute('aria-pressed', 'true'); micButton.setAttribute('aria-label', 'Parar de ouvir');
+      input.value = ''; input.placeholder = 'Ouvindo… pode falar';
+      silenceTimer = setTimeout(() => { try { recognition.stop(); } catch {} }, 8000);
+    };
     micButton.addEventListener('click', () => {
-      if (!recognition) return;
-      if (listening) { recognition.stop(); return; }
-      synth?.cancel();
-      try { recognition.start(); listening = true; micButton.classList.add('listening'); micButton.setAttribute('aria-pressed', 'true'); micButton.setAttribute('aria-label', 'Parar de ouvir'); input.value = ''; input.placeholder = 'Ouvindo… pode falar'; }
-      catch { stopListening(); }
+      if (listening && recognition) { try { recognition.stop(); } catch {} return; }
+      unlockVoice();
+      if (!Recognition) {
+        // Navegador sem reconhecimento de voz (ex.: Chrome e Firefox no iPhone): usa o ditado do teclado.
+        input.focus();
+        addMessage('bot', 'Neste navegador, toque no microfone do teclado para ditar sua dúvida e depois em enviar.');
+        return;
+      }
+      try { startListening(); } catch { stopListening(); addMessage('bot', 'Não consegui ligar o microfone agora. Você pode digitar sua dúvida.'); }
     });
 
     // ---------- Fluxo ----------
