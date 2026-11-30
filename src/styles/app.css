@@ -1831,3 +1831,6 @@ html,body{max-width:100%;overflow-x:clip}
 .nav-item[data-route="instituto"]{background:linear-gradient(120deg,rgba(255,236,222,.7),rgba(244,236,255,.7))!important;border:1px solid rgba(255,200,170,.35)}
 .nav-item[data-route="instituto"]:hover{background:linear-gradient(120deg,rgba(255,228,210,.9),rgba(238,226,255,.9))!important}
 .nav-item[data-route="instituto"].active{background:linear-gradient(120deg,rgba(255,228,210,.95),rgba(238,226,255,.95))!important}
+
+/* Rodapé do menu: copyright pequeno na base */
+.sidebar-copy{margin:auto 0 0;padding:14px 8px 2px;color:var(--muted);font-size:.5rem;line-height:1.4;opacity:.8}
