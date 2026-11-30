@@ -1749,3 +1749,6 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 @media(max-width:1200px){.planos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.planos-grid{grid-template-columns:1fr}}
 .planos-grid .upgrade-price.is-quote strong{font-size:1.125rem}
+/* Acolhimento: destaque neutro no menu (área sensível, sem cor de alerta) */
+.nav-item[data-route="instituto"].active{background:rgba(19,49,98,.05)!important}
+.nav-item[data-route="instituto"].active:before{background:#b9c1cf!important}
