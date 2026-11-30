@@ -1799,3 +1799,5 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 .assistant.open .mascot-bubble{opacity:0;pointer-events:none}
 @media(max-width:599px){.mascot-bubble{right:72px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){.mascot-bubble{transition:opacity .2s ease;transform:none}}
+/* Assistente: o mascote só aparece dentro do sistema. No login, "Preciso de ajuda" ainda abre o painel. */
+body.login-open .assistant-fab,body.login-open .mascot-bubble{display:none!important}
