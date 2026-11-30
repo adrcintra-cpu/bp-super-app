@@ -1444,3 +1444,7 @@ body[data-role="empresa"] .bell-wrap{display:none}
 [data-ticket-new] img{width:18px;height:18px;filter:brightness(0) invert(1)}
 .avatar-shell i{display:none}
 @media(max-width:520px){.bill-breakdown{grid-template-columns:1fr 1fr}}
+/* Histórico de guias: dia grande em cima, mês embaixo */
+.guide-history time{display:grid;place-content:center;text-align:center;line-height:1.05;gap:2px}
+.guide-history time b{font-size:1.0625rem;font-weight:700;color:var(--navy)}
+.guide-history time small{font-size:.5rem;font-weight:700;letter-spacing:.08em;color:var(--orange)}
