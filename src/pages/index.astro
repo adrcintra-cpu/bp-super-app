@@ -15,6 +15,8 @@ const services = mockAppData.services || [];
 const plansCatalog = mockAppData.plansCatalog || [];
 const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
 const digits = v => String(v || "").replace(/\D/g, "");
+const accessHistory = mockAppData.accessHistory || [];
+const consents = mockAppData.consents || [];
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const tickets = mockAppData.tickets || [];
@@ -232,22 +234,36 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="cadastro" aria-labelledby="cadastro-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">MINHA CONTA</p><h1 id="cadastro-title">Dados <strong>cadastrais</strong></h1><p class="intro-text">Mantenha seus dados atualizados para receber todos os comunicados.</p></div><span class="status-pill"><i></i> Cadastro verificado</span></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">MINHA CONTA</p><h1 id="cadastro-title">Meu <strong>cadastro</strong></h1><p class="intro-text">Seus dados, seus dependentes e a segurança da sua conta.</p></div></div>
+          <div class="panel cad-summary">
+            <span class="cad-avatar" aria-hidden="true">{beneficiaries[0].initials}</span>
+            <div class="cad-who"><strong>{beneficiaries[0].name}</strong><small>CPF {beneficiaries[0].cpf} · Titular do plano</small></div>
+            <button class="cad-pend" type="button" data-cad-pend-btn hidden><i aria-hidden="true"></i><span data-cad-pend-text>2 pendências no cadastro</span><b>Ver o que falta <span aria-hidden="true">→</span></b></button>
+            <span class="soft-badge success" data-cad-ok hidden>Cadastro completo</span>
+          </div>
+          <div class="cad-tabs" role="tablist" aria-label="Seções do cadastro">
+            <button type="button" role="tab" id="cad-tab-dados" aria-controls="cad-panel-dados" aria-selected="true" data-cad-tab="dados"><strong>Dados e cobrança</strong><small>Seus dados, endereço e contatos</small><b data-cad-badge="dados" hidden></b></button>
+            <button type="button" role="tab" id="cad-tab-dependentes" aria-controls="cad-panel-dependentes" aria-selected="false" tabindex="-1" data-cad-tab="dependentes"><strong>Dependentes e códigos</strong><small>Familiares e acesso ao app</small><b data-cad-badge="dependentes" hidden></b></button>
+            <button type="button" role="tab" id="cad-tab-seguranca" aria-controls="cad-panel-seguranca" aria-selected="false" tabindex="-1" data-cad-tab="seguranca"><strong>Segurança e senha</strong><small>Senha, aparelhos e privacidade</small></button>
+            <button type="button" role="tab" id="cad-tab-acessos" aria-controls="cad-panel-acessos" aria-selected="false" tabindex="-1" data-cad-tab="acessos"><strong>Histórico de acessos</strong><small>Quando e onde sua conta entrou</small></button>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-dados" aria-labelledby="cad-tab-dados" data-cad-panel="dados">
           <div class="form-layout">
             <aside class="profile-card panel">
               <div class="profile-photo-wrap">
                 <span class="large-avatar" data-profile-photo-preview aria-label="Foto de perfil de Fernando Ernerto">FE</span>
                 <label class="photo-edit-button"><img src="/icons/camera.svg" alt="" /><span>Alterar foto</span><input type="file" accept="image/*" data-profile-photo-input /></label>
               </div>
-              <h3>Fernando Ernerto</h3><p>Titular • Cliente desde 2018</p>
-              <div class="profile-completion"><span><small>Cadastro completo</small><strong>92%</strong></span><div class="progress"><span style="width:92%"></span></div></div>
+              <h3>{beneficiaries[0].name}</h3><p>Titular • Cliente desde {plan.clientSince}</p>
+              <div class="profile-completion"><span><small>Cadastro completo</small><strong data-cad-percent>92%</strong></span><div class="progress"><span style="width:92%" data-cad-bar></span></div></div>
               <button class="button profile-contact-button" data-route="cadastro" data-scroll-target="cadastro-contatos" type="button"><img src="/icons/contact.svg" alt="" /> Gerenciar contatos</button>
             </aside>
             <form class="panel form-panel" data-profile-form autocomplete="on">
               <div class="panel-title"><div><p class="eyebrow">INFORMAÇÕES</p><h3>Dados pessoais</h3></div></div>
               <div class="form-grid">
                 <label class="span-2">Nome completo<input value="Fernando Ernerto" autocomplete="name" required minlength="3" /></label>
-                <label>CPF<input value="123.456.789-00" autocomplete="off" disabled /></label>
+                <label>CPF<input value={beneficiaries[0].cpf} autocomplete="off" disabled /></label>
+                <label>RG<input name="rg" value="" placeholder="Ex.: 12.345.678-9" autocomplete="off" maxlength="14" data-cad-rg /><small class="field-pend" data-cad-rg-hint>Falta o RG</small></label>
                 <label>Data de nascimento<input value="12/04/1972" autocomplete="bday" required inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" data-birth-date /></label>
                 <label>Estado civil<select autocomplete="off"><option>Solteiro(a)</option><option selected>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></label>
                 <label>CEP<input value="06454-000" inputmode="numeric" autocomplete="postal-code" data-address-cep required pattern="[0-9]{5}-?[0-9]{3}" /></label>
@@ -258,6 +274,10 @@ const shortcuts = [
               </div>
               <div class="form-actions"><button class="button button-primary" type="submit">Salvar alterações</button></div>
             </form>
+          </div>
+          <div class="cad-extra">
+            <article class="panel cad-billing"><div><p class="eyebrow">ENDEREÇO DE COBRANÇA</p><h3>Mesmo endereço de correspondência</h3><p data-cad-billing-addr>{customer.address.street}, {customer.address.number} · {customer.address.city}/{customer.address.state} · CEP {customer.address.zipCode}</p></div><button class="button button-ghost" type="button" data-cad-billing>Usar outro endereço</button></article>
+            <article class="panel cad-requests"><div><p class="eyebrow">OUTRAS SOLICITAÇÕES</p><h3>Pedidos que passam pela nossa equipe</h3><p>Você pede por aqui e acompanha em Meus chamados.</p></div><div class="cad-request-list"><button type="button" data-cad-request="titularidade">Trocar o titular do plano <span aria-hidden="true">→</span></button><button type="button" data-cad-request="falecimento-titular">Comunicar falecimento do titular <span aria-hidden="true">→</span></button></div></article>
           </div>
           <section class="cadastro-contacts section-block" id="cadastro-contatos" aria-labelledby="cadastro-contatos-title">
             <div class="section-heading cadastro-contacts-heading">
@@ -280,12 +300,67 @@ const shortcuts = [
               </div>
               <div class="contact-prefs-foot"><small data-pref-status aria-live="polite">Sem alterações.</small><button class="button button-primary" type="button" data-pref-save disabled>Salvar preferências</button></div>
             </article>
-            <article class="panel security-panel" id="cadastro-seguranca" aria-labelledby="security-title">
+          </section>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-dependentes" aria-labelledby="cad-tab-dependentes" data-cad-panel="dependentes" hidden>
+            <div class="cad-panel-head"><div><p class="eyebrow">DEPENDENTES E CÓDIGOS</p><h2>Quem está no seu plano</h2><p class="intro-text">Gere o código para o dependente entrar no app. Incluir ou retirar alguém vira um pedido para a nossa equipe.</p></div><button class="button button-primary" type="button" data-plan-request="beneficiarios">+ Incluir dependente</button></div>
+            <div class="cad-deps">
+              {beneficiaries.filter(person => person.role !== 'Titular').map(person => (
+                <article class="panel cad-dep" data-cad-dep={person.id}>
+                  <div class="cad-dep-head"><span class="cad-avatar small" aria-hidden="true">{person.initials}</span><div><h3>{person.name}</h3><small>{person.role} · {plan.displayName}</small></div>{person.missing ? <span class="soft-badge warning" data-dep-status>Falta o {person.missing}</span> : <span class="soft-badge success" data-dep-status>Completo</span>}</div>
+                  <dl class="cad-dep-data"><div><dt>CPF</dt><dd>{person.cpf}</dd></div><div><dt>Nascimento</dt><dd>{person.birth}</dd></div><div><dt>Acesso ao app</dt><dd data-dep-code={person.id}>{person.accessCode ? `Código ${person.accessCode}` : 'Nenhum código gerado'}</dd></div></dl>
+                  <div class="cad-dep-actions">
+                    {person.missing && <button type="button" class="contact-action strong" data-dep-complete={person.id} data-dep-missing={person.missing}>Completar cadastro</button>}
+                    <button type="button" class={`contact-action${person.missing ? '' : ' strong'}`} data-member-code={person.id}>Gerar código de acesso</button>
+                    <button type="button" class="contact-action" data-member-update={person.id}>Atualizar informações</button>
+                    <button type="button" class="contact-action" data-dep-remove={person.id}>Retirar do plano</button>
+                    <button type="button" class="contact-action quiet" data-member-death={person.id}>Comunicar falecimento</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-seguranca" aria-labelledby="cad-tab-seguranca" data-cad-panel="seguranca" hidden>
+            <div class="cad-sec-grid">
+              <article class="panel cad-sec"><p class="eyebrow">SENHA</p><h3>Alterar senha</h3><p>Você continua conectado aqui. Os outros aparelhos saem da conta.</p>
+                <form class="cad-pass" data-cad-pass novalidate>
+                  <label>Senha atual<input type="password" name="current" autocomplete="current-password" required /></label>
+                  <label>Nova senha<input type="password" name="next" autocomplete="new-password" minlength="8" required /><small>Mínimo de 8 caracteres.</small></label>
+                  <label>Repita a nova senha<input type="password" name="again" autocomplete="new-password" required /></label>
+                  <p class="cad-pass-error" data-cad-pass-error role="alert" hidden></p>
+                  <button class="button button-primary" type="submit">Alterar senha</button>
+                </form>
+              </article>
+              <article class="panel cad-sec"><p class="eyebrow">OUTRO APARELHO</p><h3>Entrar sem digitar a senha</h3><p>Gere um código e use na tela de entrada do outro aparelho, junto com o seu CPF. Vale por 10 minutos e para um acesso só.</p><button class="button button-ghost" type="button" data-cad-device-code><img src="/icons/key.svg" alt="" aria-hidden="true" /> Gerar código</button><p class="cad-note">Não compartilhe: quem tiver o código e o seu CPF entra na sua conta enquanto ele valer.</p></article>
+            </div>
+            <article class="panel security-panel cad-security" id="cadastro-seguranca" aria-labelledby="security-title">
               <div class="contact-prefs-head"><p class="eyebrow">SEGURANÇA</p><h3 id="security-title">Aparelhos confiáveis</h3><p>Nestes aparelhos você entra só com a senha, sem o código por SMS, por 30 dias.</p></div>
               <ul class="security-list" data-trusted-list></ul>
               <div class="security-foot"><span class="soft-badge success"><i></i> Verificação em duas etapas ativa</span><button class="text-link" type="button" data-trust-clear>Remover todos</button></div>
             </article>
-          </section>
+            <article class="panel cad-privacy" aria-labelledby="cad-privacy-title">
+              <div class="contact-prefs-head"><p class="eyebrow">PRIVACIDADE E MEUS DADOS</p><h3 id="cad-privacy-title">O que você autoriza</h3><p>Escolha o que é opcional e leve uma cópia dos seus dados quando quiser.</p></div>
+              <ul class="cad-consents">
+                {consents.map(item => (
+                  <li><div><strong>{item.title}</strong><small>Versão {item.version} · {item.optional ? 'Opcional' : 'Necessário para o contrato'}</small><details><summary>Ler o texto</summary><p>{item.text}</p></details></div>
+                  {item.optional
+                    ? <button class="pref-toggle cad-consent" type="button" role="switch" aria-checked={item.on ? 'true' : 'false'} aria-label={item.title} data-consent={item.id}><i aria-hidden="true"></i><em>{item.on ? 'Autorizado' : 'Não autorizado'}</em></button>
+                    : <span class="soft-badge neutral">Necessário</span>}</li>
+                ))}
+              </ul>
+              <div class="cad-download"><div><strong>Baixar tudo o que temos sobre você</strong><small>Cadastro, endereços, acessos, chamados e autorizações. Faturas e contrato você pede em Meus chamados.</small></div><button class="button button-ghost" type="button" data-cad-download><img src="/icons/download.svg" alt="" aria-hidden="true" /> Baixar meus dados</button></div>
+            </article>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-acessos" aria-labelledby="cad-tab-acessos" data-cad-panel="acessos" hidden>
+            <article class="panel cad-access">
+              <div class="contact-prefs-head"><p class="eyebrow">HISTÓRICO DE ACESSOS</p><h3>Últimos acessos à sua conta</h3><p>Não reconhece algum? Toque em "Não fui eu": trocamos sua senha, tiramos todos os aparelhos e abrimos um chamado.</p></div>
+              <ul class="cad-access-list">
+                {accessHistory.map((item, index) => (
+                  <li class:list={[{ current: item.current }]}><span class="cad-access-icon"><img src={`/icons/${/iPhone|Android/.test(item.device) ? 'smartphone' : 'monitor'}.svg`} alt="" /></span><div><strong>{item.device}{item.current && <em>Este aparelho</em>}</strong><small>{item.when} · {item.place} · {item.how}</small></div>{!item.current && <button type="button" class="contact-action" data-access-deny={index}>Não fui eu</button>}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
         </section>
 
         <section class="screen" data-screen="avisos" aria-labelledby="avisos-title">
@@ -756,6 +831,7 @@ const shortcuts = [
       closeDrawer(false);
       if (updateHash && location.hash !== `#${route}`) history.pushState({ route }, '', `#${route}`);
       const section = scrollTarget && document.getElementById(scrollTarget);
+      if (section) document.dispatchEvent(new CustomEvent('bp:reveal', { detail: { el: section } }));
       if (section) requestAnimationFrame(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       else window.scrollTo({ top: 0, behavior: 'smooth' });
       requestAnimationFrame(() => target.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')));
@@ -1526,6 +1602,8 @@ const shortcuts = [
       const greeting = document.querySelector('#inicio-title strong'); if (greeting) greeting.textContent = `${s.first}.`;
       const nameInput = document.querySelector('[data-profile-form] input[autocomplete="name"]'); if (nameInput) nameInput.value = s.name;
       const cpfInput = document.querySelector('[data-profile-form] input[disabled]'); if (cpfInput && s.doc?.length === 11) cpfInput.value = maskCpf(s.doc);
+      const cadWho = document.querySelector('.cad-who'); if (cadWho) { cadWho.querySelector('strong').textContent = s.name; if (s.doc?.length === 11) cadWho.querySelector('small').textContent = `CPF ${maskCpf(s.doc)} · ${kindLabel[s.kind] || 'Titular'} do plano`; }
+      const cadAvatar = document.querySelector('.cad-summary .cad-avatar'); if (cadAvatar) cadAvatar.textContent = initials;
       const person = s.kind === 'dependente' ? walletPeople[s.beneficiaryId] : null;
       const cardName = document.querySelector('.digital-card > div:not(.card-meta):not(.card-brand) strong');
       const cardRole = document.querySelector('.digital-card > div:not(.card-meta):not(.card-brand) small');
@@ -1775,6 +1853,7 @@ const shortcuts = [
         installments.filter(i => i.state === 'gerada').forEach(parcel => items.push({ tone: 'info', icon: 'file-text', title: `Boleto atualizado de ${parcel.month} gerado`, text: 'Pague até o novo vencimento. A baixa leva até 2 dias úteis.', action: 'Ver boleto', act: () => openUpdatedBill(parcel) }));
       }
       ticketState.filter(t => t.status === 'pendencia').forEach(t => items.push({ tone: 'warning', icon: 'file-text', title: `Chamado ${t.id} precisa de você`, text: t.need ? `${t.need}: ${t.title}.` : t.title, action: 'Responder', act: () => navigate('chamados') }));
+      if (document.body.dataset.role === 'titular' || !document.body.dataset.role) { const cp = (() => { try { return cadPendencias(); } catch { return []; } })(); if (cp.length) items.push({ tone: 'info', icon: 'user', title: cp.length === 1 ? `Cadastro: ${cp[0].label.toLowerCase()}` : `Cadastro: ${cp.length} itens para completar`, text: 'Leva 1 minuto e garante seus benefícios e a carteirinha de todos.', action: 'Completar', act: () => { navigate('cadastro'); setTimeout(() => cp[0].go(), 120); } }); }
       document.querySelectorAll('[data-contact-card]').forEach(card => { if (card.querySelector('[data-contact-status]')?.classList.contains('pending')) items.push({ tone: 'info', icon: 'phone', title: `Confirme seu ${card.dataset.contactCard === 'email' ? 'e-mail' : 'telefone'}`, text: `${card.querySelector('h3')?.textContent || ''} ainda não foi confirmado.`, action: 'Confirmar', act: () => navigate('cadastro', true, 'cadastro-contatos') }); });
       pendBox.hidden = !items.length;
       pendBox.querySelector('[data-pendencias-title]').textContent = items.length === 1 ? '1 pendência' : `${items.length} pendências`;
@@ -2292,6 +2371,141 @@ const shortcuts = [
         },
       });
     }));
+
+    // ---------- Meu Cadastro: abas, pendências guiadas, dependentes, segurança e acessos ----------
+    const cadScreen = document.querySelector('[data-screen="cadastro"]');
+    const cadTabs = [...(cadScreen?.querySelectorAll('[data-cad-tab]') || [])];
+    const selectCadTab = (id, focus = false) => {
+      cadTabs.forEach(tab => { const on = tab.dataset.cadTab === id; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; if (on && focus) tab.focus(); if (on) { const bar = tab.parentElement; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: tab.offsetLeft - 16, behavior: 'smooth' }); } });
+      cadScreen.querySelectorAll('[data-cad-panel]').forEach(panel => { panel.hidden = panel.dataset.cadPanel !== id; });
+      cadScreen.querySelectorAll('[data-cad-panel]:not([hidden]) .reveal').forEach(el => el.classList.add('visible'));
+    };
+    cadTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectCadTab(tab.dataset.cadTab));
+      tab.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (!step) return;
+        event.preventDefault(); selectCadTab(cadTabs[(index + step + cadTabs.length) % cadTabs.length].dataset.cadTab, true);
+      });
+    });
+    document.addEventListener('bp:reveal', event => { const panel = event.detail?.el?.closest?.('[data-cad-panel]'); if (panel) selectCadTab(panel.dataset.cadPanel); });
+    const cadRg = cadScreen?.querySelector('[data-cad-rg]');
+    const depsMissing = () => (mockData.beneficiaries || []).filter(p => p.missing && p.role !== 'Titular');
+    const cadPendencias = () => {
+      const list = [];
+      if (cadRg && !cadRg.value.trim()) list.push({ tab: 'dados', label: 'Falta o seu RG', go: () => { selectCadTab('dados'); cadRg.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => cadRg.focus({ preventScroll: true }), 350); } });
+      depsMissing().forEach(p => list.push({ tab: 'dependentes', label: `${p.name.split(' ')[0]}: falta o ${p.missing}`, go: () => { selectCadTab('dependentes'); cadScreen.querySelector(`[data-cad-dep="${p.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));
+      return list;
+    };
+    function renderCadastro() {
+      if (!cadScreen) return;
+      const pend = cadPendencias(); const btn = cadScreen.querySelector('[data-cad-pend-btn]');
+      btn.hidden = !pend.length; cadScreen.querySelector('[data-cad-ok]').hidden = !!pend.length;
+      cadScreen.querySelector('[data-cad-pend-text]').textContent = pend.length === 1 ? pend[0].label : `${pend.length} pendências no cadastro`;
+      ['dados', 'dependentes'].forEach(id => { const b = cadScreen.querySelector(`[data-cad-badge="${id}"]`); const n = pend.filter(p => p.tab === id).length; b.hidden = !n; b.textContent = n; });
+      const hint = cadScreen.querySelector('[data-cad-rg-hint]'); if (hint) hint.hidden = !!cadRg?.value.trim();
+      const pct = Math.max(60, 100 - pend.length * 4);
+      cadScreen.querySelector('[data-cad-percent]').textContent = `${pct}%`; cadScreen.querySelector('[data-cad-bar]').style.width = `${pct}%`;
+    }
+    cadScreen?.querySelector('[data-cad-pend-btn]')?.addEventListener('click', () => cadPendencias()[0]?.go());
+    cadRg?.addEventListener('input', () => { cadRg.value = cadRg.value.replace(/[^0-9xX.\-]/g, '').toUpperCase(); });
+    cadRg?.addEventListener('change', () => { renderCadastro(); renderPendencias(); });
+    // Dependentes: completar cadastro e retirar do plano.
+    cadScreen?.querySelectorAll('[data-dep-complete]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.depComplete); if (!person) return;
+      openDialog({
+        eyebrow: 'COMPLETAR CADASTRO', title: person.name, description: `Falta o ${person.missing} de ${person.name.split(' ')[0]}. Com o cadastro completo, os benefícios e a carteirinha ficam garantidos.`,
+        fields: `<label class="span-2">${escapeHtml(person.missing)}<input name="doc" required maxlength="14" placeholder="Ex.: 12.345.678-9" inputmode="numeric" /></label>`,
+        submitLabel: 'Salvar',
+        onSubmit: () => {
+          delete person.missing;
+          const card = cadScreen.querySelector(`[data-cad-dep="${person.id}"]`);
+          const status = card?.querySelector('[data-dep-status]'); if (status) { status.className = 'soft-badge success'; status.textContent = 'Completo'; }
+          button.remove(); card?.querySelector('[data-member-code]')?.classList.add('strong');
+          renderCadastro(); renderPendencias(); showToast(`Cadastro de ${person.name.split(' ')[0]} completo`);
+        },
+      });
+    }));
+    cadScreen?.querySelectorAll('[data-dep-remove]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.depRemove); if (!person) return;
+      openProtocol({ category: 'Dependentes', title: `Retirar do plano: ${person.name}`, request: `Quero retirar ${person.name} (${person.role}) do meu plano. Motivo: ` });
+    }));
+    // Código de acesso no dependente: atualiza o texto da ficha.
+    document.querySelectorAll('[data-member-code]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.memberCode);
+      setTimeout(() => { const cell = cadScreen?.querySelector(`[data-dep-code="${button.dataset.memberCode}"]`); if (cell && person?.accessCode) cell.textContent = `Código ${person.accessCode} · vale 24 horas`; }, 50);
+    }));
+    // Endereço de cobrança e outras solicitações.
+    cadScreen?.querySelector('[data-cad-billing]')?.addEventListener('click', () => openDialog({
+      eyebrow: 'ENDEREÇO DE COBRANÇA', title: 'Usar outro endereço', description: 'O boleto e os avisos de cobrança passam a ir para este endereço a partir da próxima fatura.',
+      fields: '<label>CEP<input name="cep" required inputmode="numeric" maxlength="9" placeholder="00000-000" /></label><label>Número<input name="num" required inputmode="numeric" /></label><label class="span-2">Endereço<input name="street" required placeholder="Rua, avenida…" /></label><label>Cidade<input name="city" required /></label><label>UF<input name="uf" required maxlength="2" /></label>',
+      submitLabel: 'Salvar endereço',
+      onSubmit: data => {
+        const el = cadScreen.querySelector('[data-cad-billing-addr]');
+        el.textContent = `${data.get('street')}, ${data.get('num')} · ${data.get('city')}/${String(data.get('uf')).toUpperCase()} · CEP ${data.get('cep')}`;
+        el.previousElementSibling.textContent = 'Endereço só para cobrança';
+        showToast('Endereço de cobrança atualizado');
+      },
+    }));
+    cadScreen?.querySelector('[data-cad-request="titularidade"]')?.addEventListener('click', () => openProtocol({ category: 'Plano e contrato', title: 'Troca de titularidade', request: 'Quero passar o plano para outra pessoa. Nome e CPF do novo titular: ' }));
+    cadScreen?.querySelector('[data-cad-request="falecimento-titular"]')?.addEventListener('click', () => openDialog({
+      eyebrow: 'COMUNICAR FALECIMENTO', title: 'Sentimos muito pela sua perda',
+      description: 'Se você é familiar do titular, registramos o falecimento e cuidamos dos próximos passos com você, inclusive a troca de titular. Não precisa resolver tudo agora.',
+      fields: '<a class="death-call span-2" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><strong>Precisa do funeral agora?</strong><small>Ligue 0800 940 3227. Atendemos 24 horas.</small></span></a><label class="span-2">Seu nome e parentesco<input name="who" required placeholder="Ex.: Maria, filha" /></label><label class="span-2">Melhor telefone para falarmos<input name="phone" data-phone-input inputmode="numeric" placeholder="(00) 00000-0000" required /></label>',
+      submitLabel: 'Enviar comunicado',
+      onOpen: root => bindCpfInputs(root),
+      onSubmit: data => {
+        const ticket = createTicket({ category: 'Plano e contrato', title: 'Comunicado de falecimento do titular', request: `Comunicado feito por ${data.get('who')}. Telefone: ${data.get('phone')}.`, via: 'pelo app' });
+        document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+        setTimeout(() => openDialog({ eyebrow: 'COMUNICADO RECEBIDO', title: `Protocolo ${ticket.id}`, description: 'Uma pessoa da nossa equipe liga para você com carinho, em até 1 dia útil. Se quiser conversar com alguém, o Instituto do Luto está aqui para a sua família.', submitLabel: 'Conhecer o acolhimento', onSubmit: () => navigate('instituto') }), 260);
+      },
+    }));
+    // Segurança: senha, código para outro aparelho, autorizações e download.
+    const passForm = cadScreen?.querySelector('[data-cad-pass]');
+    passForm?.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(passForm); const err = passForm.querySelector('[data-cad-pass-error]');
+      const fail = text => { err.textContent = text; err.hidden = false; };
+      if (!data.get('current')) return fail('Digite a sua senha atual.');
+      if (String(data.get('next')).length < 8) return fail('A nova senha precisa ter pelo menos 8 caracteres.');
+      if (data.get('next') !== data.get('again')) return fail('As duas senhas novas estão diferentes.');
+      if (data.get('next') === data.get('current')) return fail('A nova senha precisa ser diferente da atual.');
+      err.hidden = true; passForm.reset(); showToast('Senha alterada. Os outros aparelhos saíram da conta.');
+    });
+    cadScreen?.querySelector('[data-cad-device-code]')?.addEventListener('click', () => {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const until = new Date(Date.now() + 10 * 60000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      openDialog({ eyebrow: 'CÓDIGO PARA OUTRO APARELHO', title: `${code.slice(0, 3)} ${code.slice(3)}`, description: `Na tela de entrada do outro aparelho, digite seu CPF e depois este código. Vale até ${until} e para um acesso só.`, submitLabel: 'Copiar código', hideCancel: true, onSubmit: () => { navigator.clipboard?.writeText(code).catch(() => {}); showToast('Código copiado'); } });
+    });
+    cadScreen?.querySelectorAll('[data-consent]').forEach(button => button.addEventListener('click', () => {
+      const on = button.getAttribute('aria-checked') !== 'true';
+      button.setAttribute('aria-checked', String(on)); button.querySelector('em').textContent = on ? 'Autorizado' : 'Não autorizado';
+      const item = (mockData.consents || []).find(c => c.id === button.dataset.consent); if (item) item.on = on;
+      showToast(`${on ? 'Autorização registrada' : 'Autorização revogada'} em ${new Date().toLocaleDateString('pt-BR')}`);
+    }));
+    cadScreen?.querySelector('[data-cad-download]')?.addEventListener('click', () => {
+      const s = readSession() || {};
+      const payload = { geradoEm: new Date().toISOString(), titular: { nome: s.name || mockData.customer?.name, cpf: mockData.beneficiaries?.[0]?.cpf, rg: cadRg?.value || null }, endereco: mockData.customer?.address, dependentes: (mockData.beneficiaries || []).filter(p => p.role !== 'Titular').map(p => ({ nome: p.name, parentesco: p.role, cpf: p.cpf, nascimento: p.birth })), acessos: mockData.accessHistory, autorizacoes: (mockData.consents || []).map(c => ({ termo: c.title, versao: c.version, autorizado: c.on })), chamados: ticketState.map(t => ({ protocolo: t.id, assunto: t.title, situacao: t.status })) };
+      downloadText('meus-dados-bom-pastor.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Arquivo com os seus dados baixado');
+    });
+    cadScreen?.querySelectorAll('[data-access-deny]').forEach(button => button.addEventListener('click', () => {
+      const item = mockData.accessHistory?.[Number(button.dataset.accessDeny)]; if (!item) return;
+      openDialog({
+        eyebrow: 'ACESSO NÃO RECONHECIDO', title: 'Vamos proteger sua conta',
+        description: `Acesso de ${item.when}, ${item.device} em ${item.place}. Vamos tirar todos os aparelhos da sua conta, pedir uma senha nova e abrir um chamado para a nossa equipe acompanhar.`,
+        submitLabel: 'Proteger minha conta',
+        onSubmit: () => {
+          const ticket = createTicket({ category: 'Cadastro', title: 'Acesso não reconhecido', request: `Não reconheço o acesso de ${item.when} (${item.device}, ${item.place}).`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          try { localStorage.removeItem('bp-trusted-devices'); } catch {}
+          renderTrusted?.();
+          button.replaceWith(Object.assign(document.createElement('span'), { className: 'soft-badge warning', textContent: `Chamado ${ticket.id}` }));
+          selectCadTab('seguranca');
+          setTimeout(() => { cadScreen.querySelector('[data-cad-pass] input')?.focus(); showToast('Aparelhos desconectados. Crie uma senha nova.'); }, 200);
+        },
+      });
+    }));
+    queueMicrotask(renderCadastro);
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');

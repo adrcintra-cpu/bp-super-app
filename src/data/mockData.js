@@ -47,7 +47,7 @@ export const mockBeneficiaries = [
   { id: "fernando", name: "Fernando Ernerto", role: "Titular", number: "BP-248197-22", benefitCode: "BP 9284 7712", cpf: "529.982.247-25", birth: "12/04/1972", initials: "FE", detail: "Titular" },
   { id: "joao", name: "João da Silva", role: "Cônjuge", number: "BP-248197-23", benefitCode: "BP 9284 7713", cpf: "248.438.034-80", birth: "14/02/1976", initials: "JS", detail: "Cônjuge" },
   { id: "ana", name: "Ana da Silva", role: "Filha", number: "BP-248197-24", benefitCode: "BP 9284 7714", cpf: "390.533.447-05", birth: "22/07/2009", initials: "AS", detail: "Filha • 17 anos", accessCode: "DEP-4821" },
-  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715", cpf: "153.509.460-56", birth: "05/03/2014", initials: "LS", detail: "Filho • 12 anos" },
+  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715", cpf: "153.509.460-56", birth: "05/03/2014", initials: "LS", detail: "Filho • 12 anos", missing: "RG" },
 ];
 
 export const mockBilling = {
@@ -204,6 +204,21 @@ export const mockAppData = {
     { id: "cremacao", cat: "outros", catName: "Outros serviços", name: "Cremação", text: "Crematórios próprios em Limeira (SP) e Campinas (SP).", price: "Sob consulta", items: ["Crematórios próprios em Limeira e Campinas", "Salas cerimoniais climatizadas", "Evita a compra e a manutenção de jazigo"] },
     { id: "corp", cat: "outros", catName: "Outros serviços", name: "BomCorp", text: "Multiassistência corporativa para empresas, com gerente de conta dedicado.", price: "Sob consulta", items: ["Assistência funeral e telemedicina para funcionários", "Gerente de conta dedicado", "4 níveis modulares ou plano sob medida"] },
     { id: "legado", cat: "outros", catName: "Outros serviços", name: "Meu Legado", text: "Planejamento sucessório, inventário em cartório e memória digital.", price: "Sob consulta", items: ["Inventário extrajudicial em cartório", "Planejamento sucessório em vida", "Cofre de memórias digitais"] },
+  ],
+  // Meu Cadastro › Histórico de acessos (demonstração).
+  accessHistory: [
+    { when: "Hoje, 17:32", device: "Safari no iPhone", place: "Barueri, SP", how: "Senha + aparelho confiável", current: true },
+    { when: "Hoje, 09:14", device: "Chrome no Windows", place: "Barueri, SP", how: "Senha + código por SMS" },
+    { when: "27/11/2026, 22:41", device: "Safari no iPhone", place: "Barueri, SP", how: "Biometria" },
+    { when: "24/11/2026, 08:03", device: "Chrome no Android", place: "Campinas, SP", how: "Senha + código por SMS" },
+    { when: "18/11/2026, 19:27", device: "Chrome no Windows", place: "Barueri, SP", how: "Senha + código por SMS" },
+  ],
+  // Meu Cadastro › Segurança › Privacidade (LGPD). Versões como no sistema atual.
+  consents: [
+    { id: "biometria", title: "Verificação de identidade por biometria facial", version: "2026-09", optional: true, on: false, text: "Para conferir sua identidade, comparamos a foto do seu documento com uma selfie. Biometria é dado pessoal sensível (LGPD, art. 5º, II) e depende do seu consentimento. As imagens não ficam guardadas. Você pode revogar quando quiser, sem afetar o contrato." },
+    { id: "marketing", title: "Novidades e campanhas por e-mail e WhatsApp", version: "2026-09", optional: true, on: false, text: "Autorização opcional para receber novidades, campanhas e ofertas do Grupo Bom Pastor. Recusar não afeta seu plano nem o atendimento. Avisos do contrato (vencimento, cobrança, situação) continuam chegando." },
+    { id: "privacidade", title: "Aviso de Privacidade", version: "2026-09", optional: false, on: true, text: "Usamos CPF, nome, nascimento, endereço, telefone e e-mail para identificar você, cumprir o contrato, emitir cobrança e atender. Base legal: execução do contrato e obrigações legais (LGPD, art. 7º, II e V)." },
+    { id: "termos", title: "Termos de Uso do app", version: "2026-09", optional: false, on: true, text: "Você é responsável por manter sua senha e seus códigos de acesso em sigilo. O app não substitui os canais oficiais nem os prazos do contrato." },
   ],
   // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
   contactPreferences: {
