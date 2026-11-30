@@ -110,8 +110,9 @@ const shortcuts = [
         <div class="profile-popover" data-profile-popover hidden>
           <div><strong>{customer.name}</strong><small>Titular • {plan.name}</small></div>
           <button type="button" data-route="cadastro"><img src="/icons/user.svg" alt="" /> Meu cadastro</button>
-          <button type="button" data-route="avisos"><img src="/icons/bell.svg" alt="" /> Comunicação <span class="profile-menu-badge" aria-label={`${unreadMessages} comunicados não lidos`}>{unreadMessages}</span></button>
+          <button type="button" data-route="avisos"><img src="/icons/bell.svg" alt="" /> Avisos e novidades <span class="profile-menu-badge" aria-label={`${unreadMessages} comunicados não lidos`}>{unreadMessages}</span></button>
           <button class="profile-accessibility-button" type="button" data-accessibility-button aria-label="Opções de acessibilidade" aria-expanded="false" aria-controls="accessibility-panel"><img src="/icons/accessibility.svg" alt="" /> Acessibilidade</button>
+          <button class="theme-toggle" type="button" role="switch" aria-checked="false" data-theme-toggle><img src="/icons/moon.svg" alt="" /> Modo escuro <span class="theme-switch" aria-hidden="true"></span></button>
           <button type="button" data-switch-access hidden><img src="/icons/users.svg" alt="" /> Trocar acesso</button>
           <button type="button" data-show-login><img src="/icons/log-out.svg" alt="" /> Sair da conta</button>
         </div>
@@ -2806,6 +2807,22 @@ const shortcuts = [
       renderUnits();
     }));
     renderUnits();
+
+    // ---------- Modo escuro: escolha salva neste aparelho ----------
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const applyTheme = dark => {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      themeToggle?.setAttribute('aria-checked', String(dark));
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#033266');
+    };
+    applyTheme(document.documentElement.dataset.theme === 'dark');
+    themeToggle?.addEventListener('click', event => {
+      event.stopPropagation();
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      applyTheme(dark);
+      try { localStorage.setItem('bp-theme', dark ? 'dark' : 'light'); } catch {}
+      showToast(dark ? 'Modo escuro ligado' : 'Modo claro ligado');
+    });
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
