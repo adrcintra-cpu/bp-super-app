@@ -427,7 +427,12 @@
       if (ms) bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
     };
     const hideBubble = () => { clearTimeout(bubbleTimer); bubble?.classList.remove('show'); };
-    setTimeout(() => showBubble(7000), 2200);
+    // Só dentro do sistema: no login o mascote fica escondido; o balão aparece ao entrar.
+    const inLogin = () => document.body.classList.contains('login-open');
+    let greeted = false;
+    const greet = () => { if (greeted || inLogin()) return; greeted = true; setTimeout(() => showBubble(7000), 1500); };
+    new MutationObserver(() => { if (inLogin()) { greeted = false; hideBubble(); } else greet(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(greet, 700);
     fab.addEventListener('pointerenter', () => showBubble());
     fab.addEventListener('pointerleave', () => { if (bubble?.classList.contains('show')) bubbleTimer = setTimeout(hideBubble, 900); });
     fab.addEventListener('click', hideBubble);
