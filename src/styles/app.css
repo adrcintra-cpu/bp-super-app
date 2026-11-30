@@ -1694,3 +1694,36 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 .side-nav .nav-item{min-height:40px;padding-top:7px;padding-bottom:7px}
 .nav-group+.nav-group{margin-top:6px}
 .sidebar-help{margin-top:18px;flex-shrink:0}
+
+/* ===== Rede credenciada: busca com assistente ===== */
+.net-ai{padding:24px 26px;margin-bottom:16px;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(255,244,234,.9));border:1px solid #fff}
+.net-ai-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.net-ai-head h2{margin:2px 0 0;font-size:clamp(1.05rem,1.8vw,1.35rem);font-weight:400;letter-spacing:-.02em;color:var(--navy)}
+.net-ai-avatar{width:46px;height:46px;flex:0 0 46px;border-radius:15px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--navy),#416caa);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px rgba(19,49,98,.25)}
+.net-ai-avatar svg{width:24px;height:24px}
+.net-ai-form{display:flex;gap:10px;padding:6px 6px 6px 18px;border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(31,45,80,.08),inset 0 0 0 1px rgba(19,49,98,.08)}
+.net-ai-form:focus-within{box-shadow:0 0 0 3px rgba(255,106,8,.15),inset 0 0 0 1px rgba(255,106,8,.45)}
+.net-ai-form input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:.6875rem;color:var(--navy)}
+.net-ai-form .sos-action{width:auto;margin:0;padding-inline:22px}
+.net-ai-chips{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.net-ai-chips button{padding:8px 14px;border-radius:99px;background:rgba(255,255,255,.85);border:1px solid #f1e3d6;color:#9a4a12;font-size:.5625rem;font-weight:600}
+.net-ai-chips button:hover{background:#fff;border-color:#ffc9a3}
+.net-ai-answer{margin-top:16px;display:grid;gap:10px}
+.net-ai-me{justify-self:end;max-width:80%;margin:0;padding:10px 14px;border-radius:16px 16px 4px 16px;background:var(--navy);color:#fff;font-size:.625rem}
+.net-ai-bot{justify-self:start;max-width:90%;margin:0;padding:14px 16px;border-radius:16px 16px 16px 4px;background:#fff;box-shadow:0 4px 14px rgba(31,45,80,.07);color:var(--navy);font-size:.625rem;line-height:1.55}
+.net-ai-bot p{margin:0}
+.net-ai-bot .appt-actions{margin-top:10px}
+.net-ai-bot small{display:block;margin-top:8px;color:var(--muted);font-size:.5rem}
+.net-ai-bot.is-typing{display:flex;gap:5px;padding:14px 18px}
+.net-ai-bot.is-typing span{width:7px;height:7px;border-radius:50%;background:#98a2b3;animation:net-dot 1s infinite}
+.net-ai-bot.is-typing span:nth-child(2){animation-delay:.15s}.net-ai-bot.is-typing span:nth-child(3){animation-delay:.3s}
+@keyframes net-dot{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.net-ai-bot.is-typing span{animation:none}}
+.net-manual{margin-bottom:4px}
+.net-manual>summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:10px 4px;color:var(--navy);font-size:.625rem;font-weight:600}
+.net-manual>summary::-webkit-details-marker{display:none}
+.net-manual>summary:after{content:'↓';color:var(--orange)}
+.net-manual[open]>summary:after{content:'↑'}
+.net-manual>summary span{color:var(--muted);font-weight:400;font-size:.5625rem}
+.net-manual[open] .net-filters{margin-top:6px}
+@media(max-width:599px){.net-ai{padding:18px 16px}.net-ai-form{padding-left:14px}.net-ai-form .sos-action{padding-inline:14px}.net-ai-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}.net-ai-chips button{flex:0 0 auto}.net-ai-me,.net-ai-bot{max-width:100%}}

@@ -556,12 +556,20 @@ const shortcuts = [
 
         <section class="screen" data-screen="rede" aria-labelledby="rede-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="bommed"><span aria-hidden="true">←</span> Guias e atendimentos</button><p class="eyebrow">BOMMED · REDE CREDENCIADA</p><h1 id="rede-title">Onde ser <strong>atendido</strong></h1><p class="intro-text">Clínicas, laboratórios e parceiros com desconto perto de você. Escolha e emita a guia na hora.</p></div><span class="soft-badge success">Até 35% de desconto</span></div>
+          <section class="panel net-ai" aria-labelledby="net-ai-title">
+            <div class="net-ai-head"><span class="net-ai-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg></span><div><p class="eyebrow">BUSCA COM ASSISTENTE</p><h2 id="net-ai-title">Conte o que você precisa</h2></div></div>
+            <form class="net-ai-form" data-net-ai-form><label class="sr-only" for="net-ai-input">Descreva o atendimento</label><input id="net-ai-input" type="text" autocomplete="off" maxlength="160" placeholder="Ex.: pediatra para minha filha perto de casa" data-net-ai-input /><button class="button sos-action" type="submit">Buscar</button></form>
+            <div class="net-ai-chips" data-net-ai-chips><button type="button">Pediatra para a Ana perto de casa</button><button type="button">Exame de sangue em São Paulo</button><button type="button">Dentista em Barueri</button><button type="button">Cardiologista em Limeira</button></div>
+            <div class="net-ai-answer" data-net-ai-answer aria-live="polite" hidden></div>
+          </section>
+          <details class="net-manual"><summary>Prefere filtrar sozinho? <span>Estado, cidade e especialidade</span></summary>
           <div class="panel net-filters" role="search">
             <label><span>Estado</span><select data-net-state></select></label>
             <label><span>Cidade</span><select data-net-city></select></label>
             <label><span>Especialidade</span><select data-net-spec></select></label>
             <label class="net-name"><span>Nome do local</span><span class="net-input"><img src="/icons/search.svg" alt="" aria-hidden="true" /><input type="search" placeholder="Ex.: Lab Bom Pastor" autocomplete="off" data-net-name /></span></label>
           </div>
+          </details>
           <p class="net-count" data-net-count aria-live="polite"></p>
           <div class="net-list" data-net-list></div>
           <div class="panel net-empty" data-net-empty hidden><strong data-net-empty-title>Nenhum local encontrado.</strong><p data-net-empty-text></p><div class="appt-actions" data-net-empty-actions></div></div>
@@ -1668,7 +1676,8 @@ const shortcuts = [
       }));
       beneficiary.addEventListener('change', syncSelection);
       document.addEventListener('bp:guide-prefill', event => {
-        const { category, specialty, professional } = event.detail || {};
+        const { category, specialty, professional, person } = event.detail || {};
+        if (person) { const opt = [...beneficiary.options].find(o => o.textContent.startsWith(person)); if (opt) beneficiary.value = opt.value || opt.textContent; }
         const button = categoryButtons.find(item => item.dataset.guideCategory === category); if (!button) return;
         button.click();
         Object.assign(state, { specialty, professional: professional || '' });
@@ -1840,6 +1849,63 @@ const shortcuts = [
       const item = netData[Number(button.dataset.netGuide)]; const spec = netSpec.value && item.specialties.includes(netSpec.value) ? netSpec.value : item.specialties[0];
       navigate('bommed');
       setTimeout(() => document.dispatchEvent(new CustomEvent('bp:guide-prefill', { detail: { category: specCategory(spec), specialty: spec, professional: item.name } })), 60);
+    });
+
+    // ---------- Rede credenciada: busca com assistente (simulada no front) ----------
+    const netAiForm = document.querySelector('[data-net-ai-form]'); const netAiInput = document.querySelector('[data-net-ai-input]');
+    const netAiAnswer = document.querySelector('[data-net-ai-answer]');
+    const specSynonyms = [
+      ['Pediatria', ['pediatra', 'pediatria', 'crianca', 'bebe']], ['Cardiologia', ['cardio', 'coracao', 'pressao alta']],
+      ['Dermatologia', ['dermato', 'pele', 'mancha', 'acne']], ['Clínico geral', ['clinico', 'medico geral', 'check up', 'checkup', 'gripe', 'febre']],
+      ['Hemograma completo', ['exame de sangue', 'hemograma', 'sangue']], ['Exame laboratorial', ['laboratorio', 'exame laboratorial', 'urina', 'fezes']],
+      ['Ultrassonografia', ['ultrassom', 'ultrassonografia', 'ecografia']], ['Raio-X', ['raio x', 'raio-x', 'radiografia']], ['Endoscopia', ['endoscopia']],
+      ['Fisioterapia', ['fisio', 'coluna', 'joelho', 'dor nas costas']], ['Psicologia', ['psicolog', 'terapia', 'ansiedade', 'luto']],
+      ['Fonoaudiologia', ['fono']], ['Nutrição', ['nutri', 'dieta', 'emagrecer']], ['Vacinação', ['vacina']],
+      ['Odontologia', ['dentista', 'dente', 'odonto', 'aparelho']], ['Óptica', ['oculos', 'otica', 'optica', 'lente', 'grau']],
+      ['Pequenos procedimentos ambulatoriais', ['procedimento', 'curativo', 'sutura']],
+    ];
+    const personWords = { ana: ['ana', 'filha'], lucas: ['lucas', 'filho'], joao: ['joao', 'marido', 'esposo', 'conjuge'], fernando: ['para mim', 'pra mim'] };
+    const netAiReply = text => {
+      const q = ` ${normalizeText(text)} `;
+      const spec = specSynonyms.find(([, words]) => words.some(w => q.includes(w)))?.[0] || '';
+      const cities = uniq(netData.map(item => item.city));
+      const home = mockData.customer?.address || {};
+      let city = cities.find(c => q.includes(normalizeText(c))) || (/(perto|casa|minha cidade|aqui)/.test(q) ? home.city : '') || netCity.value || home.city;
+      const st = netData.find(item => item.city === city)?.state || netState.value;
+      const personId = Object.keys(personWords).find(id => personWords[id].some(w => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(q)));
+      const person = personId ? (mockData.beneficiaries || []).find(b => b.id === personId) : null;
+      netState.value = st; syncCities(); netCity.value = city; netSpec.value = spec; netName.value = '';
+      renderNetwork();
+      const found = netData.filter(item => item.city === city && (!spec || item.specialties.includes(spec)));
+      const best = [...found].sort((a, b) => parseInt(b.discount, 10) - parseInt(a.discount, 10))[0];
+      const who = person ? ` para ${person.name.split(' ')[0]}` : '';
+      if (!spec) return { text: `Não entendi qual atendimento você procura. Pode dizer a especialidade ou o exame? Por exemplo: "dermatologista", "exame de sangue" ou "dentista". Enquanto isso, mostrei todos os locais em ${city}.` };
+      if (!best) {
+        const near = netData.find(item => item.specialties.includes(spec) && item.state === st) || netData.find(item => item.specialties.includes(spec));
+        return { text: `Ainda não temos ${spec.toLocaleLowerCase('pt-BR')} em ${city}.${near ? ` O mais perto é ${near.name}, em ${near.city}, com até ${near.discount} de desconto.` : ''}`, near, spec, person };
+      }
+      return { text: `Encontrei ${found.length} ${found.length > 1 ? 'locais' : 'local'} com ${spec.toLocaleLowerCase('pt-BR')} em ${city}${who}. O maior desconto é na ${best.name}: até ${best.discount}.`, best, spec, person };
+    };
+    const runNetAi = text => {
+      if (!text.trim() || !netAiAnswer) return;
+      netAiAnswer.hidden = false;
+      netAiAnswer.innerHTML = `<p class="net-ai-me">${escapeHtml(text)}</p><p class="net-ai-bot is-typing"><span></span><span></span><span></span></p>`;
+      setTimeout(() => {
+        const r = netAiReply(text); const target = r.best || r.near;
+        const action = target ? `<button type="button" class="contact-action strong" data-net-ai-guide="${netData.indexOf(target)}">Emitir guia${r.person ? ` para ${escapeHtml(r.person.name.split(' ')[0])}` : ''} na ${escapeHtml(target.name)}</button>` : '';
+        netAiAnswer.innerHTML = `<p class="net-ai-me">${escapeHtml(text)}</p><div class="net-ai-bot"><p>${escapeHtml(r.text)}</p>${action ? `<div class="appt-actions">${action}${r.near ? `<button type="button" class="contact-action" data-net-go="${escapeHtml(r.near.state)}|${escapeHtml(r.near.city)}">Ver em ${escapeHtml(r.near.city)}</button>` : ''}</div>` : ''}<small>Resposta do assistente de demonstração. Confira os dados antes de ir.</small></div>`;
+        netAiAnswer.dataset.spec = r.spec || ''; netAiAnswer.dataset.person = r.person ? r.person.name : '';
+      }, 700);
+    };
+    netAiForm?.addEventListener('submit', event => { event.preventDefault(); runNetAi(netAiInput.value); });
+    document.querySelector('[data-net-ai-chips]')?.addEventListener('click', event => { const chip = event.target.closest('button'); if (!chip) return; netAiInput.value = chip.textContent; runNetAi(chip.textContent); });
+    netAiAnswer?.addEventListener('click', event => {
+      const go = event.target.closest('[data-net-go]');
+      if (go) { const [st2, city2] = go.dataset.netGo.split('|'); netState.value = st2; syncCities(); netCity.value = city2; renderNetwork(); return; }
+      const button = event.target.closest('[data-net-ai-guide]'); if (!button) return;
+      const item = netData[Number(button.dataset.netAiGuide)]; const spec = netAiAnswer.dataset.spec || item.specialties[0];
+      navigate('bommed');
+      setTimeout(() => document.dispatchEvent(new CustomEvent('bp:guide-prefill', { detail: { category: specCategory(spec), specialty: spec, professional: item.name, person: netAiAnswer.dataset.person } })), 60);
     });
 
     // ---------- Vitrine de planos: filtro por categoria ----------
