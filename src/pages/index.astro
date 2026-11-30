@@ -16,6 +16,7 @@ const plansCatalog = mockAppData.plansCatalog || [];
 const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
 const digits = v => String(v || "").replace(/\D/g, "");
 const accessHistory = mockAppData.accessHistory || [];
+const company = mockAppData.company || { contracts: [], invoice: {} };
 const helpTutorials = mockAppData.helpTutorials || [];
 const helpVideos = mockAppData.helpVideos || [];
 const helpFaq = mockAppData.helpFaq || [];
@@ -232,9 +233,36 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="bomcorp" aria-labelledby="bomcorp-title">
-          <div class="page-intro"><div><p class="eyebrow">BOM CORP</p><h1 id="bomcorp-title">Painel do <strong>gestor</strong></h1><p class="intro-text">Visão geral dos colaboradores, planos e pendências da empresa.</p></div><button class="button button-primary" type="button" data-add-collaborator>+ Adicionar colaborador</button></div>
-          <div class="metric-grid"><article class="metric-card gradient-blue"><span><img src="/icons/users.svg" alt="" /></span><small>Colaboradores ativos</small><strong data-collaborator-count>248</strong><em>+8 este mês</em></article><article class="metric-card gradient-purple"><span><img src="/icons/user.svg" alt="" /></span><small>Dependentes</small><strong>12</strong><em>no mês</em></article><article class="metric-card gradient-orange"><span><img src="/icons/wallet.svg" alt="" /></span><small>Faturamento atual</small><strong>R$ 38.420</strong><em>vence dia 10</em></article><article class="metric-card gradient-blue"><span><img src="/icons/clock.svg" alt="" /></span><small>Pendências</small><strong>3</strong><em>aguardando ação</em></article></div>
-          <article class="panel data-panel"><div class="panel-title"><div><p class="eyebrow">GESTÃO DE VIDAS</p><h3>Colaboradores</h3></div><label class="search-field"><img src="/icons/search.svg" alt="" /><input type="search" placeholder="Buscar colaborador" data-collaborator-search /></label></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>CPF</th><th>Plano</th><th>Status</th><th></th></tr></thead><tbody data-collaborator-list><tr><td><span class="person"><b>AS</b><span><strong>Ana Souza</strong><small>ana@empresa.com</small></span></span></td><td>123.***.***-00</td><td>BomMed +</td><td><span class="soft-badge success">Ativo</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Ana Souza">⋯</button></td></tr><tr><td><span class="person"><b>CM</b><span><strong>Carlos Mendes</strong><small>carlos@empresa.com</small></span></span></td><td>456.***.***-00</td><td>BomPet</td><td><span class="soft-badge success">Ativo</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Carlos Mendes">⋯</button></td></tr><tr><td><span class="person"><b>JR</b><span><strong>Júlia Rocha</strong><small>julia@empresa.com</small></span></span></td><td>789.***.***-00</td><td>BomAuto</td><td><span class="soft-badge warning">Pendente</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Júlia Rocha">⋯</button></td></tr></tbody></table><p class="table-empty" data-collaborator-empty hidden>Nenhum colaborador encontrado.</p></div></article>
+          <div class="page-intro"><div><p class="eyebrow">BOM CORP · PAINEL DO GESTOR</p><h1 id="bomcorp-title">Colaboradores <strong>protegidos</strong></h1><p class="intro-text">Inclua, troque de plano e acompanhe quem está coberto pelo convênio da sua empresa.</p></div><button class="button button-primary" type="button" data-corp-add>+ Incluir colaborador</button></div>
+          <article class="panel corp-stage">
+            <div class="corp-company"><span class="corp-logo" aria-hidden="true"><img src="/icons/building-2.svg" alt="" /></span><div><strong>{company.name}</strong><small>CNPJ {company.cnpj}</small></div></div>
+            <dl class="corp-facts">
+              <div><dt>Contratos</dt><dd>{company.contracts.map(c => c.name).join(' · ')}</dd></div>
+              <div><dt>Próxima fatura</dt><dd data-corp-invoice>— · vence {company.invoice.due}</dd></div>
+              <div><dt>Gerente de conta</dt><dd>{company.manager} · <a href={`tel:${String(company.managerPhone).replace(/\D/g, '')}`}>{company.managerPhone}</a></dd></div>
+            </dl>
+          </article>
+          <div class="corp-kpis" role="tablist" aria-label="Filtrar colaboradores">
+            <button type="button" role="tab" aria-selected="true" data-corp-filter="ativos" class="corp-kpi"><small>Ativos</small><strong data-corp-count="ativos">0</strong><em>vidas no convênio</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="novos" class="corp-kpi"><small>Incluídos no mês</small><strong data-corp-count="novos">0</strong><em>novembro</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="semcpf" class="corp-kpi warn"><small>Sem CPF</small><strong data-corp-count="semcpf">0</strong><em>precisam de atenção</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="excluidos" class="corp-kpi"><small>Excluídos</small><strong data-corp-count="excluidos">0</strong><em>últimos 90 dias</em></button>
+          </div>
+          <div class="corp-alert" data-corp-alert hidden><span><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" /><span data-corp-alert-text></span></span><button type="button" class="contact-action strong" data-corp-show-semcpf>Enviar CPFs</button></div>
+          <article class="panel corp-table-panel">
+            <div class="corp-toolbar">
+              <label class="search-field"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar colaborador</span><input type="search" placeholder="Buscar por nome, e-mail ou CPF" data-corp-search /></label>
+              <label class="corp-select"><span class="sr-only">Contrato</span><select data-corp-contract><option value="">Todos os contratos</option>{company.contracts.map(c => <option value={c.id}>{c.name}</option>)}</select></label>
+              <button type="button" class="button button-ghost" data-corp-download><img src="/icons/download.svg" alt="" aria-hidden="true" /> Baixar lista</button>
+            </div>
+            <div class="corp-bulk" data-corp-bulk hidden><span data-corp-bulk-count>0 selecionados</span><button type="button" class="contact-action" data-corp-bulk-act="plano">Trocar plano</button><button type="button" class="contact-action" data-corp-bulk-act="excluir">Excluir do convênio</button><button type="button" class="text-link" data-corp-bulk-clear>Limpar</button></div>
+            <div class="corp-table" role="table" aria-label="Colaboradores">
+              <div class="corp-row corp-head" role="row"><span role="columnheader"><input type="checkbox" aria-label="Selecionar todos" data-corp-all /></span><span role="columnheader">Colaborador</span><span role="columnheader">CPF</span><span role="columnheader">Contrato</span><span role="columnheader">Dependentes</span><span role="columnheader">Situação</span><span role="columnheader"><span class="sr-only">Ações</span></span></div>
+              <div data-corp-list></div>
+            </div>
+            <p class="table-empty" data-corp-empty hidden>Nenhum colaborador com esses filtros.</p>
+          </article>
+          <article class="panel corp-help"><div><p class="eyebrow">COMO FUNCIONA</p><h3>Você pede, a gente confirma</h3><p>Inclusões, trocas de plano e exclusões viram chamados com protocolo. Sua gerente de conta confirma e você acompanha em Meus chamados. CPFs você mesmo envia por aqui.</p></div><button type="button" class="button button-ghost" data-route="chamados">Ver meus chamados</button></article>
         </section>
 
         <section class="screen" data-screen="cadastro" aria-labelledby="cadastro-title">
@@ -787,7 +815,7 @@ const shortcuts = [
     const login = document.querySelector('[data-login]');
     const protectedSurfaces = [...document.querySelectorAll('.sidebar,.app-main,.bottom-nav')];
     const individualRoutes = new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
-    const roleRoutes = { dependente: new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
+    const roleRoutes = { dependente: new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp', 'chamados']) };
     const allowedRoutes = () => roleRoutes[document.body.dataset.role] || individualRoutes;
     const homeRoute = () => (document.body.dataset.role === 'empresa' ? 'bomcorp' : 'inicio');
     let isAuthenticated = sessionStorage.getItem('bp-master-authenticated') === 'true';
@@ -1089,24 +1117,6 @@ const shortcuts = [
       root.querySelectorAll('[data-date-input]').forEach(input => input.addEventListener('input', () => { input.value = maskDate(input.value); input.setCustomValidity(input.value.length === 10 && !parseBirthDate(input.value) ? 'Data inválida.' : ''); }));
       root.querySelectorAll('[data-phone-input]').forEach(input => input.addEventListener('input', () => { input.value = maskPhone(input.value); }));
     }
-    const collaboratorList = document.querySelector('[data-collaborator-list]');
-    const collaboratorSearch = document.querySelector('[data-collaborator-search]');
-    const collaboratorEmpty = document.querySelector('[data-collaborator-empty]');
-    const initialsFor = name => name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-    const bindCollaboratorAction = button => button.addEventListener('click', () => {
-      const row = button.closest('tr');
-      const name = row.querySelector('.person strong').textContent;
-      const currentStatus = row.querySelector('.soft-badge').textContent.trim();
-      openDialog({ eyebrow: 'BOM CORP', title: name, description: 'Atualize a situação deste colaborador.', fields: `<label>Status<select name="status"><option ${currentStatus === 'Ativo' ? 'selected' : ''}>Ativo</option><option ${currentStatus === 'Pendente' ? 'selected' : ''}>Pendente</option><option ${currentStatus === 'Inativo' ? 'selected' : ''}>Inativo</option></select></label>`, onSubmit: form => { const status = form.get('status'); const badge = row.querySelector('.soft-badge'); badge.textContent = status; badge.className = `soft-badge ${status === 'Ativo' ? 'success' : 'warning'}`; showToast('Situação do colaborador atualizada'); } });
-    });
-    document.querySelectorAll('[data-collaborator-action]').forEach(bindCollaboratorAction);
-    document.querySelector('[data-add-collaborator]')?.addEventListener('click', () => openDialog({
-      eyebrow: 'BOM CORP', title: 'Adicionar colaborador', description: 'Inclua os dados essenciais para iniciar o cadastro.', submitLabel: 'Adicionar',
-      fields: '<label>Nome completo<input name="name" required autocomplete="name" /></label><label>E-mail<input name="email" type="email" required autocomplete="email" /></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label><label>Plano<select name="plan"><option>BomMed +</option><option>BomPet</option><option>BomAuto</option><option>TOTAL+</option></select></label>',
-      onOpen: bindCpfInputs,
-      onSubmit: form => { const name = form.get('name').trim(); const email = form.get('email').trim(); if (!name || !email) return false; const cpfInput = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(form.get('cpf'))) { cpfInput.setCustomValidity('CPF inválido. Confira os números.'); cpfInput.reportValidity(); return false; } const maskedCpf = maskCpf(form.get('cpf')).replace(/^(\d{3})\.\d{3}\.\d{3}-(\d{2})$/, '$1.***.***-$2'); const row = document.createElement('tr'); row.innerHTML = `<td><span class="person"><b>${escapeHtml(initialsFor(name))}</b><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(email)}</small></span></span></td><td>${escapeHtml(maskedCpf)}</td><td>${escapeHtml(form.get('plan'))}</td><td><span class="soft-badge warning">Pendente</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de ${escapeHtml(name)}">⋯</button></td>`; collaboratorList.append(row); bindCollaboratorAction(row.querySelector('[data-collaborator-action]')); const count = document.querySelector('[data-collaborator-count]'); count.textContent = String(Number(count.textContent) + 1); showToast('Colaborador adicionado'); }
-    }));
-    collaboratorSearch?.addEventListener('input', () => { const query = collaboratorSearch.value.trim().toLocaleLowerCase('pt-BR'); let visible = 0; [...collaboratorList.rows].forEach(row => { const match = !query || row.textContent.toLocaleLowerCase('pt-BR').includes(query); row.hidden = !match; if (match) visible += 1; }); collaboratorEmpty.hidden = visible > 0; });
 
     const contactGrid = document.querySelector('[data-contact-grid]');
     const contactFieldMarkup = (kind = 'email', value = '') => `<label>Tipo<select name="kind" data-contact-kind><option value="email" ${kind === 'email' ? 'selected' : ''}>E-mail</option><option value="phone" ${kind === 'phone' ? 'selected' : ''}>Telefone</option></select></label><label>Contato<input name="value" required value="${escapeHtml(value)}" data-contact-value /></label>`;
@@ -1893,7 +1903,7 @@ const shortcuts = [
         expired.forEach(parcel => items.push({ tone: 'danger', icon: 'alert-triangle', title: `Parcela expirada de ${parcel.month} · ${money2(parcel.amount)}`, text: 'O boleto original venceu há mais de 90 dias. Gere um boleto atualizado para pagar.', action: 'Gerar boleto atualizado', act: () => openUpdatedBill(parcel) }));
         installments.filter(i => i.state === 'gerada').forEach(parcel => items.push({ tone: 'info', icon: 'file-text', title: `Boleto atualizado de ${parcel.month} gerado`, text: 'Pague até o novo vencimento. A baixa leva até 2 dias úteis.', action: 'Ver boleto', act: () => openUpdatedBill(parcel) }));
       }
-      ticketState.filter(t => t.status === 'pendencia').forEach(t => items.push({ tone: 'warning', icon: 'file-text', title: `Chamado ${t.id} precisa de você`, text: t.need ? `${t.need}: ${t.title}.` : t.title, action: 'Responder', act: () => navigate('chamados') }));
+      myTickets().filter(t => t.status === 'pendencia').forEach(t => items.push({ tone: 'warning', icon: 'file-text', title: `Chamado ${t.id} precisa de você`, text: t.need ? `${t.need}: ${t.title}.` : t.title, action: 'Responder', act: () => navigate('chamados') }));
       if (document.body.dataset.role === 'titular' || !document.body.dataset.role) { const cp = (() => { try { return cadPendencias(); } catch { return []; } })(); if (cp.length) items.push({ tone: 'info', icon: 'user', title: cp.length === 1 ? `Cadastro: ${cp[0].label.toLowerCase()}` : `Cadastro: ${cp.length} itens para completar`, text: 'Leva 1 minuto e garante seus benefícios e a carteirinha de todos.', action: 'Completar', act: () => { navigate('cadastro'); setTimeout(() => cp[0].go(), 120); } }); }
       document.querySelectorAll('[data-contact-card]').forEach(card => { if (card.querySelector('[data-contact-status]')?.classList.contains('pending')) items.push({ tone: 'info', icon: 'phone', title: `Confirme seu ${card.dataset.contactCard === 'email' ? 'e-mail' : 'telefone'}`, text: `${card.querySelector('h3')?.textContent || ''} ainda não foi confirmado.`, action: 'Confirmar', act: () => navigate('cadastro', true, 'cadastro-contatos') }); });
       pendBox.hidden = !items.length;
@@ -2315,6 +2325,8 @@ const shortcuts = [
 
     // ---------- Meus chamados e protocolo (assistente → atendimento humano) ----------
     const ticketState = (mockData.tickets || []).map(ticket => ({ ...ticket }));
+    const isCompany = () => document.body.dataset.role === 'empresa';
+    const myTickets = () => ticketState.filter(t => isCompany() === (t.owner === 'empresa'));
     const ticketStatus = { registrado: ['Registrado', 'info'], andamento: ['Em andamento', 'info'], pendencia: ['Precisa de você', 'warning'], concluido: ['Concluído', 'success'] };
     const ticketCategories = ['Financeiro', 'Plano e contrato', 'Dependentes', 'Cadastro', 'Carteirinha', 'Guias e atendimentos', 'Acolhimento', 'Outro assunto'];
     const ticketList = document.querySelector('[data-ticket-list]');
@@ -2327,7 +2339,7 @@ const shortcuts = [
     };
     const renderTickets = () => {
       if (!ticketList) return;
-      const visible = ticketState.filter(t => ticketFilter === 'all' || t.status === ticketFilter || (ticketFilter === 'andamento' && t.status === 'registrado'));
+      const visible = myTickets().filter(t => ticketFilter === 'all' || t.status === ticketFilter || (ticketFilter === 'andamento' && t.status === 'registrado'));
       ticketList.innerHTML = visible.map(t => `
         <article class="panel ticket-card ${t.fresh ? 'is-fresh' : ''}" data-ticket="${t.id}">
           <div class="ticket-top"><span class="eyebrow">${escapeHtml(t.category.toLocaleUpperCase('pt-BR'))}</span><span class="soft-badge ${ticketStatus[t.status][1]}">${ticketStatus[t.status][0]}</span></div>
@@ -2342,7 +2354,7 @@ const shortcuts = [
           ${t.status === 'concluido' ? (t.rating ? `<p class="ticket-rated">Você avaliou com ${t.rating} ${t.rating > 1 ? 'estrelas' : 'estrela'}. Obrigado!</p>` : `<div class="ticket-rate"><span>Como foi o atendimento?</span><span class="appt-stars" role="group" aria-label="Avaliar de 1 a 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-ticket-rate="${t.id}" data-stars="${n}" aria-label="${n} ${n > 1 ? 'estrelas' : 'estrela'}">★</button>`).join('')}</span></div>`) : ''}
         </article>`).join('');
       document.querySelector('[data-ticket-empty]').hidden = visible.length > 0;
-      const count = status => ticketState.filter(t => status === 'all' || t.status === status || (status === 'andamento' && t.status === 'registrado')).length;
+      const count = status => myTickets().filter(t => status === 'all' || t.status === status || (status === 'andamento' && t.status === 'registrado')).length;
       document.querySelectorAll('[data-ticket-count]').forEach(el => { el.textContent = count(el.dataset.ticketCount); });
       const pending = count('pendencia');
       document.querySelectorAll('[data-nav-badge="chamados"]').forEach(el => { el.textContent = String(pending); el.hidden = !pending; });
@@ -2380,7 +2392,7 @@ const shortcuts = [
     const createTicket = ({ category, title, request, via }) => {
       ticketSeq += 1;
       const d = new Date(); const id = `BP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-0${ticketSeq}`;
-      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, fresh: true, history: [{ when: nowLabel(), who: `Você, ${via || 'pelo app'}`.replace('Você, Instituto do Luto', 'Você, no Acolhimento'), text: 'Pedido registrado.' }] };
+      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, owner: isCompany() ? 'empresa' : undefined, fresh: true, history: [{ when: nowLabel(), who: `Você, ${via || 'pelo app'}`.replace('Você, Instituto do Luto', 'Você, no Acolhimento'), text: 'Pedido registrado.' }] };
       ticketState.unshift(ticket); renderTickets();
       return ticket;
     };
@@ -2594,6 +2606,114 @@ const shortcuts = [
       submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {},
     })));
 
+    // ---------- Bom Corp: painel do gestor ----------
+    const corpScreen = document.querySelector('[data-screen="bomcorp"]');
+    const corpData = (mockData.employees || []).map(e => ({ ...e }));
+    const contractsById = Object.fromEntries((mockData.company?.contracts || []).map(c => [c.id, c]));
+    let corpFilter = 'ativos'; const corpSelected = new Set();
+    const corpStatus = { ativo: ['Ativo', 'success'], semcpf: ['Sem CPF', 'warning'], excluido: ['Excluído', 'neutral'], solicitado: ['Inclusão pedida', 'info'], 'saindo': ['Exclusão pedida', 'warning'] };
+    const corpMatch = f => e => f === 'ativos' ? ['ativo', 'semcpf', 'saindo', 'solicitado'].includes(e.status) : f === 'novos' ? e.addedThisMonth : f === 'semcpf' ? e.status === 'semcpf' : f === 'excluidos' ? e.status === 'excluido' : true;
+    const corpNotifications = () => {
+      const n = corpData.filter(e => e.status === 'semcpf').length;
+      return n ? [{ id: 'corp-cpf', cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'BOM CORP', title: `${n} ${n > 1 ? 'colaboradores' : 'colaborador'} sem CPF`, text: 'Envie os CPFs para garantir a cobertura de todos.', time: 'hoje', route: 'bomcorp', unread: true }] : [];
+    };
+    const maskCorpCpf = cpf => cpf ? cpf.replace(/^(\d{3})\.\d{3}\.\d{3}-(\d{2})$/, '$1.***.***-$2') : '';
+    function renderCorp() {
+      const list = corpScreen?.querySelector('[data-corp-list]'); if (!list) return;
+      const q = normalizeText(corpScreen.querySelector('[data-corp-search]').value).trim();
+      const contract = corpScreen.querySelector('[data-corp-contract]').value;
+      ['ativos', 'novos', 'semcpf', 'excluidos'].forEach(f => { corpScreen.querySelector(`[data-corp-count="${f}"]`).textContent = corpData.filter(corpMatch(f)).length; });
+      const semcpf = corpData.filter(e => e.status === 'semcpf').length;
+      corpScreen.querySelector('[data-corp-alert]').hidden = !semcpf;
+      corpScreen.querySelector('[data-corp-alert-text]').textContent = `${semcpf} ${semcpf > 1 ? 'colaboradores estão' : 'colaborador está'} sem CPF. Sem ele, a cobertura pode ser negada no atendimento.`;
+      const lives = corpData.filter(corpMatch('ativos'));
+      const total = lives.reduce((t, e) => t + (contractsById[e.contract]?.perLife || 0) * (1 + e.dependents), 0);
+      corpScreen.querySelector('[data-corp-invoice]').textContent = `${money2(total)} · vence ${mockData.company?.invoice?.due || ''}`;
+      const visible = corpData.filter(corpMatch(corpFilter)).filter(e => !contract || e.contract === contract).filter(e => !q || normalizeText(`${e.name} ${e.email} ${e.cpf}`).includes(q));
+      list.innerHTML = visible.map(e => {
+        const [label, tone] = corpStatus[e.status] || ['—', 'neutral'];
+        const ini = e.name.split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+        return `<div class="corp-row" role="row" data-corp-row="${e.id}">
+          <span role="cell" class="corp-check">${e.status === 'excluido' ? '' : `<input type="checkbox" aria-label="Selecionar ${escapeHtml(e.name)}" data-corp-pick="${e.id}" ${corpSelected.has(e.id) ? 'checked' : ''} />`}</span>
+          <span role="cell" class="corp-person"><b>${ini}</b><span><strong>${escapeHtml(e.name)}</strong><small>${escapeHtml(e.email)}</small></span></span>
+          <span role="cell" class="corp-cell" data-label="CPF">${e.cpf ? maskCorpCpf(e.cpf) : '<em class="corp-missing">Não informado</em>'}</span>
+          <span role="cell" class="corp-cell" data-label="Contrato">${escapeHtml(contractsById[e.contract]?.name || e.contract)}</span>
+          <span role="cell" class="corp-cell" data-label="Dependentes">${e.dependents}</span>
+          <span role="cell" class="corp-cell" data-label="Situação"><span class="soft-badge ${tone}">${label}</span>${e.status === 'excluido' ? `<small class="corp-sub">em ${e.removed}</small>` : e.addedThisMonth ? '<small class="corp-sub">incluído em nov.</small>' : ''}</span>
+          <span role="cell" class="corp-actions">${e.status === 'semcpf' ? `<button type="button" class="contact-action strong" data-corp-cpf="${e.id}">Enviar CPF</button>` : ''}${e.status === 'excluido' ? `<button type="button" class="contact-action" data-corp-back="${e.id}">Reincluir</button>` : `<button type="button" class="contact-action" data-corp-plan="${e.id}">Trocar plano</button>${e.status !== 'saindo' ? `<button type="button" class="contact-action quiet" data-corp-remove="${e.id}">Excluir</button>` : ''}`}</span>
+        </div>`;
+      }).join('');
+      corpScreen.querySelector('[data-corp-empty]').hidden = visible.length > 0;
+      const pickable = visible.filter(e => e.status !== 'excluido').map(e => e.id);
+      const all = corpScreen.querySelector('[data-corp-all]'); all.checked = pickable.length > 0 && pickable.every(id => corpSelected.has(id)); all.indeterminate = !all.checked && pickable.some(id => corpSelected.has(id));
+      const bulk = corpScreen.querySelector('[data-corp-bulk]'); bulk.hidden = !corpSelected.size;
+      corpScreen.querySelector('[data-corp-bulk-count]').textContent = `${corpSelected.size} ${corpSelected.size > 1 ? 'selecionados' : 'selecionado'}`;
+    }
+    const corpTicket = (category, title, request) => { const t = createTicket({ category, title, request, via: 'pelo painel' }); document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: t.id } })); return t; };
+    const contractOptions = current => (mockData.company?.contracts || []).map(c => `<option value="${c.id}" ${c.id === current ? 'disabled' : ''}>${escapeHtml(c.name)} · ${money2(c.perLife)} por vida${c.id === current ? ' (atual)' : ''}</option>`).join('');
+    const askPlan = people => openDialog({
+      eyebrow: 'TROCAR PLANO', title: people.length > 1 ? `${people.length} colaboradores` : people[0].name,
+      description: 'A troca vale a partir da próxima fatura. Sua gerente de conta confirma pelo chamado.',
+      fields: `<label class="span-2">Novo contrato<select name="contract" required>${contractOptions(people.length === 1 ? people[0].contract : '')}</select></label>`,
+      submitLabel: 'Pedir troca',
+      onSubmit: data => { const to = contractsById[data.get('contract')]; const t = corpTicket('Plano e contrato', `Trocar plano: ${people.length > 1 ? `${people.length} colaboradores` : people[0].name}`, `Passar para ${to?.name}: ${people.map(p => p.name).join(', ')}.`); corpSelected.clear(); renderCorp(); showToast(`Pedido ${t.id} enviado`); },
+    });
+    const askRemove = people => openDialog({
+      eyebrow: 'EXCLUIR DO CONVÊNIO', title: people.length > 1 ? `${people.length} colaboradores` : people[0].name,
+      description: 'A cobertura continua até o fim do mês. Os dependentes saem junto. Sua gerente de conta confirma pelo chamado.',
+      fields: '<label class="span-2">Motivo<select name="reason"><option>Desligamento da empresa</option><option>Pedido do colaborador</option><option>Outro motivo</option></select></label>',
+      submitLabel: 'Pedir exclusão',
+      onSubmit: data => { people.forEach(p => { p.status = 'saindo'; }); const t = corpTicket('Cadastro', `Excluir do convênio: ${people.length > 1 ? `${people.length} colaboradores` : people[0].name}`, `${data.get('reason')}: ${people.map(p => p.name).join(', ')}.`); corpSelected.clear(); renderCorp(); showToast(`Pedido ${t.id} enviado`); },
+    });
+    const askCpf = person => openDialog({
+      eyebrow: 'ENVIAR CPF', title: person.name, description: 'Com o CPF, a cobertura fica garantida no atendimento. Atualiza na hora.',
+      fields: '<label class="span-2">CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label>',
+      submitLabel: 'Salvar CPF', onOpen: bindCpfInputs,
+      onSubmit: data => { const input = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(data.get('cpf'))) { input.setCustomValidity('CPF inválido. Confira os números.'); input.reportValidity(); return false; } person.cpf = maskCpf(data.get('cpf')); person.status = 'ativo'; renderCorp(); renderBell(); renderNotifications(); showToast(`CPF de ${person.name.split(' ')[0]} salvo`); },
+    });
+    corpScreen?.addEventListener('click', event => {
+      const find = attr => { const el = event.target.closest(`[${attr}]`); return el ? corpData.find(e => e.id === el.getAttribute(attr)) : null; };
+      let person;
+      if ((person = find('data-corp-cpf'))) return askCpf(person);
+      if ((person = find('data-corp-plan'))) return askPlan([person]);
+      if ((person = find('data-corp-remove'))) return askRemove([person]);
+      if ((person = find('data-corp-back'))) { const t = corpTicket('Cadastro', `Reincluir: ${person.name}`, `Reincluir ${person.name} no contrato ${contractsById[person.contract]?.name}.`); showToast(`Pedido ${t.id} enviado`); return; }
+      const f = event.target.closest('[data-corp-filter]');
+      if (f) { corpFilter = f.dataset.corpFilter; corpSelected.clear(); corpScreen.querySelectorAll('[data-corp-filter]').forEach(b => b.setAttribute('aria-selected', String(b === f))); renderCorp(); return; }
+      if (event.target.closest('[data-corp-show-semcpf]')) { corpScreen.querySelector('[data-corp-filter="semcpf"]').click(); corpScreen.querySelector('.corp-table-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      const bulk = event.target.closest('[data-corp-bulk-act]');
+      if (bulk) { const people = corpData.filter(e => corpSelected.has(e.id)); if (!people.length) return; return bulk.dataset.corpBulkAct === 'plano' ? askPlan(people) : askRemove(people); }
+      if (event.target.closest('[data-corp-bulk-clear]')) { corpSelected.clear(); renderCorp(); return; }
+      if (event.target.closest('[data-corp-download]')) {
+        const rows = [['Nome', 'E-mail', 'CPF', 'Contrato', 'Dependentes', 'Situação', 'Desde']].concat(corpData.map(e => [e.name, e.email, e.cpf || '', contractsById[e.contract]?.name || '', e.dependents, (corpStatus[e.status] || [''])[0], e.since]));
+        downloadText('colaboradores-bom-corp.csv', '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
+        showToast('Lista baixada (planilha CSV)'); return;
+      }
+      if (event.target.closest('[data-corp-add]')) {
+        openDialog({
+          eyebrow: 'INCLUIR COLABORADOR', title: 'Novo colaborador', description: 'Sua gerente de conta confirma a inclusão pelo chamado. A cobertura começa no dia seguinte à confirmação.',
+          fields: `<label class="span-2">Nome completo<input name="name" required autocomplete="off" /></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label><label>E-mail<input name="email" type="email" required /></label><label class="span-2">Contrato<select name="contract">${contractOptions('')}</select></label>`,
+          submitLabel: 'Pedir inclusão', onOpen: bindCpfInputs,
+          onSubmit: data => {
+            const input = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(data.get('cpf'))) { input.setCustomValidity('CPF inválido. Confira os números.'); input.reportValidity(); return false; }
+            const name = String(data.get('name')).trim();
+            corpData.unshift({ id: `n${Date.now()}`, name, email: String(data.get('email')), cpf: maskCpf(data.get('cpf')), contract: String(data.get('contract')), status: 'solicitado', addedThisMonth: true, dependents: 0, since: '11/2026' });
+            const t = corpTicket('Cadastro', `Incluir colaborador: ${name}`, `Incluir ${name} no contrato ${contractsById[data.get('contract')]?.name}.`);
+            corpFilter = 'novos'; corpScreen.querySelectorAll('[data-corp-filter]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.corpFilter === 'novos')));
+            renderCorp(); showToast(`Pedido ${t.id} enviado`);
+          },
+        });
+      }
+    });
+    corpScreen?.addEventListener('change', event => {
+      const pick = event.target.closest('[data-corp-pick]');
+      if (pick) { pick.checked ? corpSelected.add(pick.dataset.corpPick) : corpSelected.delete(pick.dataset.corpPick); renderCorp(); return; }
+      if (event.target.matches('[data-corp-all]')) { corpScreen.querySelectorAll('[data-corp-pick]').forEach(cb => { event.target.checked ? corpSelected.add(cb.dataset.corpPick) : corpSelected.delete(cb.dataset.corpPick); }); renderCorp(); return; }
+      if (event.target.matches('[data-corp-contract]')) renderCorp();
+    });
+    corpScreen?.querySelector('[data-corp-search]')?.addEventListener('input', renderCorp);
+    queueMicrotask(renderCorp);
+
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
     const bellPopover = document.querySelector('[data-bell-popover]');
@@ -2601,11 +2721,12 @@ const shortcuts = [
     // Central única de notificações: o sino e a tela Avisos usam a mesma lista e o mesmo "lido".
     const notifCat = { financeiro: 'financeiro', bommed: 'saude', notice: 'comunicados', instituto: 'comunicados' };
     const notifications = () => [
-      ...ticketState.filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'CHAMADO', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados', unread: true })),
-      ...ticketState.filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'info', label: 'CHAMADO', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados', unread: true })),
+      ...myTickets().filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'CHAMADO', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados', unread: true })),
+      ...myTickets().filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'info', label: 'CHAMADO', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados', unread: true })),
       ...((() => { try { return planOverdue; } catch { return false; } })() && document.body.dataset.role !== 'dependente' ? [{ id: 'f-late', cat: 'financeiro', icon: 'wallet', tone: 'warning', label: 'FINANCEIRO', title: 'Você tem parcelas em atraso', text: 'Pague por Pix e o plano volta a ficar em dia na hora.', time: 'hoje', route: 'financeiro', unread: true }] : []),
-      ...ticketState.filter(t => t.status === 'andamento' && !t.fresh).map(t => ({ id: `u-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'neutral', label: 'CHAMADO', title: `Chamado ${t.id} atualizado`, text: t.update || t.title, time: t.updated, route: 'chamados', unread: false })),
-      ...(mockData.communications || []).map((c, i) => ({ id: `c-${i}`, cat: notifCat[c.category] || 'comunicados', icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', label: c.label, title: c.title, text: c.message, time: c.time, route: c.route || '', unread: !!c.unread })),
+      ...myTickets().filter(t => t.status === 'andamento' && !t.fresh).map(t => ({ id: `u-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'neutral', label: 'CHAMADO', title: `Chamado ${t.id} atualizado`, text: t.update || t.title, time: t.updated, route: 'chamados', unread: false })),
+      ...(isCompany() ? corpNotifications() : []),
+      ...(isCompany() ? [] : (mockData.communications || [])).map((c, i) => ({ id: `c-${i}`, cat: notifCat[c.category] || 'comunicados', icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', label: c.label, title: c.title, text: c.message, time: c.time, route: c.route || '', unread: !!c.unread })),
     ];
     const isUnread = item => item.unread && !bellRead.has(item.id);
     const bellItems = () => notifications().filter(isUnread).concat(notifications().filter(item => !isUnread(item))).slice(0, 6);
