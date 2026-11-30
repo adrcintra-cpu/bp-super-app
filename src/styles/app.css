@@ -1817,3 +1817,6 @@ html,body{max-width:100%;overflow-x:clip}
 
 /* iPhone: campos com letra menor que 16px fazem o Safari dar zoom ao tocar (e a tela fica "cortada" depois do login). */
 @media(max-width:820px),(pointer:coarse){html body input,html body select,html body textarea,html body .app-shell input,html body .app-shell select,html body .app-shell textarea{font-size:16px!important}}
+
+/* Botões escuros/coloridos: ícone sempre branco */
+.button-primary img,.sos-action img,.pix-copy-button img,.login-submit img,.upgrade-cta img,.profile-contact-button img{filter:brightness(0) invert(1)!important;opacity:1!important}
