@@ -107,7 +107,7 @@
         text: () => `Seu plano ${data.plan?.name || ''} inclui assistência familiar 24h, descontos BomMed, apoio emocional do Instituto do Luto e central exclusiva. O manual completo está em Plano e contrato.`,
         action: { route: 'plano', scrollTarget: 'plan-coverages', highlight: '#plan-coverages', label: 'Ver coberturas' } },
       { id: 'contrato', keys: ['contrato', 'meu plano', 'plano', 'vigencia', 'numero do contrato'],
-        text: () => `Seu plano é o ${data.plan?.name || ''}, ativo desde ${data.plan?.startDate || ''}. Em Plano e contrato você vê a vigência e baixa a 2ª via do contrato.`,
+        text: () => `Seu plano é o ${data.plan?.displayName || data.plan?.name || ''}, contrato nº ${data.plan?.contractNumber || data.plan?.contract || ''}, ${String(data.plan?.validity || 'vigente').toLowerCase()}. Em Plano e contrato você vê as coberturas, os beneficiários e baixa a 2ª via do contrato.`,
         action: { route: 'plano', highlight: '.plan-banner', label: 'Abrir Plano e contrato' } },
       { id: 'contatos', keys: ['email', 'e mail', 'telefone', 'celular', 'whatsapp', 'contato', 'trocar email', 'mudar telefone', 'alterar telefone'],
         text: () => 'Para mudar e-mail ou telefone, vá em Meu cadastro, na seção "Onde podemos falar com você", e toque em Editar. O novo contato fica pendente até você confirmar o código enviado.',
@@ -190,6 +190,137 @@
     const loginSuggestions = ['É meu primeiro acesso', 'Esqueci minha senha', 'Sou dependente', 'Sou de empresa'];
     const financeIntents = new Set(['pix', 'boleto', 'vencimento', 'extrato']);
 
+
+    // ---------- Base de conhecimento do site inteiro ----------
+    // Junta o texto de todas as telas e os catálogos (serviços, planos, unidades, rede, ajuda) num índice local.
+    // A busca é por palavras (sem acento, sem palavras vazias) com peso maior para títulos e nomes.
+    const STOP = new Set('a o as os de da do das dos e em no na nos nas num numa um uma uns umas para pra pro por com sem que qual quais como onde quando quanto quanta quantos eu meu minha meus minhas seu sua seus suas voce voces me se ao aos tem ter tenho ha ou mais muito pelo pela pelos pelas isso esse essa este esta tudo ja nao sim fazer faco posso pode podem quero queria gostaria preciso saber sobre la aqui ai consigo vou vai ser sao esta estou e o oi ola bom dia boa tarde noite favor app aplicativo tela'.split(' '));
+    const stem = w => { if (w.length > 4 && w.endsWith('oes')) return w.slice(0, -3) + 'ao'; if (w.length > 3 && w.endsWith('s')) return w.slice(0, -1); return w; };
+    const terms = text => normalize(text).split(' ').filter(w => w.length > 1 && !STOP.has(w)).map(stem);
+    // Sinônimos do jeito que as pessoas falam -> palavras usadas no app.
+    const SYN = { morreu: 'morte', morre: 'morte', faleceu: 'morte', falecimento: 'morte', falecer: 'morte', obito: 'morte', dentista: 'odontologia', dente: 'odontologia', cachorro: 'pet', cao: 'pet', gato: 'pet', cachorra: 'pet', bicho: 'pet', animal: 'pet', carro: 'veiculo', moto: 'veiculo', guincho: 'veiculo', remedio: 'medicamento', remedios: 'medicamento', laboratorio: 'exame', sangue: 'exame', velorio: 'velorio', enterro: 'funeral', sepultamento: 'funeral', cremar: 'cremacao', crematorio: 'cremacao', medico: 'consulta', doutor: 'consulta', boleto: 'fatura', mensalidade: 'fatura', pagar: 'pagamento', endereco: 'endereco', loja: 'unidade', agencia: 'unidade', telefone: 'telefone', zap: 'whatsapp', zapzap: 'whatsapp', irpf: 'imposto', ir: 'imposto' };
+    const queryTerms = text => { const base = terms(text); const extra = base.map(w => SYN[w]).filter(Boolean).flatMap(x => terms(x)); return [...new Set([...base, ...extra])]; };
+    const screenTitles = { inicio: 'Início', plano: 'Plano e contrato', carteirinha: 'Carteirinha', acionamento: 'Serviços 24h', bommed: 'Guias e atendimentos', rede: 'Rede credenciada', planos: 'Planos e benefícios', financeiro: 'Financeiro', chamados: 'Meus chamados', cadastro: 'Meu cadastro', avisos: 'Avisos e novidades', instituto: 'Acolhimento', unidades: 'Unidades', 'quem-somos': 'Quem somos', ajuda: 'Ajuda', bomcorp: 'Painel da empresa' };
+    const routeAllowed = route => {
+      if (!route) return true;
+      const r = role();
+      if (r === 'empresa') return ['bomcorp', 'chamados'].includes(route);
+      if (r === 'dependente') return route !== 'financeiro' && route !== 'bomcorp';
+      return route !== 'bomcorp';
+    };
+    let kb = null; let kbBuilt = 0;
+    const clean = text => String(text || '').replace(/\s+/g, ' ').trim();
+    const textOf = el => { const out = []; const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); while (walker.nextNode()) { const t = walker.currentNode.textContent.trim(); if (t && !/^←/.test(t)) out.push(t); } return clean(out.join(' ')); };
+    function buildKnowledge() {
+      const docs = [];
+      const add = doc => { doc.t = terms(`${doc.title} ${doc.title} ${doc.keys || ''} ${doc.text}`); if (doc.t.length) docs.push(doc); };
+      // 1. Catálogos
+      const cats = Object.fromEntries((data.serviceCategories || []).map(c => [c.id, c.name]));
+      (data.services || []).forEach(sv => add({ kind: 'servico', title: sv.name, keys: `${sv.keys || ''} ${cats[sv.cat] || ''} servico`, text: sv.text,
+        answer: `${sv.name}: ${sv.text}${sv.phone ? ` Contato: ${sv.phone}${sv.h24 ? ', 24 horas' : ''}.` : ''}`,
+        action: sv.route ? { route: sv.route, label: sv.label || 'Abrir' } : { route: 'acionamento', fill: { sel: '[data-svc-search]', value: sv.name }, label: 'Ver em Serviços 24h' } }));
+      (data.plansCatalog || []).forEach(pl => add({ kind: 'plano', title: pl.name, keys: `${pl.catName || ''} ${pl.tag || ''} plano contratar preco valor quanto custa ${(pl.items || []).join(' ')}`, text: `${pl.text} ${pl.note || ''}`,
+        answer: `${pl.name} (${pl.catName}): ${pl.text} ${/\d/.test(pl.price || '') ? `${pl.from ? 'A partir de ' : 'Custa '}${pl.price} por mês.` : 'Valor sob consulta.'}${pl.note ? ' ' + pl.note : ''}`,
+        action: { route: 'planos', label: 'Ver em Planos e benefícios' } }));
+      const unitKind = { velorio: 'Velório', unidade: 'Agência de atendimento' };
+      (data.units || []).forEach(u => { u = { ...u, type: u.type || unitKind[u.kind] || 'Unidade' }; add({ kind: 'unidade', group: u.city, title: `${u.name} ${u.city}`, keys: `unidade endereco ${u.type} ${u.kind} ${u.district} ${u.city} ${u.uf} ${u.h24 ? '24 horas 24h' : ''}`, text: u.note || '',
+        short: `${u.name} (${u.type}), ${u.address}, ${u.district}, ${u.city}/${u.uf}, tel. ${u.phone}${u.h24 ? ', 24 horas' : ''}`,
+        answer: `${u.name}: ${u.type}. Fica na ${u.address}, ${u.district}, ${u.city}/${u.uf}. Telefone ${u.phone}.${u.h24 ? ' Atende 24 horas.' : ''}`,
+        action: { route: 'unidades', fill: { sel: '[data-unit-search]', value: u.city }, label: `Ver unidades em ${u.city}` } }); });
+      (data.network || []).forEach(n => add({ kind: 'rede', group: n.city, title: `${n.name} ${n.city}`, keys: `rede credenciada parceiro desconto ${n.type} ${n.district} ${n.city} ${n.state} ${(n.specialties || []).join(' ')}`, text: '',
+        short: `${n.name} (${n.type}), ${n.address}, ${n.city}/${n.state}, até ${n.discount} de desconto`,
+        answer: `${n.name} (${n.type}) em ${n.city}/${n.state}: ${n.address}, ${n.district}. Telefone ${n.phone}. Desconto de até ${n.discount}. Atende: ${(n.specialties || []).join(', ')}.`,
+        action: { route: 'rede', label: 'Ver na Rede credenciada' } }));
+      (data.helpFaq || []).forEach(f => add({ kind: 'faq', boost: 1.25, title: f.q, text: f.a, answer: f.a, action: { route: 'ajuda', label: 'Ver na Ajuda' } }));
+      (data.helpTutorials || []).forEach(t => add({ kind: 'tutorial', boost: 1.15, title: t.title, keys: t.text, text: (t.steps || []).join(' '),
+        answer: `${t.title}: ${(t.steps || []).map((step, i) => `${i + 1}) ${step}`).join(' ')}`,
+        action: t.route ? { route: t.route, highlight: t.target, label: 'Me mostre no app' } : { route: 'ajuda', label: 'Ver na Ajuda' } }));
+      // 2. Dados da conta (só o que o perfil pode ver)
+      const c = data.customer || {}; const pl = data.plan || {};
+      if (role() !== 'empresa') {
+        add({ kind: 'conta', title: 'Meu plano e contrato', keys: 'plano contrato numero vigencia mensalidade valor vencimento cliente desde', text: '',
+          answer: `Seu plano é o ${pl.displayName || pl.name}. Contrato nº ${pl.contractNumber || pl.contract}, ${String(pl.validity || 'vigente').toLowerCase()}, cliente desde ${pl.clientSince || pl.startDate}.${role() !== 'dependente' ? ` Mensalidade de ${pl.monthlyAmount}, próximo vencimento em ${pl.nextDueDate}.` : ''}`,
+          action: { route: 'plano', label: 'Abrir Plano e contrato' } });
+        if (c.address) add({ kind: 'conta', title: 'Meu endereço cadastrado', keys: 'endereco cep rua moro casa residencia', text: '',
+          answer: `Seu endereço no cadastro: ${c.address.street}, ${c.address.number}, ${c.address.city}/${c.address.state}, CEP ${c.address.zipCode}. Para mudar, abra Meu cadastro › Dados e cobrança.`,
+          action: { route: 'cadastro', label: 'Abrir Meu cadastro' } });
+        if (c.contacts) add({ kind: 'conta', title: 'Meus contatos cadastrados', keys: 'email e-mail telefone celular contato whatsapp', text: '',
+          answer: `No cadastro estão o e-mail ${c.contacts.email} e o celular ${c.contacts.phone}. Você pode trocar em Meu cadastro, confirmando por código.`,
+          action: { route: 'cadastro', label: 'Abrir Meu cadastro' } });
+      }
+      const about = document.querySelector('[data-screen="quem-somos"] .page-intro');
+      if (about && role() !== 'empresa') add({ kind: 'sobre', boost: 1.4, title: 'Quem somos Grupo Bom Pastor', keys: 'quem somos sobre historia empresa grupo fundacao', text: textOf(about), answer: `${clean(about.querySelector('h1')?.textContent)}. ${clean(about.querySelector('p:not(.eyebrow)')?.textContent)} Na tela Quem somos estão a história, os números e as empresas do Grupo.`, action: { route: 'quem-somos', label: 'Abrir Quem somos' } });
+      // 3. Texto de todas as telas, em trechos (cartões, painéis, perguntas)
+      document.querySelectorAll('main .screen[data-screen]').forEach(screen => {
+        const route = screen.dataset.screen;
+        if (!routeAllowed(route)) return;
+        const seen = new Set();
+        screen.querySelectorAll('.page-intro, .section-heading, article, details, .panel, li').forEach((el, i) => {
+          const text = textOf(el);
+          if (text.length < 25 || text.length > 900 || seen.has(text)) return;
+          if (el.closest('[data-kb-skip], .assistant, .wallet-card') ) return;
+          seen.add(text);
+          const head = clean(el.querySelector('h1, h2, h3, strong, summary, b')?.textContent || '').slice(0, 90);
+          el.dataset.kb = el.dataset.kb || `${route}-${i}`;
+          add({ kind: 'tela', boost: 0.8, route, title: `${head} ${screenTitles[route] || ''}`, text, head, el,
+            action: { route, highlight: `[data-kb="${el.dataset.kb}"]`, label: `Ver em ${screenTitles[route] || 'app'}` } });
+        });
+      });
+      const df = new Map();
+      docs.forEach(d => new Set(d.t).forEach(w => df.set(w, (df.get(w) || 0) + 1)));
+      const avg = docs.reduce((a, d) => a + d.t.length, 0) / Math.max(1, docs.length);
+      kb = { docs, df, avg, n: docs.length }; kbBuilt = Date.now();
+    }
+    document.addEventListener('bp:tickets-changed', () => { kb = null; });
+    const bestSentences = (text, qset, max = 2) => {
+      const parts = clean(text).split(/(?<=[.!?])\s+/).filter(Boolean);
+      if (parts.length <= max) return parts.join(' ');
+      const scored = parts.map((p, i) => ({ p, i, s: terms(p).filter(w => qset.has(w)).length }));
+      const top = scored.filter(x => x.s).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, max).sort((a, b) => a.i - b.i);
+      return (top.length ? top : scored.slice(0, max)).map(x => x.p).join(' ');
+    };
+    function searchKnowledge(question) {
+      if (!kb || Date.now() - kbBuilt > 60000) buildKnowledge();
+      const qBase = [...new Set(terms(question))];
+      const q = queryTerms(question);
+      if (!q.length) return null;
+      const idf = w => Math.log(1 + (kb.n - (kb.df.get(w) || 0) + 0.5) / ((kb.df.get(w) || 0) + 0.5));
+      const results = kb.docs.map(d => {
+        let score = 0; let hit = 0; const tf = new Map(); d.t.forEach(w => tf.set(w, (tf.get(w) || 0) + 1));
+        q.forEach(w => {
+          let f = tf.get(w) || 0;
+          if (!f && w.length >= 5) for (const [k, v] of tf) if (k.startsWith(w) || w.startsWith(k) && k.length >= 5) { f = v * 0.6; break; }
+          if (!f) return; hit += 1;
+          score += idf(w) * (f * 2.2) / (f + 1.2 * (0.25 + 0.75 * d.t.length / kb.avg));
+        });
+        const covered = qBase.filter(w => tf.has(w) || (SYN[w] && terms(SYN[w]).some(x => tf.has(x))) || (w.length >= 5 && d.t.some(k => k.startsWith(w) || (k.length >= 5 && w.startsWith(k))))).length;
+        const cover = covered / Math.max(1, qBase.length);
+        return { d, score: score * (d.boost || 1) * (0.4 + 0.6 * cover), cover };
+      }).filter(r => r.score > 0).sort((a, b) => b.score - a.score);
+      if (!results.length) return null;
+      const top = results[0];
+      if (top.cover < 0.5 || top.score < 1.6) return null;
+      const qset = new Set(q);
+      // Vários lugares do mesmo tipo na mesma cidade: lista curta.
+      if (top.d.kind === 'unidade' || top.d.kind === 'rede') {
+        const same = results.filter(r => r.d.kind === top.d.kind && r.score >= top.score * 0.85).slice(0, 4);
+        if (same.length > 1) {
+          const label = top.d.kind === 'unidade' ? 'unidades' : 'locais na rede credenciada';
+          return { cover: top.cover, score: top.score, reply: { text: `Encontrei ${same.length} ${label}${top.d.group ? ' em ' + top.d.group : ''}: ${same.map(r => r.d.short).join('; ')}.`, action: top.d.action, intent: 'kb' } };
+        }
+      }
+      const d = top.d;
+      const text = d.answer || `${d.head ? d.head + ': ' : ''}${bestSentences(d.text.replace(d.head, ''), qset)}`;
+      return { cover: top.cover, score: top.score, reply: { text: d.kind === 'tela' ? `Em ${screenTitles[d.route] || 'app'}: ${text}` : text, action: routeAllowed(d.action?.route) ? d.action : null, intent: 'kb' } };
+    }
+    window.bpKnowledge = q => searchKnowledge(q);
+
+    function intentCoverage(question, intent) {
+      const q = [...new Set(terms(question))]; if (!q.length) return 0;
+      const keyTerms = new Set(intent.keys.flatMap(k => terms(k)));
+      return q.filter(w => keyTerms.has(w) || [...keyTerms].some(k => k.length >= 5 && (k.startsWith(w) || w.startsWith(k)))).length / q.length;
+    }
+
     function answerFor(question) {
       const q = ` ${normalize(question)} `;
       if (!q.trim()) return null;
@@ -204,13 +335,20 @@
         }
         if (score > bestScore) { best = intent; bestScore = score; }
       }
+      if (!loginMode && role() === 'dependente' && /\b(imposto|irpf|declaracao|boleto|pix|fatura|mensalidade|pagamento|pagar|parcela)/.test(q)) return { text: 'Os pagamentos do plano e a declaração do imposto de renda ficam com o titular. Peça para ele conferir no app, em Financeiro.' };
+      // Sem a base de conhecimento só na tela de entrada.
+      const found = loginMode ? null : searchKnowledge(question);
+      const bestCover = best ? intentCoverage(question, best) : 0;
+      if (found && (!best || bestScore < 2 || found.cover > bestCover + 0.2 || (found.cover >= bestCover && bestScore < 3))) {
+        return found.reply;
+      }
       if (best && bestScore >= 2) {
         if (!loginMode && role() === 'dependente' && financeIntents.has(best.id)) return { text: 'Os pagamentos do plano ficam com o titular. Peça para ele conferir no app, em Financeiro.' };
         return { text: best.text(), action: best.action, intent: best.id, protocol: best.protocol };
       }
       if (loginMode) return { text: 'Aqui na entrada eu ajudo com o acesso: primeiro acesso, senha, código, dependente ou empresa. Depois de entrar, tiro dúvidas sobre o app todo.', suggestions: loginSuggestions, fallback: true };
       if (greetings.some(word => q.includes(` ${word} `))) return { text: `Olá${sessionFirstName() ? ', ' + sessionFirstName() : ''}! Posso ajudar com guias BomMed, boletos e Pix, carteirinha, plano e dependentes, seus dados e o Instituto do Luto. O que você precisa?`, suggestions: defaultSuggestions };
-      return { text: 'Não entendi muito bem. Eu ajudo com o uso deste app: guias, pagamentos, carteirinha, plano, cadastro e acolhimento. Tente uma das opções abaixo, escreva de outro jeito ou fale com uma pessoa da nossa equipe.', suggestions: defaultSuggestions, fallback: true, protocol: { category: 'Outro assunto', label: 'Falar com uma pessoa' } };
+      return { text: 'Não encontrei isso no app. Eu conheço todas as telas: plano, pagamentos, guias, rede credenciada, serviços 24h, unidades, planos, cadastro e ajuda. Tente com outras palavras ou fale com uma pessoa da nossa equipe.', suggestions: defaultSuggestions, fallback: true, protocol: { category: 'Outro assunto', label: 'Falar com uma pessoa' } };
     }
 
     // ---------- Interface ----------
@@ -277,6 +415,7 @@
       if (action.tour) { if (!fromButton) return; closePanel(false); document.dispatchEvent(new CustomEvent('bp:tour')); return; }
       if (action.openAccessibility) { closePanel(false); document.querySelector('[data-accessibility-button]')?.click(); return; }
       if (action.route) document.dispatchEvent(new CustomEvent('bp:navigate', { detail: { route: action.route, scrollTarget: action.scrollTarget || '' } }));
+      if (action.fill) window.setTimeout(() => { const field = document.querySelector(`.screen.active ${action.fill.sel}`) || document.querySelector(action.fill.sel); if (!field) return; field.value = action.fill.value; field.dispatchEvent(new Event('input', { bubbles: true })); }, action.route ? 300 : 30);
       if (action.tab) window.setTimeout(() => document.querySelector(`[data-parcel-filter="${action.tab}"]`)?.click(), 120);
       if (isNarrow() || fromButton) closePanel(false);
       if (action.highlight) window.setTimeout(() => highlight(action.highlight), action.route ? 650 : 50);
@@ -422,6 +561,7 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0; let px = 0; let py = 0;
     const look = (x, y) => {
+      if (document.documentElement.dataset.motion) { eyes.style.setProperty('--ex', '0px'); eyes.style.setProperty('--ey', '0px'); return; }
       const r = mascot.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
       const dx = x - cx; const dy = y - cy; const dist = Math.hypot(dx, dy) || 1;
       const reach = Math.min(1, dist / 220); const max = r.width * 0.09;
@@ -436,8 +576,8 @@
     document.addEventListener('mouseleave', () => { eyes.style.setProperty('--ex', '0px'); eyes.style.setProperty('--ey', '0px'); });
     // Piscar em intervalos naturais (às vezes duas vezes seguidas).
     const blink = () => {
-      mascot.classList.add('blink');
-      setTimeout(() => mascot.classList.remove('blink'), 140);
+      if (!document.documentElement.dataset.motion) { mascot.classList.add('blink');
+      setTimeout(() => mascot.classList.remove('blink'), 140); }
       if (Math.random() < 0.25) setTimeout(() => { mascot.classList.add('blink'); setTimeout(() => mascot.classList.remove('blink'), 130); }, 260);
       setTimeout(blink, 2200 + Math.random() * 3200);
     };
