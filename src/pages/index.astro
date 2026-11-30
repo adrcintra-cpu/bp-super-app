@@ -15,6 +15,12 @@ const services = mockAppData.services || [];
 const plansCatalog = mockAppData.plansCatalog || [];
 const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
 const digits = v => String(v || "").replace(/\D/g, "");
+const accessHistory = mockAppData.accessHistory || [];
+const company = mockAppData.company || { contracts: [], invoice: {} };
+const helpTutorials = mockAppData.helpTutorials || [];
+const helpVideos = mockAppData.helpVideos || [];
+const helpFaq = mockAppData.helpFaq || [];
+const consents = mockAppData.consents || [];
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const tickets = mockAppData.tickets || [];
@@ -29,8 +35,9 @@ const navItems = [
   { id: "financeiro", label: "Financeiro", icon: "wallet", group: "Financeiro e solicitações" },
   { id: "chamados", label: "Meus chamados", icon: "file-text", group: "Financeiro e solicitações", badge: String(tickets.filter(t => t.status === 'pendencia').length || '') },
   { id: "cadastro", label: "Meu cadastro", icon: "user", group: "Financeiro e solicitações" },
-  { id: "avisos", label: "Comunicação", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
+  { id: "avisos", label: "Avisos e novidades", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
   { id: "instituto", label: "Acolhimento", icon: "heart-handshake", group: "Apoio" },
+  { id: "ajuda", label: "Ajuda", icon: "help-circle", group: "Apoio" },
   { id: "bomcorp", label: "Painel da empresa", icon: "building-2", group: "Empresa" },
 ];
 const navGroups = [...new Set(navItems.map(item => item.group))].map(name => ({ name, items: navItems.filter(item => item.group === name) }));
@@ -82,7 +89,7 @@ const shortcuts = [
             <section class="bell-popover" id="bell-popover" data-bell-popover role="dialog" aria-label="Notificações" hidden>
               <div class="bell-head"><strong>Notificações</strong><button class="text-link" type="button" data-bell-read>Marcar como lidas</button></div>
               <ul class="bell-list" data-bell-list></ul>
-              <div class="bell-foot"><button class="text-link" type="button" data-route="avisos" data-bell-go>Comunicação <span aria-hidden="true">→</span></button><button class="text-link" type="button" data-route="chamados" data-bell-go>Meus chamados <span aria-hidden="true">→</span></button></div>
+              <div class="bell-foot"><button class="text-link" type="button" data-route="avisos" data-bell-go>Ver todos <span aria-hidden="true">→</span></button><button class="text-link" type="button" data-route="chamados" data-bell-go>Meus chamados <span aria-hidden="true">→</span></button></div>
             </section>
           </div>
           <button class="profile-button" type="button" data-profile-button aria-expanded="false">
@@ -226,28 +233,69 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="bomcorp" aria-labelledby="bomcorp-title">
-          <div class="page-intro"><div><p class="eyebrow">BOM CORP</p><h1 id="bomcorp-title">Painel do <strong>gestor</strong></h1><p class="intro-text">Visão geral dos colaboradores, planos e pendências da empresa.</p></div><button class="button button-primary" type="button" data-add-collaborator>+ Adicionar colaborador</button></div>
-          <div class="metric-grid"><article class="metric-card gradient-blue"><span><img src="/icons/users.svg" alt="" /></span><small>Colaboradores ativos</small><strong data-collaborator-count>248</strong><em>+8 este mês</em></article><article class="metric-card gradient-purple"><span><img src="/icons/user.svg" alt="" /></span><small>Dependentes</small><strong>12</strong><em>no mês</em></article><article class="metric-card gradient-orange"><span><img src="/icons/wallet.svg" alt="" /></span><small>Faturamento atual</small><strong>R$ 38.420</strong><em>vence dia 10</em></article><article class="metric-card gradient-blue"><span><img src="/icons/clock.svg" alt="" /></span><small>Pendências</small><strong>3</strong><em>aguardando ação</em></article></div>
-          <article class="panel data-panel"><div class="panel-title"><div><p class="eyebrow">GESTÃO DE VIDAS</p><h3>Colaboradores</h3></div><label class="search-field"><img src="/icons/search.svg" alt="" /><input type="search" placeholder="Buscar colaborador" data-collaborator-search /></label></div><div class="table-wrap"><table><thead><tr><th>Colaborador</th><th>CPF</th><th>Plano</th><th>Status</th><th></th></tr></thead><tbody data-collaborator-list><tr><td><span class="person"><b>AS</b><span><strong>Ana Souza</strong><small>ana@empresa.com</small></span></span></td><td>123.***.***-00</td><td>BomMed +</td><td><span class="soft-badge success">Ativo</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Ana Souza">⋯</button></td></tr><tr><td><span class="person"><b>CM</b><span><strong>Carlos Mendes</strong><small>carlos@empresa.com</small></span></span></td><td>456.***.***-00</td><td>BomPet</td><td><span class="soft-badge success">Ativo</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Carlos Mendes">⋯</button></td></tr><tr><td><span class="person"><b>JR</b><span><strong>Júlia Rocha</strong><small>julia@empresa.com</small></span></span></td><td>789.***.***-00</td><td>BomAuto</td><td><span class="soft-badge warning">Pendente</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de Júlia Rocha">⋯</button></td></tr></tbody></table><p class="table-empty" data-collaborator-empty hidden>Nenhum colaborador encontrado.</p></div></article>
+          <div class="page-intro"><div><p class="eyebrow">BOM CORP · PAINEL DO GESTOR</p><h1 id="bomcorp-title">Colaboradores <strong>protegidos</strong></h1><p class="intro-text">Inclua, troque de plano e acompanhe quem está coberto pelo convênio da sua empresa.</p></div><button class="button button-primary" type="button" data-corp-add>+ Incluir colaborador</button></div>
+          <article class="panel corp-stage">
+            <div class="corp-company"><span class="corp-logo" aria-hidden="true"><img src="/icons/building-2.svg" alt="" /></span><div><strong>{company.name}</strong><small>CNPJ {company.cnpj}</small></div></div>
+            <dl class="corp-facts">
+              <div><dt>Contratos</dt><dd>{company.contracts.map(c => c.name).join(' · ')}</dd></div>
+              <div><dt>Próxima fatura</dt><dd data-corp-invoice>— · vence {company.invoice.due}</dd></div>
+              <div><dt>Gerente de conta</dt><dd>{company.manager} · <a href={`tel:${String(company.managerPhone).replace(/\D/g, '')}`}>{company.managerPhone}</a></dd></div>
+            </dl>
+          </article>
+          <div class="corp-kpis" role="tablist" aria-label="Filtrar colaboradores">
+            <button type="button" role="tab" aria-selected="true" data-corp-filter="ativos" class="corp-kpi"><small>Ativos</small><strong data-corp-count="ativos">0</strong><em>vidas no convênio</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="novos" class="corp-kpi"><small>Incluídos no mês</small><strong data-corp-count="novos">0</strong><em>novembro</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="semcpf" class="corp-kpi warn"><small>Sem CPF</small><strong data-corp-count="semcpf">0</strong><em>precisam de atenção</em></button>
+            <button type="button" role="tab" aria-selected="false" data-corp-filter="excluidos" class="corp-kpi"><small>Excluídos</small><strong data-corp-count="excluidos">0</strong><em>últimos 90 dias</em></button>
+          </div>
+          <div class="corp-alert" data-corp-alert hidden><span><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" /><span data-corp-alert-text></span></span><button type="button" class="contact-action strong" data-corp-show-semcpf>Enviar CPFs</button></div>
+          <article class="panel corp-table-panel">
+            <div class="corp-toolbar">
+              <label class="search-field"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar colaborador</span><input type="search" placeholder="Buscar por nome, e-mail ou CPF" data-corp-search /></label>
+              <label class="corp-select"><span class="sr-only">Contrato</span><select data-corp-contract><option value="">Todos os contratos</option>{company.contracts.map(c => <option value={c.id}>{c.name}</option>)}</select></label>
+              <button type="button" class="button button-ghost" data-corp-download><img src="/icons/download.svg" alt="" aria-hidden="true" /> Baixar lista</button>
+            </div>
+            <div class="corp-bulk" data-corp-bulk hidden><span data-corp-bulk-count>0 selecionados</span><button type="button" class="contact-action" data-corp-bulk-act="plano">Trocar plano</button><button type="button" class="contact-action" data-corp-bulk-act="excluir">Excluir do convênio</button><button type="button" class="text-link" data-corp-bulk-clear>Limpar</button></div>
+            <div class="corp-table" role="table" aria-label="Colaboradores">
+              <div class="corp-row corp-head" role="row"><span role="columnheader"><input type="checkbox" aria-label="Selecionar todos" data-corp-all /></span><span role="columnheader">Colaborador</span><span role="columnheader">CPF</span><span role="columnheader">Contrato</span><span role="columnheader">Dependentes</span><span role="columnheader">Situação</span><span role="columnheader"><span class="sr-only">Ações</span></span></div>
+              <div data-corp-list></div>
+            </div>
+            <p class="table-empty" data-corp-empty hidden>Nenhum colaborador com esses filtros.</p>
+          </article>
+          <article class="panel corp-help"><div><p class="eyebrow">COMO FUNCIONA</p><h3>Você pede, a gente confirma</h3><p>Inclusões, trocas de plano e exclusões viram chamados com protocolo. Sua gerente de conta confirma e você acompanha em Meus chamados. CPFs você mesmo envia por aqui.</p></div><button type="button" class="button button-ghost" data-route="chamados">Ver meus chamados</button></article>
         </section>
 
         <section class="screen" data-screen="cadastro" aria-labelledby="cadastro-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">MINHA CONTA</p><h1 id="cadastro-title">Dados <strong>cadastrais</strong></h1><p class="intro-text">Mantenha seus dados atualizados para receber todos os comunicados.</p></div><span class="status-pill"><i></i> Cadastro verificado</span></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">MINHA CONTA</p><h1 id="cadastro-title">Meu <strong>cadastro</strong></h1><p class="intro-text">Seus dados, seus dependentes e a segurança da sua conta.</p></div></div>
+          <div class="panel cad-summary">
+            <span class="cad-avatar" aria-hidden="true">{beneficiaries[0].initials}</span>
+            <div class="cad-who"><strong>{beneficiaries[0].name}</strong><small>CPF {beneficiaries[0].cpf} · Titular do plano</small></div>
+            <button class="cad-pend" type="button" data-cad-pend-btn hidden><i aria-hidden="true"></i><span data-cad-pend-text>2 pendências no cadastro</span><b>Ver o que falta <span aria-hidden="true">→</span></b></button>
+            <span class="soft-badge success" data-cad-ok hidden>Cadastro completo</span>
+          </div>
+          <div class="cad-tabs" role="tablist" aria-label="Seções do cadastro">
+            <button type="button" role="tab" id="cad-tab-dados" aria-controls="cad-panel-dados" aria-selected="true" data-cad-tab="dados"><strong>Dados e cobrança</strong><small>Seus dados, endereço e contatos</small><b data-cad-badge="dados" hidden></b></button>
+            <button type="button" role="tab" id="cad-tab-dependentes" aria-controls="cad-panel-dependentes" aria-selected="false" tabindex="-1" data-cad-tab="dependentes"><strong>Dependentes e códigos</strong><small>Familiares e acesso ao app</small><b data-cad-badge="dependentes" hidden></b></button>
+            <button type="button" role="tab" id="cad-tab-seguranca" aria-controls="cad-panel-seguranca" aria-selected="false" tabindex="-1" data-cad-tab="seguranca"><strong>Segurança e senha</strong><small>Senha, aparelhos e privacidade</small></button>
+            <button type="button" role="tab" id="cad-tab-acessos" aria-controls="cad-panel-acessos" aria-selected="false" tabindex="-1" data-cad-tab="acessos"><strong>Histórico de acessos</strong><small>Quando e onde sua conta entrou</small></button>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-dados" aria-labelledby="cad-tab-dados" data-cad-panel="dados">
           <div class="form-layout">
             <aside class="profile-card panel">
               <div class="profile-photo-wrap">
                 <span class="large-avatar" data-profile-photo-preview aria-label="Foto de perfil de Fernando Ernerto">FE</span>
                 <label class="photo-edit-button"><img src="/icons/camera.svg" alt="" /><span>Alterar foto</span><input type="file" accept="image/*" data-profile-photo-input /></label>
               </div>
-              <h3>Fernando Ernerto</h3><p>Titular • Cliente desde 2018</p>
-              <div class="profile-completion"><span><small>Cadastro completo</small><strong>92%</strong></span><div class="progress"><span style="width:92%"></span></div></div>
+              <h3>{beneficiaries[0].name}</h3><p>Titular • Cliente desde {plan.clientSince}</p>
+              <div class="profile-completion"><span><small>Cadastro completo</small><strong data-cad-percent>92%</strong></span><div class="progress"><span style="width:92%" data-cad-bar></span></div></div>
               <button class="button profile-contact-button" data-route="cadastro" data-scroll-target="cadastro-contatos" type="button"><img src="/icons/contact.svg" alt="" /> Gerenciar contatos</button>
             </aside>
             <form class="panel form-panel" data-profile-form autocomplete="on">
               <div class="panel-title"><div><p class="eyebrow">INFORMAÇÕES</p><h3>Dados pessoais</h3></div></div>
               <div class="form-grid">
                 <label class="span-2">Nome completo<input value="Fernando Ernerto" autocomplete="name" required minlength="3" /></label>
-                <label>CPF<input value="123.456.789-00" autocomplete="off" disabled /></label>
+                <label>CPF<input value={beneficiaries[0].cpf} autocomplete="off" disabled /></label>
+                <label>RG<input name="rg" value="" placeholder="Ex.: 12.345.678-9" autocomplete="off" maxlength="14" data-cad-rg /><small class="field-pend" data-cad-rg-hint>Falta o RG</small></label>
                 <label>Data de nascimento<input value="12/04/1972" autocomplete="bday" required inputmode="numeric" maxlength="10" pattern="[0-9]{2}/[0-9]{2}/[0-9]{4}" data-birth-date /></label>
                 <label>Estado civil<select autocomplete="off"><option>Solteiro(a)</option><option selected>Casado(a)</option><option>União estável</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></label>
                 <label>CEP<input value="06454-000" inputmode="numeric" autocomplete="postal-code" data-address-cep required pattern="[0-9]{5}-?[0-9]{3}" /></label>
@@ -258,6 +306,10 @@ const shortcuts = [
               </div>
               <div class="form-actions"><button class="button button-primary" type="submit">Salvar alterações</button></div>
             </form>
+          </div>
+          <div class="cad-extra">
+            <article class="panel cad-billing"><div><p class="eyebrow">ENDEREÇO DE COBRANÇA</p><h3>Mesmo endereço de correspondência</h3><p data-cad-billing-addr>{customer.address.street}, {customer.address.number} · {customer.address.city}/{customer.address.state} · CEP {customer.address.zipCode}</p></div><button class="button button-ghost" type="button" data-cad-billing>Usar outro endereço</button></article>
+            <article class="panel cad-requests"><div><p class="eyebrow">OUTRAS SOLICITAÇÕES</p><h3>Pedidos que passam pela nossa equipe</h3><p>Você pede por aqui e acompanha em Meus chamados.</p></div><div class="cad-request-list"><button type="button" data-cad-request="titularidade">Trocar o titular do plano <span aria-hidden="true">→</span></button><button type="button" data-cad-request="falecimento-titular">Comunicar falecimento do titular <span aria-hidden="true">→</span></button></div></article>
           </div>
           <section class="cadastro-contacts section-block" id="cadastro-contatos" aria-labelledby="cadastro-contatos-title">
             <div class="section-heading cadastro-contacts-heading">
@@ -280,17 +332,75 @@ const shortcuts = [
               </div>
               <div class="contact-prefs-foot"><small data-pref-status aria-live="polite">Sem alterações.</small><button class="button button-primary" type="button" data-pref-save disabled>Salvar preferências</button></div>
             </article>
-            <article class="panel security-panel" id="cadastro-seguranca" aria-labelledby="security-title">
+          </section>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-dependentes" aria-labelledby="cad-tab-dependentes" data-cad-panel="dependentes" hidden>
+            <div class="cad-panel-head"><div><p class="eyebrow">DEPENDENTES E CÓDIGOS</p><h2>Quem está no seu plano</h2><p class="intro-text">Gere o código para o dependente entrar no app. Incluir ou retirar alguém vira um pedido para a nossa equipe.</p></div><button class="button button-primary" type="button" data-plan-request="beneficiarios">+ Incluir dependente</button></div>
+            <div class="cad-deps">
+              {beneficiaries.filter(person => person.role !== 'Titular').map(person => (
+                <article class="panel cad-dep" data-cad-dep={person.id}>
+                  <div class="cad-dep-head"><span class="cad-avatar small" aria-hidden="true">{person.initials}</span><div><h3>{person.name}</h3><small>{person.role} · {plan.displayName}</small></div>{person.missing ? <span class="soft-badge warning" data-dep-status>Falta o {person.missing}</span> : <span class="soft-badge success" data-dep-status>Completo</span>}</div>
+                  <dl class="cad-dep-data"><div><dt>CPF</dt><dd>{person.cpf}</dd></div><div><dt>Nascimento</dt><dd>{person.birth}</dd></div><div><dt>Acesso ao app</dt><dd data-dep-code={person.id}>{person.accessCode ? `Código ${person.accessCode}` : 'Nenhum código gerado'}</dd></div></dl>
+                  <div class="cad-dep-actions">
+                    {person.missing && <button type="button" class="contact-action strong" data-dep-complete={person.id} data-dep-missing={person.missing}>Completar cadastro</button>}
+                    <button type="button" class={`contact-action${person.missing ? '' : ' strong'}`} data-member-code={person.id}>Gerar código de acesso</button>
+                    <button type="button" class="contact-action" data-member-update={person.id}>Atualizar informações</button>
+                    <button type="button" class="contact-action" data-dep-remove={person.id}>Retirar do plano</button>
+                    <button type="button" class="contact-action quiet" data-member-death={person.id}>Comunicar falecimento</button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-seguranca" aria-labelledby="cad-tab-seguranca" data-cad-panel="seguranca" hidden>
+            <div class="cad-sec-grid">
+              <article class="panel cad-sec"><p class="eyebrow">SENHA</p><h3>Alterar senha</h3><p>Você continua conectado aqui. Os outros aparelhos saem da conta.</p>
+                <form class="cad-pass" data-cad-pass novalidate>
+                  <label>Senha atual<input type="password" name="current" autocomplete="current-password" required /></label>
+                  <label>Nova senha<input type="password" name="next" autocomplete="new-password" minlength="8" required /><small>Mínimo de 8 caracteres.</small></label>
+                  <label>Repita a nova senha<input type="password" name="again" autocomplete="new-password" required /></label>
+                  <p class="cad-pass-error" data-cad-pass-error role="alert" hidden></p>
+                  <button class="button button-primary" type="submit">Alterar senha</button>
+                </form>
+              </article>
+              <article class="panel cad-sec"><p class="eyebrow">OUTRO APARELHO</p><h3>Entrar sem digitar a senha</h3><p>Gere um código e use na tela de entrada do outro aparelho, junto com o seu CPF. Vale por 10 minutos e para um acesso só.</p><button class="button button-ghost" type="button" data-cad-device-code><img src="/icons/key.svg" alt="" aria-hidden="true" /> Gerar código</button><p class="cad-note">Não compartilhe: quem tiver o código e o seu CPF entra na sua conta enquanto ele valer.</p></article>
+            </div>
+            <article class="panel security-panel cad-security" id="cadastro-seguranca" aria-labelledby="security-title">
               <div class="contact-prefs-head"><p class="eyebrow">SEGURANÇA</p><h3 id="security-title">Aparelhos confiáveis</h3><p>Nestes aparelhos você entra só com a senha, sem o código por SMS, por 30 dias.</p></div>
               <ul class="security-list" data-trusted-list></ul>
               <div class="security-foot"><span class="soft-badge success"><i></i> Verificação em duas etapas ativa</span><button class="text-link" type="button" data-trust-clear>Remover todos</button></div>
             </article>
-          </section>
+            <article class="panel cad-privacy" aria-labelledby="cad-privacy-title">
+              <div class="contact-prefs-head"><p class="eyebrow">PRIVACIDADE E MEUS DADOS</p><h3 id="cad-privacy-title">O que você autoriza</h3><p>Escolha o que é opcional e leve uma cópia dos seus dados quando quiser.</p></div>
+              <ul class="cad-consents">
+                {consents.map(item => (
+                  <li><div><strong>{item.title}</strong><small>Versão {item.version} · {item.optional ? 'Opcional' : 'Necessário para o contrato'}</small><details><summary>Ler o texto</summary><p>{item.text}</p></details></div>
+                  {item.optional
+                    ? <button class="pref-toggle cad-consent" type="button" role="switch" aria-checked={item.on ? 'true' : 'false'} aria-label={item.title} data-consent={item.id}><i aria-hidden="true"></i><em>{item.on ? 'Autorizado' : 'Não autorizado'}</em></button>
+                    : <span class="soft-badge neutral">Necessário</span>}</li>
+                ))}
+              </ul>
+              <div class="cad-download"><div><strong>Baixar tudo o que temos sobre você</strong><small>Cadastro, endereços, acessos, chamados e autorizações. Faturas e contrato você pede em Meus chamados.</small></div><button class="button button-ghost" type="button" data-cad-download><img src="/icons/download.svg" alt="" aria-hidden="true" /> Baixar meus dados</button></div>
+            </article>
+          </div>
+          <div class="cad-panel" role="tabpanel" id="cad-panel-acessos" aria-labelledby="cad-tab-acessos" data-cad-panel="acessos" hidden>
+            <article class="panel cad-access">
+              <div class="contact-prefs-head"><p class="eyebrow">HISTÓRICO DE ACESSOS</p><h3>Últimos acessos à sua conta</h3><p>Não reconhece algum? Toque em "Não fui eu": trocamos sua senha, tiramos todos os aparelhos e abrimos um chamado.</p></div>
+              <ul class="cad-access-list">
+                {accessHistory.map((item, index) => (
+                  <li class:list={[{ current: item.current }]}><span class="cad-access-icon"><img src={`/icons/${/iPhone|Android/.test(item.device) ? 'smartphone' : 'monitor'}.svg`} alt="" /></span><div><strong>{item.device}{item.current && <em>Este aparelho</em>}</strong><small>{item.when} · {item.place} · {item.how}</small></div>{!item.current && <button type="button" class="contact-action" data-access-deny={index}>Não fui eu</button>}</li>
+                ))}
+              </ul>
+            </article>
+          </div>
         </section>
 
         <section class="screen" data-screen="avisos" aria-labelledby="avisos-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE COMUNICAÇÃO</p><h1 id="avisos-title">Avisos e <strong>comunicados</strong></h1><p class="intro-text">Tudo o que importa sobre seu plano e seus serviços.</p></div><button class="button button-ghost" type="button" data-mark-all-read>Marcar tudo como lido</button></div>
-          <div class="notice-layout"><div class="filter-chips"><button class="active" type="button" aria-pressed="true" data-notice-filter="all">Todos</button><button type="button" aria-pressed="false" data-notice-filter="notice">Avisos</button><button type="button" aria-pressed="false" data-notice-filter="financeiro">Boletos</button><button type="button" aria-pressed="false" data-notice-filter="bommed">BomMed</button><button type="button" aria-pressed="false" data-notice-filter="instituto">Instituto</button></div><article class="panel notice-list">{communications.map((message) => <button class:list={["notice-item", { unread: message.unread }]} type="button" data-notice-item data-notice-category={message.category}><span class:list={["list-icon", message.category === "financeiro" ? "orange" : message.category === "bommed" ? "blue" : message.title.includes("Telefone") ? "green" : "purple"]}><img src={`/icons/${message.category === "financeiro" ? "wallet" : message.category === "bommed" ? "heart-pulse" : message.title.includes("Telefone") ? "check-circle" : "bell"}.svg`} alt="" /></span><span><small>{message.label}</small><strong>{message.title}</strong><p>{message.message}</p></span><time>{message.time}</time></button>)}<p class="notice-empty" data-notice-empty hidden>Nenhum comunicado nesta categoria.</p></article></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE NOTIFICAÇÕES</p><h1 id="avisos-title">Avisos e <strong>novidades</strong></h1><p class="intro-text">Tudo o que aconteceu no seu plano, num lugar só. O sino do topo mostra os mesmos avisos.</p></div><button class="button button-ghost" type="button" data-mark-all-read>Marcar tudo como lido</button></div>
+          <div class="filter-chips notif-filters" role="group" aria-label="Filtrar avisos">
+            {[['all', 'Todos'], ['unread', 'Não lidos'], ['chamados', 'Chamados'], ['financeiro', 'Financeiro'], ['saude', 'Saúde'], ['comunicados', 'Novidades']].map(([id, label], i) => <button class={i === 0 ? 'active' : ''} type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-notif-filter={id}>{label} <b data-notif-count={id}></b></button>)}
+          </div>
+          <article class="panel notice-list"><ul class="notif-list" data-notif-list></ul><p class="notice-empty" data-notif-empty hidden>Nada por aqui. Quando tiver novidade, ela aparece neste lugar e no sino.</p></article>
         </section>
 
         <section class="screen" data-screen="plano" aria-labelledby="plano-title">
@@ -614,6 +724,48 @@ const shortcuts = [
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
+        <section class="screen" data-screen="ajuda" aria-labelledby="ajuda-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE AJUDA</p><h1 id="ajuda-title">Como podemos <strong>ajudar?</strong></h1><p class="intro-text">Passo a passo, vídeos com legenda e respostas rápidas sobre o app.</p></div></div>
+          <label class="svc-search help-search"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar na ajuda</span><input type="search" placeholder="Busque: boleto, carteirinha, senha, dependente…" autocomplete="off" data-help-search /></label>
+          <p class="help-empty panel" data-help-empty hidden><span>Não achamos nada com essas palavras.</span><button type="button" class="contact-action strong" data-help-ask>Perguntar ao assistente</button></p>
+          <section class="section-block" aria-labelledby="help-tut-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">TUTORIAIS</p><h2 id="help-tut-title">Escolha o que você quer <strong>fazer</strong></h2></div></div>
+            <div class="help-grid">
+              {helpTutorials.map(item => (
+                <article class="panel help-card" data-help-item data-help-text={`${item.title} ${item.text} ${item.steps.join(' ')}`}>
+                  <div class="help-card-top"><h3>{item.title}</h3><span class="soft-badge neutral"><img src="/icons/clock.svg" alt="" aria-hidden="true" />{item.minutes} min</span></div>
+                  <p>{item.text}</p>
+                  <details class="help-steps"><summary>Ver passo a passo</summary><ol>{item.steps.map(step => <li>{step}</li>)}</ol></details>
+                  <div class="help-actions">
+                    <button type="button" class="contact-action" data-help-video={item.title}><img src="/icons/play.svg" alt="" aria-hidden="true" />Assistir vídeo</button>
+                    {item.target && <button type="button" class="contact-action strong" data-help-show={item.target} data-help-route={item.route || ''}>Me mostre no app</button>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section class="section-block" aria-labelledby="help-vid-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">VÍDEOS COM NARRAÇÃO</p><h2 id="help-vid-title">Com legenda: dá para ver <strong>sem som</strong></h2></div></div>
+            <div class="help-videos">
+              <button type="button" class="panel help-video-hero" data-help-video="Tutorial completo da Área do Cliente" data-help-item data-help-text="tutorial completo área do cliente vídeo"><span class="help-play"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><span><small>TUTORIAL COMPLETO · 14 MIN</small><strong>Tutorial completo da Área do Cliente</strong><em>Do primeiro acesso até o acolhimento, com narração e legenda.</em></span></button>
+              <ul class="help-video-list">
+                {helpVideos.map(v => <li data-help-item data-help-text={`${v.title} ${v.group} vídeo`}><button type="button" data-help-video={v.title}><span class="help-play small"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><span><strong>{v.title}</strong><small>{v.group} · {v.time}</small></span></button></li>)}
+              </ul>
+            </div>
+          </section>
+          <section class="section-block" aria-labelledby="help-faq-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">PERGUNTAS FREQUENTES</p><h2 id="help-faq-title">Respostas <strong>rápidas</strong></h2></div></div>
+            <div class="panel help-faq">
+              {helpFaq.map(item => <details data-help-item data-help-text={`${item.q} ${item.a}`}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+            </div>
+          </section>
+          <article class="panel help-contact">
+            <div><p class="eyebrow">NÃO ACHOU O QUE PRECISAVA?</p><h3>Fale com a gente</h3><p>O assistente resolve na hora ou passa para uma pessoa da nossa equipe.</p></div>
+            <div class="help-contact-actions"><button type="button" class="button button-primary" data-open-assistant>Falar com o assistente</button><a class="button button-ghost" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /> 0800 950 1010</a><button type="button" class="button button-ghost" data-help-tour>Rever o tour do app</button></div>
+          </article>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
         <section class="screen" data-screen="chamados" aria-labelledby="chamados-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">SOLICITAÇÕES</p><h1 id="chamados-title">Meus <strong>chamados</strong></h1><p class="intro-text">Acompanhe seus pedidos. O que você resolveu por telefone, WhatsApp ou no balcão também aparece aqui.</p></div><button class="button button-primary" type="button" data-ticket-new><img src="/icons/file-text.svg" alt="" aria-hidden="true" /> Abrir chamado</button></div>
           <div class="tickets-help panel"><span class="tickets-help-icon"><img src="/icons/message-circle.svg" alt="" /></span><div><strong>Antes de abrir, fale com o assistente</strong><small>Ele resolve a maioria dos pedidos na hora. Se não conseguir, ele mesmo abre o chamado para a nossa equipe.</small></div><button class="text-link" type="button" data-open-assistant>Falar com o assistente <span aria-hidden="true">→</span></button></div>
@@ -662,8 +814,8 @@ const shortcuts = [
     const toast = document.querySelector('[data-toast-box]');
     const login = document.querySelector('[data-login]');
     const protectedSurfaces = [...document.querySelectorAll('.sidebar,.app-main,.bottom-nav')];
-    const individualRoutes = new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
-    const roleRoutes = { dependente: new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
+    const individualRoutes = new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
+    const roleRoutes = { dependente: new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp', 'chamados']) };
     const allowedRoutes = () => roleRoutes[document.body.dataset.role] || individualRoutes;
     const homeRoute = () => (document.body.dataset.role === 'empresa' ? 'bomcorp' : 'inicio');
     let isAuthenticated = sessionStorage.getItem('bp-master-authenticated') === 'true';
@@ -756,6 +908,7 @@ const shortcuts = [
       closeDrawer(false);
       if (updateHash && location.hash !== `#${route}`) history.pushState({ route }, '', `#${route}`);
       const section = scrollTarget && document.getElementById(scrollTarget);
+      if (section) document.dispatchEvent(new CustomEvent('bp:reveal', { detail: { el: section } }));
       if (section) requestAnimationFrame(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }));
       else window.scrollTo({ top: 0, behavior: 'smooth' });
       requestAnimationFrame(() => target.querySelectorAll('.reveal').forEach(el => el.classList.add('visible')));
@@ -964,24 +1117,6 @@ const shortcuts = [
       root.querySelectorAll('[data-date-input]').forEach(input => input.addEventListener('input', () => { input.value = maskDate(input.value); input.setCustomValidity(input.value.length === 10 && !parseBirthDate(input.value) ? 'Data inválida.' : ''); }));
       root.querySelectorAll('[data-phone-input]').forEach(input => input.addEventListener('input', () => { input.value = maskPhone(input.value); }));
     }
-    const collaboratorList = document.querySelector('[data-collaborator-list]');
-    const collaboratorSearch = document.querySelector('[data-collaborator-search]');
-    const collaboratorEmpty = document.querySelector('[data-collaborator-empty]');
-    const initialsFor = name => name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-    const bindCollaboratorAction = button => button.addEventListener('click', () => {
-      const row = button.closest('tr');
-      const name = row.querySelector('.person strong').textContent;
-      const currentStatus = row.querySelector('.soft-badge').textContent.trim();
-      openDialog({ eyebrow: 'BOM CORP', title: name, description: 'Atualize a situação deste colaborador.', fields: `<label>Status<select name="status"><option ${currentStatus === 'Ativo' ? 'selected' : ''}>Ativo</option><option ${currentStatus === 'Pendente' ? 'selected' : ''}>Pendente</option><option ${currentStatus === 'Inativo' ? 'selected' : ''}>Inativo</option></select></label>`, onSubmit: form => { const status = form.get('status'); const badge = row.querySelector('.soft-badge'); badge.textContent = status; badge.className = `soft-badge ${status === 'Ativo' ? 'success' : 'warning'}`; showToast('Situação do colaborador atualizada'); } });
-    });
-    document.querySelectorAll('[data-collaborator-action]').forEach(bindCollaboratorAction);
-    document.querySelector('[data-add-collaborator]')?.addEventListener('click', () => openDialog({
-      eyebrow: 'BOM CORP', title: 'Adicionar colaborador', description: 'Inclua os dados essenciais para iniciar o cadastro.', submitLabel: 'Adicionar',
-      fields: '<label>Nome completo<input name="name" required autocomplete="name" /></label><label>E-mail<input name="email" type="email" required autocomplete="email" /></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label><label>Plano<select name="plan"><option>BomMed +</option><option>BomPet</option><option>BomAuto</option><option>TOTAL+</option></select></label>',
-      onOpen: bindCpfInputs,
-      onSubmit: form => { const name = form.get('name').trim(); const email = form.get('email').trim(); if (!name || !email) return false; const cpfInput = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(form.get('cpf'))) { cpfInput.setCustomValidity('CPF inválido. Confira os números.'); cpfInput.reportValidity(); return false; } const maskedCpf = maskCpf(form.get('cpf')).replace(/^(\d{3})\.\d{3}\.\d{3}-(\d{2})$/, '$1.***.***-$2'); const row = document.createElement('tr'); row.innerHTML = `<td><span class="person"><b>${escapeHtml(initialsFor(name))}</b><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(email)}</small></span></span></td><td>${escapeHtml(maskedCpf)}</td><td>${escapeHtml(form.get('plan'))}</td><td><span class="soft-badge warning">Pendente</span></td><td><button class="row-action" type="button" data-collaborator-action aria-label="Opções de ${escapeHtml(name)}">⋯</button></td>`; collaboratorList.append(row); bindCollaboratorAction(row.querySelector('[data-collaborator-action]')); const count = document.querySelector('[data-collaborator-count]'); count.textContent = String(Number(count.textContent) + 1); showToast('Colaborador adicionado'); }
-    }));
-    collaboratorSearch?.addEventListener('input', () => { const query = collaboratorSearch.value.trim().toLocaleLowerCase('pt-BR'); let visible = 0; [...collaboratorList.rows].forEach(row => { const match = !query || row.textContent.toLocaleLowerCase('pt-BR').includes(query); row.hidden = !match; if (match) visible += 1; }); collaboratorEmpty.hidden = visible > 0; });
 
     const contactGrid = document.querySelector('[data-contact-grid]');
     const contactFieldMarkup = (kind = 'email', value = '') => `<label>Tipo<select name="kind" data-contact-kind><option value="email" ${kind === 'email' ? 'selected' : ''}>E-mail</option><option value="phone" ${kind === 'phone' ? 'selected' : ''}>Telefone</option></select></label><label>Contato<input name="value" required value="${escapeHtml(value)}" data-contact-value /></label>`;
@@ -1147,14 +1282,6 @@ const shortcuts = [
       prefSave.addEventListener('click', () => { saved = snapshot(); sync(); prefStatus.textContent = 'Preferências salvas agora.'; showToast('Preferências de comunicação salvas'); });
     }
 
-    const noticeItems = [...document.querySelectorAll('[data-notice-item]')];
-    const noticeEmpty = document.querySelector('[data-notice-empty]');
-    const syncUnreadCount = () => { const count = noticeItems.filter(item => item.classList.contains('unread')).length; document.querySelectorAll('.nav-badge,.profile-menu-badge,.avatar-shell i').forEach(badge => { badge.textContent = String(count); badge.hidden = count === 0; badge.setAttribute('aria-label', `${count} comunicados não lidos`); }); };
-    const openNotice = item => { item.classList.remove('unread'); syncUnreadCount(); const category = item.querySelector('small').textContent; const title = item.querySelector('strong').textContent; const message = item.querySelector('p').textContent; openDialog({ eyebrow: category, title, description: message, fields: '<div class="dialog-information"><strong>Mensagem recebida</strong><p>Este comunicado foi marcado como lido e permanece disponível na sua central.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); };
-    noticeItems.forEach(item => item.addEventListener('click', () => openNotice(item)));
-    document.querySelectorAll('[data-notice-filter]').forEach(button => button.addEventListener('click', () => { const category = button.dataset.noticeFilter; document.querySelectorAll('[data-notice-filter]').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); }); let visible = 0; noticeItems.forEach(item => { const match = category === 'all' || item.dataset.noticeCategory === category; item.hidden = !match; if (match) visible += 1; }); noticeEmpty.hidden = visible > 0; }));
-    document.querySelector('[data-mark-all-read]')?.addEventListener('click', () => { noticeItems.forEach(item => item.classList.remove('unread')); syncUnreadCount(); showToast('Todos os comunicados foram marcados como lidos'); });
-    syncUnreadCount();
 
     const downloadDocuments = {
       contrato: ['contrato-bom-pastor.txt', 'GRUPO BOM PASTOR\nContrato BP-2018-0315-248197\nPlano TOTAL+\nTitular: Fernando Ernerto\nVigência contínua desde 15/03/2018.'],
@@ -1526,6 +1653,8 @@ const shortcuts = [
       const greeting = document.querySelector('#inicio-title strong'); if (greeting) greeting.textContent = `${s.first}.`;
       const nameInput = document.querySelector('[data-profile-form] input[autocomplete="name"]'); if (nameInput) nameInput.value = s.name;
       const cpfInput = document.querySelector('[data-profile-form] input[disabled]'); if (cpfInput && s.doc?.length === 11) cpfInput.value = maskCpf(s.doc);
+      const cadWho = document.querySelector('.cad-who'); if (cadWho) { cadWho.querySelector('strong').textContent = s.name; if (s.doc?.length === 11) cadWho.querySelector('small').textContent = `CPF ${maskCpf(s.doc)} · ${kindLabel[s.kind] || 'Titular'} do plano`; }
+      const cadAvatar = document.querySelector('.cad-summary .cad-avatar'); if (cadAvatar) cadAvatar.textContent = initials;
       const person = s.kind === 'dependente' ? walletPeople[s.beneficiaryId] : null;
       const cardName = document.querySelector('.digital-card > div:not(.card-meta):not(.card-brand) strong');
       const cardRole = document.querySelector('.digital-card > div:not(.card-meta):not(.card-brand) small');
@@ -1774,7 +1903,8 @@ const shortcuts = [
         expired.forEach(parcel => items.push({ tone: 'danger', icon: 'alert-triangle', title: `Parcela expirada de ${parcel.month} · ${money2(parcel.amount)}`, text: 'O boleto original venceu há mais de 90 dias. Gere um boleto atualizado para pagar.', action: 'Gerar boleto atualizado', act: () => openUpdatedBill(parcel) }));
         installments.filter(i => i.state === 'gerada').forEach(parcel => items.push({ tone: 'info', icon: 'file-text', title: `Boleto atualizado de ${parcel.month} gerado`, text: 'Pague até o novo vencimento. A baixa leva até 2 dias úteis.', action: 'Ver boleto', act: () => openUpdatedBill(parcel) }));
       }
-      ticketState.filter(t => t.status === 'pendencia').forEach(t => items.push({ tone: 'warning', icon: 'file-text', title: `Chamado ${t.id} precisa de você`, text: t.need ? `${t.need}: ${t.title}.` : t.title, action: 'Responder', act: () => navigate('chamados') }));
+      myTickets().filter(t => t.status === 'pendencia').forEach(t => items.push({ tone: 'warning', icon: 'file-text', title: `Chamado ${t.id} precisa de você`, text: t.need ? `${t.need}: ${t.title}.` : t.title, action: 'Responder', act: () => navigate('chamados') }));
+      if (document.body.dataset.role === 'titular' || !document.body.dataset.role) { const cp = (() => { try { return cadPendencias(); } catch { return []; } })(); if (cp.length) items.push({ tone: 'info', icon: 'user', title: cp.length === 1 ? `Cadastro: ${cp[0].label.toLowerCase()}` : `Cadastro: ${cp.length} itens para completar`, text: 'Leva 1 minuto e garante seus benefícios e a carteirinha de todos.', action: 'Completar', act: () => { navigate('cadastro'); setTimeout(() => cp[0].go(), 120); } }); }
       document.querySelectorAll('[data-contact-card]').forEach(card => { if (card.querySelector('[data-contact-status]')?.classList.contains('pending')) items.push({ tone: 'info', icon: 'phone', title: `Confirme seu ${card.dataset.contactCard === 'email' ? 'e-mail' : 'telefone'}`, text: `${card.querySelector('h3')?.textContent || ''} ainda não foi confirmado.`, action: 'Confirmar', act: () => navigate('cadastro', true, 'cadastro-contatos') }); });
       pendBox.hidden = !items.length;
       pendBox.querySelector('[data-pendencias-title]').textContent = items.length === 1 ? '1 pendência' : `${items.length} pendências`;
@@ -2195,6 +2325,8 @@ const shortcuts = [
 
     // ---------- Meus chamados e protocolo (assistente → atendimento humano) ----------
     const ticketState = (mockData.tickets || []).map(ticket => ({ ...ticket }));
+    const isCompany = () => document.body.dataset.role === 'empresa';
+    const myTickets = () => ticketState.filter(t => isCompany() === (t.owner === 'empresa'));
     const ticketStatus = { registrado: ['Registrado', 'info'], andamento: ['Em andamento', 'info'], pendencia: ['Precisa de você', 'warning'], concluido: ['Concluído', 'success'] };
     const ticketCategories = ['Financeiro', 'Plano e contrato', 'Dependentes', 'Cadastro', 'Carteirinha', 'Guias e atendimentos', 'Acolhimento', 'Outro assunto'];
     const ticketList = document.querySelector('[data-ticket-list]');
@@ -2207,7 +2339,7 @@ const shortcuts = [
     };
     const renderTickets = () => {
       if (!ticketList) return;
-      const visible = ticketState.filter(t => ticketFilter === 'all' || t.status === ticketFilter || (ticketFilter === 'andamento' && t.status === 'registrado'));
+      const visible = myTickets().filter(t => ticketFilter === 'all' || t.status === ticketFilter || (ticketFilter === 'andamento' && t.status === 'registrado'));
       ticketList.innerHTML = visible.map(t => `
         <article class="panel ticket-card ${t.fresh ? 'is-fresh' : ''}" data-ticket="${t.id}">
           <div class="ticket-top"><span class="eyebrow">${escapeHtml(t.category.toLocaleUpperCase('pt-BR'))}</span><span class="soft-badge ${ticketStatus[t.status][1]}">${ticketStatus[t.status][0]}</span></div>
@@ -2216,10 +2348,13 @@ const shortcuts = [
           <div class="ticket-protocol"><span><small>PROTOCOLO</small><strong>${t.id}</strong></span><button type="button" class="contact-action" data-ticket-copy="${t.id}">Copiar</button></div>
           ${ticketSteps(t)}
           <div class="ticket-body"><span><small>SUA SOLICITAÇÃO</small><p>${escapeHtml(t.request)}</p></span>${t.update ? `<span class="ticket-update"><small>ÚLTIMA ATUALIZAÇÃO · ${escapeHtml(t.updated || '')}</small><p>${escapeHtml(t.update)}</p></span>` : ''}</div>
+          ${(t.history || []).length ? `<details class="ticket-timeline"${t.open ? ' open' : ''} data-ticket-tl="${t.id}"><summary>Linha do tempo <b>${t.history.length}</b></summary><ol>${[...t.history].reverse().map(h => `<li class="${/^Você/.test(h.who) ? 'me' : ''}"><time>${escapeHtml(h.when)}</time><strong>${escapeHtml(h.who)}</strong><p>${escapeHtml(h.text)}</p></li>`).join('')}</ol></details>` : ''}
           ${t.status === 'pendencia' ? `<div class="appt-actions"><button type="button" class="contact-action strong" data-ticket-reply="${t.id}">${escapeHtml(t.need || 'Responder')}</button></div>` : ''}
+          ${t.status === 'registrado' || t.status === 'andamento' ? `<div class="appt-actions"><button type="button" class="contact-action" data-ticket-add="${t.id}">Adicionar informação</button></div>` : ''}
+          ${t.status === 'concluido' ? (t.rating ? `<p class="ticket-rated">Você avaliou com ${t.rating} ${t.rating > 1 ? 'estrelas' : 'estrela'}. Obrigado!</p>` : `<div class="ticket-rate"><span>Como foi o atendimento?</span><span class="appt-stars" role="group" aria-label="Avaliar de 1 a 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-ticket-rate="${t.id}" data-stars="${n}" aria-label="${n} ${n > 1 ? 'estrelas' : 'estrela'}">★</button>`).join('')}</span></div>`) : ''}
         </article>`).join('');
       document.querySelector('[data-ticket-empty]').hidden = visible.length > 0;
-      const count = status => ticketState.filter(t => status === 'all' || t.status === status || (status === 'andamento' && t.status === 'registrado')).length;
+      const count = status => myTickets().filter(t => status === 'all' || t.status === status || (status === 'andamento' && t.status === 'registrado')).length;
       document.querySelectorAll('[data-ticket-count]').forEach(el => { el.textContent = count(el.dataset.ticketCount); });
       const pending = count('pendencia');
       document.querySelectorAll('[data-nav-badge="chamados"]').forEach(el => { el.textContent = String(pending); el.hidden = !pending; });
@@ -2233,20 +2368,31 @@ const shortcuts = [
     ticketList?.addEventListener('click', event => {
       const copy = event.target.closest('[data-ticket-copy]');
       if (copy) { navigator.clipboard?.writeText(copy.dataset.ticketCopy).catch(() => {}); showToast('Protocolo copiado'); return; }
+      const rate = event.target.closest('[data-ticket-rate]');
+      if (rate) { const t = ticketState.find(x => x.id === rate.dataset.ticketRate); if (t) { t.rating = Number(rate.dataset.stars); renderTickets(); showToast('Obrigado pela avaliação!'); } return; }
+      const add = event.target.closest('[data-ticket-add]');
+      if (add) {
+        const t = ticketState.find(x => x.id === add.dataset.ticketAdd);
+        openDialog({ eyebrow: `CHAMADO ${t.id}`, title: 'Adicionar informação', description: 'O que você escrever vai para a mesma pessoa que cuida do seu pedido.',
+          fields: '<label class="span-2">Mensagem<textarea name="msg" rows="3" required placeholder="Escreva aqui"></textarea></label><label class="span-2">Anexo (opcional)<input type="file" name="file" accept="image/*,.pdf" /></label>',
+          submitLabel: 'Enviar',
+          onSubmit: form => { const msg = String(form.get('msg') || '').trim(); if (!msg) return false; (t.history ||= []).push({ when: nowLabel(), who: 'Você, pelo app', text: msg + (form.get('file')?.name ? ` (anexo: ${form.get('file').name})` : '') }); t.open = true; renderTickets(); showToast('Informação enviada'); } });
+        return;
+      }
       const reply = event.target.closest('[data-ticket-reply]');
       if (reply) {
         const ticket = ticketState.find(t => t.id === reply.dataset.ticketReply);
         openDialog({ eyebrow: `CHAMADO ${ticket.id}`, title: ticket.need || 'Responder chamado', description: ticket.update,
           fields: '<label class="span-2">Mensagem para a equipe<textarea name="msg" rows="3" placeholder="Escreva aqui" required></textarea></label><label class="span-2">Anexo (foto ou PDF)<input type="file" name="file" accept="image/*,.pdf" /></label>',
           submitLabel: 'Enviar resposta',
-          onSubmit: form => { if (!String(form.get('msg') || '').trim() && !(form.get('file') && form.get('file').name)) return false; ticket.status = 'andamento'; ticket.update = 'Recebemos sua resposta. A equipe vai conferir e seguir com o pedido.'; ticket.updated = today.toLocaleDateString('pt-BR'); renderTickets(); showToast('Resposta enviada. O chamado voltou para andamento.'); } });
+          onSubmit: form => { if (!String(form.get('msg') || '').trim() && !(form.get('file') && form.get('file').name)) return false; ticket.status = 'andamento'; ticket.update = 'Recebemos sua resposta. A equipe vai conferir e seguir com o pedido.'; ticket.updated = today.toLocaleDateString('pt-BR'); (ticket.history ||= []).push({ when: nowLabel(), who: 'Você, pelo app', text: (String(form.get('msg') || '').trim() || 'Documento enviado.') + (form.get('file')?.name ? ` (anexo: ${form.get('file').name})` : '') }); ticket.open = true; renderTickets(); showToast('Resposta enviada. O chamado voltou para andamento.'); } });
       }
     });
     let ticketSeq = 470;
     const createTicket = ({ category, title, request, via }) => {
       ticketSeq += 1;
       const d = new Date(); const id = `BP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-0${ticketSeq}`;
-      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, fresh: true };
+      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, owner: isCompany() ? 'empresa' : undefined, fresh: true, history: [{ when: nowLabel(), who: `Você, ${via || 'pelo app'}`.replace('Você, Instituto do Luto', 'Você, no Acolhimento'), text: 'Pedido registrado.' }] };
       ticketState.unshift(ticket); renderTickets();
       return ticket;
     };
@@ -2293,33 +2439,344 @@ const shortcuts = [
       });
     }));
 
+    // ---------- Meu Cadastro: abas, pendências guiadas, dependentes, segurança e acessos ----------
+    const cadScreen = document.querySelector('[data-screen="cadastro"]');
+    const cadTabs = [...(cadScreen?.querySelectorAll('[data-cad-tab]') || [])];
+    const selectCadTab = (id, focus = false) => {
+      cadTabs.forEach(tab => { const on = tab.dataset.cadTab === id; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; if (on && focus) tab.focus(); if (on) { const bar = tab.parentElement; if (bar.scrollWidth > bar.clientWidth) bar.scrollTo({ left: tab.offsetLeft - 16, behavior: 'smooth' }); } });
+      cadScreen.querySelectorAll('[data-cad-panel]').forEach(panel => { panel.hidden = panel.dataset.cadPanel !== id; });
+      cadScreen.querySelectorAll('[data-cad-panel]:not([hidden]) .reveal').forEach(el => el.classList.add('visible'));
+    };
+    cadTabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectCadTab(tab.dataset.cadTab));
+      tab.addEventListener('keydown', event => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; if (!step) return;
+        event.preventDefault(); selectCadTab(cadTabs[(index + step + cadTabs.length) % cadTabs.length].dataset.cadTab, true);
+      });
+    });
+    document.addEventListener('bp:reveal', event => { const panel = event.detail?.el?.closest?.('[data-cad-panel]'); if (panel) selectCadTab(panel.dataset.cadPanel); });
+    const cadRg = cadScreen?.querySelector('[data-cad-rg]');
+    const depsMissing = () => (mockData.beneficiaries || []).filter(p => p.missing && p.role !== 'Titular');
+    const cadPendencias = () => {
+      const list = [];
+      if (cadRg && !cadRg.value.trim()) list.push({ tab: 'dados', label: 'Falta o seu RG', go: () => { selectCadTab('dados'); cadRg.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => cadRg.focus({ preventScroll: true }), 350); } });
+      depsMissing().forEach(p => list.push({ tab: 'dependentes', label: `${p.name.split(' ')[0]}: falta o ${p.missing}`, go: () => { selectCadTab('dependentes'); cadScreen.querySelector(`[data-cad-dep="${p.id}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }));
+      return list;
+    };
+    function renderCadastro() {
+      if (!cadScreen) return;
+      const pend = cadPendencias(); const btn = cadScreen.querySelector('[data-cad-pend-btn]');
+      btn.hidden = !pend.length; cadScreen.querySelector('[data-cad-ok]').hidden = !!pend.length;
+      cadScreen.querySelector('[data-cad-pend-text]').textContent = pend.length === 1 ? pend[0].label : `${pend.length} pendências no cadastro`;
+      ['dados', 'dependentes'].forEach(id => { const b = cadScreen.querySelector(`[data-cad-badge="${id}"]`); const n = pend.filter(p => p.tab === id).length; b.hidden = !n; b.textContent = n; });
+      const hint = cadScreen.querySelector('[data-cad-rg-hint]'); if (hint) hint.hidden = !!cadRg?.value.trim();
+      const pct = Math.max(60, 100 - pend.length * 4);
+      cadScreen.querySelector('[data-cad-percent]').textContent = `${pct}%`; cadScreen.querySelector('[data-cad-bar]').style.width = `${pct}%`;
+    }
+    cadScreen?.querySelector('[data-cad-pend-btn]')?.addEventListener('click', () => cadPendencias()[0]?.go());
+    cadRg?.addEventListener('input', () => { cadRg.value = cadRg.value.replace(/[^0-9xX.\-]/g, '').toUpperCase(); });
+    cadRg?.addEventListener('change', () => { renderCadastro(); renderPendencias(); });
+    // Dependentes: completar cadastro e retirar do plano.
+    cadScreen?.querySelectorAll('[data-dep-complete]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.depComplete); if (!person) return;
+      openDialog({
+        eyebrow: 'COMPLETAR CADASTRO', title: person.name, description: `Falta o ${person.missing} de ${person.name.split(' ')[0]}. Com o cadastro completo, os benefícios e a carteirinha ficam garantidos.`,
+        fields: `<label class="span-2">${escapeHtml(person.missing)}<input name="doc" required maxlength="14" placeholder="Ex.: 12.345.678-9" inputmode="numeric" /></label>`,
+        submitLabel: 'Salvar',
+        onSubmit: () => {
+          delete person.missing;
+          const card = cadScreen.querySelector(`[data-cad-dep="${person.id}"]`);
+          const status = card?.querySelector('[data-dep-status]'); if (status) { status.className = 'soft-badge success'; status.textContent = 'Completo'; }
+          button.remove(); card?.querySelector('[data-member-code]')?.classList.add('strong');
+          renderCadastro(); renderPendencias(); showToast(`Cadastro de ${person.name.split(' ')[0]} completo`);
+        },
+      });
+    }));
+    cadScreen?.querySelectorAll('[data-dep-remove]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.depRemove); if (!person) return;
+      openProtocol({ category: 'Dependentes', title: `Retirar do plano: ${person.name}`, request: `Quero retirar ${person.name} (${person.role}) do meu plano. Motivo: ` });
+    }));
+    // Código de acesso no dependente: atualiza o texto da ficha.
+    document.querySelectorAll('[data-member-code]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(p => p.id === button.dataset.memberCode);
+      setTimeout(() => { const cell = cadScreen?.querySelector(`[data-dep-code="${button.dataset.memberCode}"]`); if (cell && person?.accessCode) cell.textContent = `Código ${person.accessCode} · vale 24 horas`; }, 50);
+    }));
+    // Endereço de cobrança e outras solicitações.
+    cadScreen?.querySelector('[data-cad-billing]')?.addEventListener('click', () => openDialog({
+      eyebrow: 'ENDEREÇO DE COBRANÇA', title: 'Usar outro endereço', description: 'O boleto e os avisos de cobrança passam a ir para este endereço a partir da próxima fatura.',
+      fields: '<label>CEP<input name="cep" required inputmode="numeric" maxlength="9" placeholder="00000-000" /></label><label>Número<input name="num" required inputmode="numeric" /></label><label class="span-2">Endereço<input name="street" required placeholder="Rua, avenida…" /></label><label>Cidade<input name="city" required /></label><label>UF<input name="uf" required maxlength="2" /></label>',
+      submitLabel: 'Salvar endereço',
+      onSubmit: data => {
+        const el = cadScreen.querySelector('[data-cad-billing-addr]');
+        el.textContent = `${data.get('street')}, ${data.get('num')} · ${data.get('city')}/${String(data.get('uf')).toUpperCase()} · CEP ${data.get('cep')}`;
+        el.previousElementSibling.textContent = 'Endereço só para cobrança';
+        showToast('Endereço de cobrança atualizado');
+      },
+    }));
+    cadScreen?.querySelector('[data-cad-request="titularidade"]')?.addEventListener('click', () => openProtocol({ category: 'Plano e contrato', title: 'Troca de titularidade', request: 'Quero passar o plano para outra pessoa. Nome e CPF do novo titular: ' }));
+    cadScreen?.querySelector('[data-cad-request="falecimento-titular"]')?.addEventListener('click', () => openDialog({
+      eyebrow: 'COMUNICAR FALECIMENTO', title: 'Sentimos muito pela sua perda',
+      description: 'Se você é familiar do titular, registramos o falecimento e cuidamos dos próximos passos com você, inclusive a troca de titular. Não precisa resolver tudo agora.',
+      fields: '<a class="death-call span-2" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><strong>Precisa do funeral agora?</strong><small>Ligue 0800 940 3227. Atendemos 24 horas.</small></span></a><label class="span-2">Seu nome e parentesco<input name="who" required placeholder="Ex.: Maria, filha" /></label><label class="span-2">Melhor telefone para falarmos<input name="phone" data-phone-input inputmode="numeric" placeholder="(00) 00000-0000" required /></label>',
+      submitLabel: 'Enviar comunicado',
+      onOpen: root => bindCpfInputs(root),
+      onSubmit: data => {
+        const ticket = createTicket({ category: 'Plano e contrato', title: 'Comunicado de falecimento do titular', request: `Comunicado feito por ${data.get('who')}. Telefone: ${data.get('phone')}.`, via: 'pelo app' });
+        document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+        setTimeout(() => openDialog({ eyebrow: 'COMUNICADO RECEBIDO', title: `Protocolo ${ticket.id}`, description: 'Uma pessoa da nossa equipe liga para você com carinho, em até 1 dia útil. Se quiser conversar com alguém, o Instituto do Luto está aqui para a sua família.', submitLabel: 'Conhecer o acolhimento', onSubmit: () => navigate('instituto') }), 260);
+      },
+    }));
+    // Segurança: senha, código para outro aparelho, autorizações e download.
+    const passForm = cadScreen?.querySelector('[data-cad-pass]');
+    passForm?.addEventListener('submit', event => {
+      event.preventDefault();
+      const data = new FormData(passForm); const err = passForm.querySelector('[data-cad-pass-error]');
+      const fail = text => { err.textContent = text; err.hidden = false; };
+      if (!data.get('current')) return fail('Digite a sua senha atual.');
+      if (String(data.get('next')).length < 8) return fail('A nova senha precisa ter pelo menos 8 caracteres.');
+      if (data.get('next') !== data.get('again')) return fail('As duas senhas novas estão diferentes.');
+      if (data.get('next') === data.get('current')) return fail('A nova senha precisa ser diferente da atual.');
+      err.hidden = true; passForm.reset(); showToast('Senha alterada. Os outros aparelhos saíram da conta.');
+    });
+    cadScreen?.querySelector('[data-cad-device-code]')?.addEventListener('click', () => {
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      const until = new Date(Date.now() + 10 * 60000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      openDialog({ eyebrow: 'CÓDIGO PARA OUTRO APARELHO', title: `${code.slice(0, 3)} ${code.slice(3)}`, description: `Na tela de entrada do outro aparelho, digite seu CPF e depois este código. Vale até ${until} e para um acesso só.`, submitLabel: 'Copiar código', hideCancel: true, onSubmit: () => { navigator.clipboard?.writeText(code).catch(() => {}); showToast('Código copiado'); } });
+    });
+    cadScreen?.querySelectorAll('[data-consent]').forEach(button => button.addEventListener('click', () => {
+      const on = button.getAttribute('aria-checked') !== 'true';
+      button.setAttribute('aria-checked', String(on)); button.querySelector('em').textContent = on ? 'Autorizado' : 'Não autorizado';
+      const item = (mockData.consents || []).find(c => c.id === button.dataset.consent); if (item) item.on = on;
+      showToast(`${on ? 'Autorização registrada' : 'Autorização revogada'} em ${new Date().toLocaleDateString('pt-BR')}`);
+    }));
+    cadScreen?.querySelector('[data-cad-download]')?.addEventListener('click', () => {
+      const s = readSession() || {};
+      const payload = { geradoEm: new Date().toISOString(), titular: { nome: s.name || mockData.customer?.name, cpf: mockData.beneficiaries?.[0]?.cpf, rg: cadRg?.value || null }, endereco: mockData.customer?.address, dependentes: (mockData.beneficiaries || []).filter(p => p.role !== 'Titular').map(p => ({ nome: p.name, parentesco: p.role, cpf: p.cpf, nascimento: p.birth })), acessos: mockData.accessHistory, autorizacoes: (mockData.consents || []).map(c => ({ termo: c.title, versao: c.version, autorizado: c.on })), chamados: ticketState.map(t => ({ protocolo: t.id, assunto: t.title, situacao: t.status })) };
+      downloadText('meus-dados-bom-pastor.json', JSON.stringify(payload, null, 2), 'application/json');
+      showToast('Arquivo com os seus dados baixado');
+    });
+    cadScreen?.querySelectorAll('[data-access-deny]').forEach(button => button.addEventListener('click', () => {
+      const item = mockData.accessHistory?.[Number(button.dataset.accessDeny)]; if (!item) return;
+      openDialog({
+        eyebrow: 'ACESSO NÃO RECONHECIDO', title: 'Vamos proteger sua conta',
+        description: `Acesso de ${item.when}, ${item.device} em ${item.place}. Vamos tirar todos os aparelhos da sua conta, pedir uma senha nova e abrir um chamado para a nossa equipe acompanhar.`,
+        submitLabel: 'Proteger minha conta',
+        onSubmit: () => {
+          const ticket = createTicket({ category: 'Cadastro', title: 'Acesso não reconhecido', request: `Não reconheço o acesso de ${item.when} (${item.device}, ${item.place}).`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          try { localStorage.removeItem('bp-trusted-devices'); } catch {}
+          renderTrusted?.();
+          button.replaceWith(Object.assign(document.createElement('span'), { className: 'soft-badge warning', textContent: `Chamado ${ticket.id}` }));
+          selectCadTab('seguranca');
+          setTimeout(() => { cadScreen.querySelector('[data-cad-pass] input')?.focus(); showToast('Aparelhos desconectados. Crie uma senha nova.'); }, 200);
+        },
+      });
+    }));
+    queueMicrotask(renderCadastro);
+
+    // ---------- Central de Ajuda: busca, "Me mostre no app" e vídeos ----------
+    const helpScreen = document.querySelector('[data-screen="ajuda"]');
+    const helpSearch = helpScreen?.querySelector('[data-help-search]');
+    helpSearch?.addEventListener('input', () => {
+      const q = normalizeText(helpSearch.value).trim(); let total = 0;
+      helpScreen.querySelectorAll('[data-help-item]').forEach(item => { const ok = !q || q.split(/\s+/).every(w => normalizeText(item.dataset.helpText).includes(w)); item.hidden = !ok; if (ok) total += 1; if (ok && q && item.tagName === 'DETAILS') item.open = true; });
+      helpScreen.querySelectorAll('[data-help-section]').forEach(sec => { sec.hidden = !sec.querySelector('[data-help-item]:not([hidden])'); });
+      helpScreen.querySelector('[data-help-empty]').hidden = total > 0;
+    });
+    helpScreen?.querySelector('[data-help-ask]')?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('bp:assistant-open')));
+    helpScreen?.querySelector('[data-help-tour]')?.addEventListener('click', () => { navigate('inicio'); setTimeout(() => document.dispatchEvent(new CustomEvent('bp:tour')), 400); });
+    const spotlight = selector => {
+      const el = document.querySelector(selector); if (!el) return;
+      document.dispatchEvent(new CustomEvent('bp:reveal', { detail: { el } }));
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('help-spot'); void el.offsetWidth; el.classList.add('help-spot');
+        setTimeout(() => el.classList.remove('help-spot'), 4200);
+      });
+    };
+    helpScreen?.querySelectorAll('[data-help-show]').forEach(button => button.addEventListener('click', () => {
+      const route = button.dataset.helpRoute;
+      if (route) navigate(route);
+      setTimeout(() => spotlight(button.dataset.helpShow), route ? 380 : 0);
+    }));
+    helpScreen?.querySelectorAll('[data-help-video]').forEach(button => button.addEventListener('click', () => openDialog({
+      eyebrow: 'VÍDEO COM LEGENDA', title: button.dataset.helpVideo,
+      description: 'Vídeo de demonstração: o arquivo final entra aqui quando estiver pronto.',
+      fields: `<div class="help-player span-2" role="img" aria-label="Prévia do vídeo"><span class="help-play big"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><p class="help-caption">“Olá! Neste vídeo eu mostro, passo a passo, ${escapeHtml(button.dataset.helpVideo.toLocaleLowerCase('pt-BR'))}.”</p></div>`,
+      submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {},
+    })));
+
+    // ---------- Bom Corp: painel do gestor ----------
+    const corpScreen = document.querySelector('[data-screen="bomcorp"]');
+    const corpData = (mockData.employees || []).map(e => ({ ...e }));
+    const contractsById = Object.fromEntries((mockData.company?.contracts || []).map(c => [c.id, c]));
+    let corpFilter = 'ativos'; const corpSelected = new Set();
+    const corpStatus = { ativo: ['Ativo', 'success'], semcpf: ['Sem CPF', 'warning'], excluido: ['Excluído', 'neutral'], solicitado: ['Inclusão pedida', 'info'], 'saindo': ['Exclusão pedida', 'warning'] };
+    const corpMatch = f => e => f === 'ativos' ? ['ativo', 'semcpf', 'saindo', 'solicitado'].includes(e.status) : f === 'novos' ? e.addedThisMonth : f === 'semcpf' ? e.status === 'semcpf' : f === 'excluidos' ? e.status === 'excluido' : true;
+    const corpNotifications = () => {
+      const n = corpData.filter(e => e.status === 'semcpf').length;
+      return n ? [{ id: 'corp-cpf', cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'BOM CORP', title: `${n} ${n > 1 ? 'colaboradores' : 'colaborador'} sem CPF`, text: 'Envie os CPFs para garantir a cobertura de todos.', time: 'hoje', route: 'bomcorp', unread: true }] : [];
+    };
+    const maskCorpCpf = cpf => cpf ? cpf.replace(/^(\d{3})\.\d{3}\.\d{3}-(\d{2})$/, '$1.***.***-$2') : '';
+    function renderCorp() {
+      const list = corpScreen?.querySelector('[data-corp-list]'); if (!list) return;
+      const q = normalizeText(corpScreen.querySelector('[data-corp-search]').value).trim();
+      const contract = corpScreen.querySelector('[data-corp-contract]').value;
+      ['ativos', 'novos', 'semcpf', 'excluidos'].forEach(f => { corpScreen.querySelector(`[data-corp-count="${f}"]`).textContent = corpData.filter(corpMatch(f)).length; });
+      const semcpf = corpData.filter(e => e.status === 'semcpf').length;
+      corpScreen.querySelector('[data-corp-alert]').hidden = !semcpf;
+      corpScreen.querySelector('[data-corp-alert-text]').textContent = `${semcpf} ${semcpf > 1 ? 'colaboradores estão' : 'colaborador está'} sem CPF. Sem ele, a cobertura pode ser negada no atendimento.`;
+      const lives = corpData.filter(corpMatch('ativos'));
+      const total = lives.reduce((t, e) => t + (contractsById[e.contract]?.perLife || 0) * (1 + e.dependents), 0);
+      corpScreen.querySelector('[data-corp-invoice]').textContent = `${money2(total)} · vence ${mockData.company?.invoice?.due || ''}`;
+      const visible = corpData.filter(corpMatch(corpFilter)).filter(e => !contract || e.contract === contract).filter(e => !q || normalizeText(`${e.name} ${e.email} ${e.cpf}`).includes(q));
+      list.innerHTML = visible.map(e => {
+        const [label, tone] = corpStatus[e.status] || ['—', 'neutral'];
+        const ini = e.name.split(/\s+/).slice(0, 2).map(p => p[0]).join('').toUpperCase();
+        return `<div class="corp-row" role="row" data-corp-row="${e.id}">
+          <span role="cell" class="corp-check">${e.status === 'excluido' ? '' : `<input type="checkbox" aria-label="Selecionar ${escapeHtml(e.name)}" data-corp-pick="${e.id}" ${corpSelected.has(e.id) ? 'checked' : ''} />`}</span>
+          <span role="cell" class="corp-person"><b>${ini}</b><span><strong>${escapeHtml(e.name)}</strong><small>${escapeHtml(e.email)}</small></span></span>
+          <span role="cell" class="corp-cell" data-label="CPF">${e.cpf ? maskCorpCpf(e.cpf) : '<em class="corp-missing">Não informado</em>'}</span>
+          <span role="cell" class="corp-cell" data-label="Contrato">${escapeHtml(contractsById[e.contract]?.name || e.contract)}</span>
+          <span role="cell" class="corp-cell" data-label="Dependentes">${e.dependents}</span>
+          <span role="cell" class="corp-cell" data-label="Situação"><span class="soft-badge ${tone}">${label}</span>${e.status === 'excluido' ? `<small class="corp-sub">em ${e.removed}</small>` : e.addedThisMonth ? '<small class="corp-sub">incluído em nov.</small>' : ''}</span>
+          <span role="cell" class="corp-actions">${e.status === 'semcpf' ? `<button type="button" class="contact-action strong" data-corp-cpf="${e.id}">Enviar CPF</button>` : ''}${e.status === 'excluido' ? `<button type="button" class="contact-action" data-corp-back="${e.id}">Reincluir</button>` : `<button type="button" class="contact-action" data-corp-plan="${e.id}">Trocar plano</button>${e.status !== 'saindo' ? `<button type="button" class="contact-action quiet" data-corp-remove="${e.id}">Excluir</button>` : ''}`}</span>
+        </div>`;
+      }).join('');
+      corpScreen.querySelector('[data-corp-empty]').hidden = visible.length > 0;
+      const pickable = visible.filter(e => e.status !== 'excluido').map(e => e.id);
+      const all = corpScreen.querySelector('[data-corp-all]'); all.checked = pickable.length > 0 && pickable.every(id => corpSelected.has(id)); all.indeterminate = !all.checked && pickable.some(id => corpSelected.has(id));
+      const bulk = corpScreen.querySelector('[data-corp-bulk]'); bulk.hidden = !corpSelected.size;
+      corpScreen.querySelector('[data-corp-bulk-count]').textContent = `${corpSelected.size} ${corpSelected.size > 1 ? 'selecionados' : 'selecionado'}`;
+    }
+    const corpTicket = (category, title, request) => { const t = createTicket({ category, title, request, via: 'pelo painel' }); document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: t.id } })); return t; };
+    const contractOptions = current => (mockData.company?.contracts || []).map(c => `<option value="${c.id}" ${c.id === current ? 'disabled' : ''}>${escapeHtml(c.name)} · ${money2(c.perLife)} por vida${c.id === current ? ' (atual)' : ''}</option>`).join('');
+    const askPlan = people => openDialog({
+      eyebrow: 'TROCAR PLANO', title: people.length > 1 ? `${people.length} colaboradores` : people[0].name,
+      description: 'A troca vale a partir da próxima fatura. Sua gerente de conta confirma pelo chamado.',
+      fields: `<label class="span-2">Novo contrato<select name="contract" required>${contractOptions(people.length === 1 ? people[0].contract : '')}</select></label>`,
+      submitLabel: 'Pedir troca',
+      onSubmit: data => { const to = contractsById[data.get('contract')]; const t = corpTicket('Plano e contrato', `Trocar plano: ${people.length > 1 ? `${people.length} colaboradores` : people[0].name}`, `Passar para ${to?.name}: ${people.map(p => p.name).join(', ')}.`); corpSelected.clear(); renderCorp(); showToast(`Pedido ${t.id} enviado`); },
+    });
+    const askRemove = people => openDialog({
+      eyebrow: 'EXCLUIR DO CONVÊNIO', title: people.length > 1 ? `${people.length} colaboradores` : people[0].name,
+      description: 'A cobertura continua até o fim do mês. Os dependentes saem junto. Sua gerente de conta confirma pelo chamado.',
+      fields: '<label class="span-2">Motivo<select name="reason"><option>Desligamento da empresa</option><option>Pedido do colaborador</option><option>Outro motivo</option></select></label>',
+      submitLabel: 'Pedir exclusão',
+      onSubmit: data => { people.forEach(p => { p.status = 'saindo'; }); const t = corpTicket('Cadastro', `Excluir do convênio: ${people.length > 1 ? `${people.length} colaboradores` : people[0].name}`, `${data.get('reason')}: ${people.map(p => p.name).join(', ')}.`); corpSelected.clear(); renderCorp(); showToast(`Pedido ${t.id} enviado`); },
+    });
+    const askCpf = person => openDialog({
+      eyebrow: 'ENVIAR CPF', title: person.name, description: 'Com o CPF, a cobertura fica garantida no atendimento. Atualiza na hora.',
+      fields: '<label class="span-2">CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label>',
+      submitLabel: 'Salvar CPF', onOpen: bindCpfInputs,
+      onSubmit: data => { const input = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(data.get('cpf'))) { input.setCustomValidity('CPF inválido. Confira os números.'); input.reportValidity(); return false; } person.cpf = maskCpf(data.get('cpf')); person.status = 'ativo'; renderCorp(); renderBell(); renderNotifications(); showToast(`CPF de ${person.name.split(' ')[0]} salvo`); },
+    });
+    corpScreen?.addEventListener('click', event => {
+      const find = attr => { const el = event.target.closest(`[${attr}]`); return el ? corpData.find(e => e.id === el.getAttribute(attr)) : null; };
+      let person;
+      if ((person = find('data-corp-cpf'))) return askCpf(person);
+      if ((person = find('data-corp-plan'))) return askPlan([person]);
+      if ((person = find('data-corp-remove'))) return askRemove([person]);
+      if ((person = find('data-corp-back'))) { const t = corpTicket('Cadastro', `Reincluir: ${person.name}`, `Reincluir ${person.name} no contrato ${contractsById[person.contract]?.name}.`); showToast(`Pedido ${t.id} enviado`); return; }
+      const f = event.target.closest('[data-corp-filter]');
+      if (f) { corpFilter = f.dataset.corpFilter; corpSelected.clear(); corpScreen.querySelectorAll('[data-corp-filter]').forEach(b => b.setAttribute('aria-selected', String(b === f))); renderCorp(); return; }
+      if (event.target.closest('[data-corp-show-semcpf]')) { corpScreen.querySelector('[data-corp-filter="semcpf"]').click(); corpScreen.querySelector('.corp-table-panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      const bulk = event.target.closest('[data-corp-bulk-act]');
+      if (bulk) { const people = corpData.filter(e => corpSelected.has(e.id)); if (!people.length) return; return bulk.dataset.corpBulkAct === 'plano' ? askPlan(people) : askRemove(people); }
+      if (event.target.closest('[data-corp-bulk-clear]')) { corpSelected.clear(); renderCorp(); return; }
+      if (event.target.closest('[data-corp-download]')) {
+        const rows = [['Nome', 'E-mail', 'CPF', 'Contrato', 'Dependentes', 'Situação', 'Desde']].concat(corpData.map(e => [e.name, e.email, e.cpf || '', contractsById[e.contract]?.name || '', e.dependents, (corpStatus[e.status] || [''])[0], e.since]));
+        downloadText('colaboradores-bom-corp.csv', '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
+        showToast('Lista baixada (planilha CSV)'); return;
+      }
+      if (event.target.closest('[data-corp-add]')) {
+        openDialog({
+          eyebrow: 'INCLUIR COLABORADOR', title: 'Novo colaborador', description: 'Sua gerente de conta confirma a inclusão pelo chamado. A cobertura começa no dia seguinte à confirmação.',
+          fields: `<label class="span-2">Nome completo<input name="name" required autocomplete="off" /></label><label>CPF<input name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" data-cpf-input /></label><label>E-mail<input name="email" type="email" required /></label><label class="span-2">Contrato<select name="contract">${contractOptions('')}</select></label>`,
+          submitLabel: 'Pedir inclusão', onOpen: bindCpfInputs,
+          onSubmit: data => {
+            const input = dialogFields.querySelector('[data-cpf-input]'); if (!isValidCpf(data.get('cpf'))) { input.setCustomValidity('CPF inválido. Confira os números.'); input.reportValidity(); return false; }
+            const name = String(data.get('name')).trim();
+            corpData.unshift({ id: `n${Date.now()}`, name, email: String(data.get('email')), cpf: maskCpf(data.get('cpf')), contract: String(data.get('contract')), status: 'solicitado', addedThisMonth: true, dependents: 0, since: '11/2026' });
+            const t = corpTicket('Cadastro', `Incluir colaborador: ${name}`, `Incluir ${name} no contrato ${contractsById[data.get('contract')]?.name}.`);
+            corpFilter = 'novos'; corpScreen.querySelectorAll('[data-corp-filter]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.corpFilter === 'novos')));
+            renderCorp(); showToast(`Pedido ${t.id} enviado`);
+          },
+        });
+      }
+    });
+    corpScreen?.addEventListener('change', event => {
+      const pick = event.target.closest('[data-corp-pick]');
+      if (pick) { pick.checked ? corpSelected.add(pick.dataset.corpPick) : corpSelected.delete(pick.dataset.corpPick); renderCorp(); return; }
+      if (event.target.matches('[data-corp-all]')) { corpScreen.querySelectorAll('[data-corp-pick]').forEach(cb => { event.target.checked ? corpSelected.add(cb.dataset.corpPick) : corpSelected.delete(cb.dataset.corpPick); }); renderCorp(); return; }
+      if (event.target.matches('[data-corp-contract]')) renderCorp();
+    });
+    corpScreen?.querySelector('[data-corp-search]')?.addEventListener('input', renderCorp);
+    queueMicrotask(renderCorp);
+
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
     const bellPopover = document.querySelector('[data-bell-popover]');
     const bellRead = new Set();
-    const bellItems = () => [
-      ...ticketState.filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, icon: 'alert-triangle', tone: 'warning', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados' })),
-      ...ticketState.filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, icon: 'file-text', tone: 'info', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados' })),
-      ...(mockData.communications || []).filter(c => c.unread).map((c, i) => ({ id: `c-${i}`, icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', title: c.title, text: c.message, time: c.time, route: 'avisos' })),
+    // Central única de notificações: o sino e a tela Avisos usam a mesma lista e o mesmo "lido".
+    const notifCat = { financeiro: 'financeiro', bommed: 'saude', notice: 'comunicados', instituto: 'comunicados' };
+    const notifications = () => [
+      ...myTickets().filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'CHAMADO', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados', unread: true })),
+      ...myTickets().filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'info', label: 'CHAMADO', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados', unread: true })),
+      ...((() => { try { return planOverdue; } catch { return false; } })() && document.body.dataset.role !== 'dependente' ? [{ id: 'f-late', cat: 'financeiro', icon: 'wallet', tone: 'warning', label: 'FINANCEIRO', title: 'Você tem parcelas em atraso', text: 'Pague por Pix e o plano volta a ficar em dia na hora.', time: 'hoje', route: 'financeiro', unread: true }] : []),
+      ...myTickets().filter(t => t.status === 'andamento' && !t.fresh).map(t => ({ id: `u-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'neutral', label: 'CHAMADO', title: `Chamado ${t.id} atualizado`, text: t.update || t.title, time: t.updated, route: 'chamados', unread: false })),
+      ...(isCompany() ? corpNotifications() : []),
+      ...(isCompany() ? [] : (mockData.communications || [])).map((c, i) => ({ id: `c-${i}`, cat: notifCat[c.category] || 'comunicados', icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', label: c.label, title: c.title, text: c.message, time: c.time, route: c.route || '', unread: !!c.unread })),
     ];
+    const isUnread = item => item.unread && !bellRead.has(item.id);
+    const bellItems = () => notifications().filter(isUnread).concat(notifications().filter(item => !isUnread(item))).slice(0, 6);
+    let notifFilter = 'all';
+    const syncNotifBadges = () => {
+      const n = notifications().filter(isUnread).length;
+      document.querySelectorAll('[data-nav-badge="avisos"], .profile-menu-badge, .avatar-shell i').forEach(badge => { badge.textContent = String(n); badge.hidden = !n; badge.setAttribute?.('aria-label', `${n} avisos não lidos`); });
+    };
+    const renderNotifications = () => {
+      const list = document.querySelector('[data-notif-list]'); if (!list) return;
+      const all = notifications();
+      const by = f => all.filter(item => f === 'all' || (f === 'unread' ? isUnread(item) : item.cat === f));
+      document.querySelectorAll('[data-notif-count]').forEach(el => { const n = by(el.dataset.notifCount).length; el.textContent = n || ''; });
+      const visible = by(notifFilter);
+      list.innerHTML = visible.map(item => `<li><button type="button" class="notif-item ${isUnread(item) ? 'unread' : ''}" data-notif="${item.id}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span class="notif-copy"><small>${escapeHtml(item.label || '')}</small><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('');
+      document.querySelector('[data-notif-empty]').hidden = visible.length > 0;
+      syncNotifBadges();
+    };
+    document.querySelectorAll('[data-notif-filter]').forEach(button => button.addEventListener('click', () => {
+      notifFilter = button.dataset.notifFilter;
+      document.querySelectorAll('[data-notif-filter]').forEach(b => { const on = b === button; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      renderNotifications();
+    }));
+    document.querySelector('[data-notif-list]')?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-notif]'); if (!btn) return;
+      const item = notifications().find(n => n.id === btn.dataset.notif); if (!item) return;
+      bellRead.add(item.id); renderNotifications(); renderBell();
+      if (item.route) navigate(item.route);
+      else openDialog({ eyebrow: item.label || 'AVISO', title: item.title, description: item.text, submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} });
+    });
+    document.querySelector('[data-mark-all-read]')?.addEventListener('click', () => { notifications().forEach(item => bellRead.add(item.id)); renderNotifications(); renderBell(); showToast('Tudo marcado como lido'); });
     const renderBell = () => {
-      const items = bellItems(); const unread = items.filter(item => !bellRead.has(item.id)).length;
+      const items = bellItems(); const unread = notifications().filter(isUnread).length;
       const badge = document.querySelector('[data-bell-count]'); badge.textContent = String(unread); badge.hidden = !unread;
       bellButton?.setAttribute('aria-label', unread ? `Notificações: ${unread} novas` : 'Notificações');
-      document.querySelector('[data-bell-list]').innerHTML = items.length ? items.map(item => `<li><button type="button" class="${bellRead.has(item.id) ? '' : 'unread'}" data-bell-item="${item.route}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.text)}</small></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('') : '<li class="bell-empty">Tudo em dia por aqui.</li>';
+      document.querySelector('[data-bell-list]').innerHTML = items.length ? items.map(item => `<li><button type="button" class="${isUnread(item) ? 'unread' : ''}" data-bell-item="${item.route || 'avisos'}" data-bell-id="${item.id}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.text)}</small></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('') : '<li class="bell-empty">Tudo em dia por aqui.</li>';
     };
     const closeBell = () => { if (!bellPopover || bellPopover.hidden) return; bellPopover.hidden = true; bellButton.setAttribute('aria-expanded', 'false'); };
     bellButton?.addEventListener('click', event => { event.stopPropagation(); const open = bellPopover.hidden; bellPopover.hidden = !open; bellButton.setAttribute('aria-expanded', String(open)); if (open) renderBell(); });
     bellPopover?.addEventListener('click', event => {
       event.stopPropagation();
-      if (event.target.closest('[data-bell-read]')) { bellItems().forEach(item => bellRead.add(item.id)); renderBell(); return; }
+      if (event.target.closest('[data-bell-read]')) { notifications().forEach(item => bellRead.add(item.id)); renderBell(); renderNotifications(); return; }
       const go = event.target.closest('[data-bell-item],[data-bell-go]');
-      if (go) { closeBell(); if (go.dataset.bellItem) navigate(go.dataset.bellItem); }
+      if (go) { closeBell(); if (go.dataset.bellId) { bellRead.add(go.dataset.bellId); renderBell(); renderNotifications(); } if (go.dataset.bellItem) navigate(go.dataset.bellItem); }
     });
     document.addEventListener('click', closeBell);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && bellPopover && !bellPopover.hidden) { closeBell(); bellButton.focus(); } });
-    document.addEventListener('bp:tickets-changed', () => { if (bellButton) renderBell(); });
-    renderBell();
+    document.addEventListener('bp:tickets-changed', () => { if (bellButton) renderBell(); renderNotifications(); });
+    document.addEventListener('bp:plan-status', () => queueMicrotask(() => { renderBell(); renderNotifications(); }));
+    queueMicrotask(() => { renderBell(); renderNotifications(); });
 
     // ---------- BomMed: consulta de atendimentos ----------
     const apptPanel = document.querySelector('[data-appointments]');
