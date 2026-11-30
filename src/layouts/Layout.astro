@@ -28,6 +28,9 @@ const canonical = Astro.site
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
+      try { if (localStorage.getItem('bp-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+    </script>
+    <script is:inline>
       try {
         const storedScale = Number(localStorage.getItem('accessibility-font-scale'));
         const allowedScales = [0.9, 1, 1.1, 1.2, 1.3];

@@ -16,6 +16,7 @@ const plansCatalog = mockAppData.plansCatalog || [];
 const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
 const digits = v => String(v || "").replace(/\D/g, "");
 const accessHistory = mockAppData.accessHistory || [];
+const units = mockAppData.units || [];
 const company = mockAppData.company || { contracts: [], invoice: {} };
 const helpTutorials = mockAppData.helpTutorials || [];
 const helpVideos = mockAppData.helpVideos || [];
@@ -37,6 +38,8 @@ const navItems = [
   { id: "cadastro", label: "Meu cadastro", icon: "user", group: "Financeiro e solicitações" },
   { id: "avisos", label: "Avisos e novidades", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
   { id: "instituto", label: "Acolhimento", icon: "heart-handshake", group: "Apoio" },
+  { id: "unidades", label: "Unidades", icon: "home", group: "Apoio" },
+  { id: "quem-somos", label: "Quem somos", icon: "building-2", group: "Apoio" },
   { id: "ajuda", label: "Ajuda", icon: "help-circle", group: "Apoio" },
   { id: "bomcorp", label: "Painel da empresa", icon: "building-2", group: "Empresa" },
 ];
@@ -107,8 +110,9 @@ const shortcuts = [
         <div class="profile-popover" data-profile-popover hidden>
           <div><strong>{customer.name}</strong><small>Titular • {plan.name}</small></div>
           <button type="button" data-route="cadastro"><img src="/icons/user.svg" alt="" /> Meu cadastro</button>
-          <button type="button" data-route="avisos"><img src="/icons/bell.svg" alt="" /> Comunicação <span class="profile-menu-badge" aria-label={`${unreadMessages} comunicados não lidos`}>{unreadMessages}</span></button>
+          <button type="button" data-route="avisos"><img src="/icons/bell.svg" alt="" /> Avisos e novidades <span class="profile-menu-badge" aria-label={`${unreadMessages} comunicados não lidos`}>{unreadMessages}</span></button>
           <button class="profile-accessibility-button" type="button" data-accessibility-button aria-label="Opções de acessibilidade" aria-expanded="false" aria-controls="accessibility-panel"><img src="/icons/accessibility.svg" alt="" /> Acessibilidade</button>
+          <button class="theme-toggle" type="button" role="switch" aria-checked="false" data-theme-toggle><img src="/icons/moon.svg" alt="" /> Modo escuro <span class="theme-switch" aria-hidden="true"></span></button>
           <button type="button" data-switch-access hidden><img src="/icons/users.svg" alt="" /> Trocar acesso</button>
           <button type="button" data-show-login><img src="/icons/log-out.svg" alt="" /> Sair da conta</button>
         </div>
@@ -762,6 +766,75 @@ const shortcuts = [
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
+        <section class="screen" data-screen="unidades" aria-labelledby="unidades-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">UNIDADES</p><h1 id="unidades-title">Perto de <strong>você</strong></h1><p class="intro-text">42 unidades de atendimento e 6 velórios e crematórios próprios em São Paulo e Minas Gerais.</p></div><a class="sos-central" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>PLANTÃO 24H · GRÁTIS</small><strong>0800 940 3227</strong></span></a></div>
+          <div class="svc-tools">
+            <label class="svc-search"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar unidade</span><input type="search" placeholder="Busque pela cidade ou bairro. Ex.: Campinas" autocomplete="off" data-unit-search /></label>
+            <div class="filter-chips svc-filters" role="group" aria-label="Filtrar unidades">
+              <button class="active" type="button" aria-pressed="true" data-unit-filter="all">Todas <b>{units.length}</b></button>
+              <button type="button" aria-pressed="false" data-unit-filter="mine">Minha cidade</button>
+              <button type="button" aria-pressed="false" data-unit-filter="h24">Plantão 24h <b>{units.filter(u => u.h24).length}</b></button>
+              <button type="button" aria-pressed="false" data-unit-filter="velorio">Velórios e crematórios <b>{units.filter(u => u.kind === 'velorio').length}</b></button>
+              <button type="button" aria-pressed="false" data-unit-filter="SP">São Paulo <b>{units.filter(u => u.uf === 'SP').length}</b></button>
+              <button type="button" aria-pressed="false" data-unit-filter="MG">Minas Gerais <b>{units.filter(u => u.uf === 'MG').length}</b></button>
+            </div>
+          </div>
+          <p class="net-count" data-unit-count aria-live="polite"></p>
+          <div class="unit-grid" data-unit-list>
+            {units.map(u => (
+              <article class:list={["panel unit-card", { 'is-velorio': u.kind === 'velorio' }]} data-unit data-unit-kind={u.kind} data-unit-uf={u.uf} data-unit-h24={u.h24 ? '1' : '0'} data-unit-city={u.city} data-unit-text={`${u.city} ${u.uf} ${u.name} ${u.district} ${u.address} ${u.type || ''}`}>
+                <div class="unit-top"><span class="unit-city">{u.city} <small>{u.uf}</small></span>{u.h24 ? <span class="soft-badge success">24 horas</span> : <span class="soft-badge neutral">Horário comercial</span>}</div>
+                {u.name && <h3>{u.name}</h3>}
+                {u.type && <p class="unit-type">{u.type}</p>}
+                <p class="unit-address">{u.address}<br /><small>{u.district}</small></p>
+                {u.note && <p class="unit-note">{u.note}</p>}
+                <div class="unit-actions"><a class="button sos-action" href={`tel:${u.phone.replace(/\D/g, '')}`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{u.phone}</a><a class="button button-ghost" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${u.address}, ${u.district}, ${u.city} - ${u.uf}`)}`} target="_blank" rel="noopener noreferrer">Como chegar</a></div>
+                {u.alt && <small class="unit-alt">Também: {u.alt}</small>}
+              </article>
+            ))}
+          </div>
+          <div class="panel svc-empty" data-unit-empty hidden><strong>Ainda não temos unidade nessa cidade.</strong><p>O plantão 0800 940 3227 atende em todo o Brasil, 24 horas.</p></div>
+          <article class="panel corp-help unit-foot"><div><p class="eyebrow">CENTRAL DE RELACIONAMENTO</p><h3>0800 950 1010</h3><p>Segunda a sexta, das 7h às 18h30. Sábado, das 8h às 14h. Sede: Alameda Rio Negro, 161, sala 602, Ed. West Point, Alphaville, Barueri/SP.</p></div><a class="button button-ghost" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /> Ligar</a></article>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
+        <section class="screen" data-screen="quem-somos" aria-labelledby="quem-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">MAIS DE 45 ANOS DE TRADIÇÃO</p><h1 id="quem-title">Nossa história e compromisso <strong>com a vida</strong></h1><p class="intro-text">Do acolhimento humano, em 1979, à liderança em multiassistência, com mais de 1,7 milhão de vidas amparadas.</p></div></div>
+          <div class="about-stats">
+            {[['45+', 'anos de história', 'fundado em 1979'], ['+1,7 mi', 'vidas assistidas', 'em todo o Brasil'], ['+200 mil', 'planos ativos', 'contratos administrados'], ['+40', 'cidades com unidade', 'São Paulo e Minas Gerais'], ['6', 'velórios e crematórios', 'estruturas próprias'], ['24h', 'acionamento', 'cobertura em todo o país']].map(([n, l, s]) => <article class="panel about-stat"><strong>{n}</strong><span>{l}</span><small>{s}</small></article>)}
+          </div>
+          <section class="section-block about-story" aria-labelledby="about-story-title">
+            <div><p class="eyebrow">COMO TUDO COMEÇOU</p><h2 id="about-story-title">Limeira, <strong>1979</strong></h2>
+              <p>O Grupo Bom Pastor foi fundado em Limeira, no interior de São Paulo, por Edson Pereira, sua esposa Maria Aparecida de Souza e Ângelo Geraldo Pereira.</p>
+              <p>Nasceu como uma funerária local, com uma convicção que definiu tudo o que veio depois: o atendimento funerário não podia se resumir a burocracia.</p>
+              <blockquote>“A morte não é o fim. No entanto, ocasiona dores vivenciadas pelos familiares que ficam com a difícil tarefa de continuar a sua existência sem a presença física daquele que se foi.”</blockquote>
+              <p>Dessa convicção saiu uma forma própria de acolher, sensível, ética e humanizada, que levou o Grupo da cidade para a região e, quatro décadas depois, para todo o país.</p>
+            </div>
+            <aside class="panel about-card"><p class="eyebrow">FICHA DA FUNDAÇÃO</p><dl><div><dt>Fundação</dt><dd>1979</dd></div><div><dt>Origem</dt><dd>Limeira, interior de São Paulo</dd></div><div><dt>Fundadores</dt><dd>Edson Pereira, Maria Aparecida de Souza e Ângelo Geraldo Pereira</dd></div></dl></aside>
+          </section>
+          <section class="section-block" aria-labelledby="about-care-title">
+            <div class="section-heading"><div><p class="eyebrow">DA ASSISTÊNCIA FUNERAL À MULTIASSISTÊNCIA</p><h2 id="about-care-title">Cuidado <strong>contínuo</strong></h2></div></div>
+            <div class="about-care">
+              {[['heart-pulse', 'med', 'Na saúde', 'Telemedicina 24 horas, consultas presenciais por R$ 75 e descontos em exames e remédios.'], ['car', 'auto', 'No patrimônio', 'Assistência veicular 24 horas, sem franquia (BomAuto).'], ['dog', 'pet', 'Com os animais', 'Saúde e cremação individual para pets (BomPet).'], ['file-text', 'descanso', 'Com o futuro', 'Planejamento sucessório e inventário sem burocracia (Meu Legado).'], ['building-2', 'corp', 'No trabalho', 'Planos sob medida para empresas (BomCorp).']].map(([icon, tone, title, text]) => <article class="panel about-care-card"><span class={`benefit-icon small tone-${tone}`}><span><img src={`/icons/${icon}.svg`} alt="" /></span></span><h3>{title}</h3><p>{text}</p></article>)}
+            </div>
+          </section>
+          <section class="section-block" aria-labelledby="about-cos-title">
+            <div class="section-heading"><div><p class="eyebrow">AS 4 COMPANHIAS DO GRUPO</p><h2 id="about-cos-title">Do começo ao fim, <strong>com a gente</strong></h2><p class="intro-text">Cada etapa do serviço é feita por uma companhia própria. Assim o padrão é o mesmo de ponta a ponta.</p></div></div>
+            <div class="about-cos">
+              {[['CNFS', 'Companhia Nacional de Serviços Funerários', 'Mais de 40 funerárias próprias em cidades estratégicas, com execução direta dos serviços, sem intermediários.'], ['CNCC', 'Companhia Nacional de Cemitérios e Crematórios', 'Salas velatórias e crematórios, como o Monumental Bom Pastor (Limeira, 4.900 m²) e o Memorial Bom Pastor (Campinas), com fornos de queima limpa.'], ['CNPA', 'Companhia Nacional de Planos Assistenciais', 'Operadora dos planos: mais de 200 mil contratos e 1,7 milhão de vidas. BomDescanso, BomPet, BomAuto e BomMed.'], ['CNIB', 'Companhia Nacional de Inteligência e Benefícios', 'Rede credenciada, consultores de benefícios, descontos em farmácias e sorteios pela Loteria Federal.']].map(([sigla, nome, texto]) => <article class="panel about-co"><span class="about-sigla">{sigla}</span><h3>{nome}</h3><p>{texto}</p></article>)}
+            </div>
+          </section>
+          <section class="section-block about-mvv" aria-labelledby="about-mvv-title">
+            <div class="section-heading"><div><p class="eyebrow">MISSÃO, VISÃO E VALORES</p><h2 id="about-mvv-title">No que <strong>acreditamos</strong></h2></div></div>
+            <div class="about-mv"><article class="panel"><p class="eyebrow">MISSÃO</p><p class="about-quote">Proporcionar amparo, qualidade de vida e economia às pessoas e famílias brasileiras por meio de planos e serviços eficientes de multiassistência.</p></article><article class="panel"><p class="eyebrow">VISÃO</p><p class="about-quote">Ser a principal referência nacional em serviços de multiassistência.</p></article></div>
+            <ul class="about-values">
+              {[['Ética', 'em todas as relações, contratuais e humanas.'], ['Comodidade e praticidade', 'no dia a dia do associado.'], ['Estabilidade familiar', 'e acolhimento nos momentos críticos.'], ['Saúde e qualidade de vida', 'com benefícios preventivos.'], ['Economia real', 'para as famílias associadas.'], ['Responsabilidade socioambiental', 'com crematórios de queima limpa.'], ['Humanização', 'no atendimento às famílias enlutadas.']].map(([v, t]) => <li><strong>{v}</strong><span>{t}</span></li>)}
+            </ul>
+          </section>
+          <article class="panel corp-help"><div><p class="eyebrow">ESTAMOS PERTO</p><h3>42 unidades e 6 velórios próprios</h3><p>Encontre a unidade mais perto de você, com endereço, telefone e plantão 24 horas.</p></div><button type="button" class="button button-primary" data-route="unidades">Ver unidades</button></article>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
         <section class="screen" data-screen="chamados" aria-labelledby="chamados-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">SOLICITAÇÕES</p><h1 id="chamados-title">Meus <strong>chamados</strong></h1><p class="intro-text">Acompanhe seus pedidos. O que você resolveu por telefone, WhatsApp ou no balcão também aparece aqui.</p></div><button class="button button-primary" type="button" data-ticket-new><img src="/icons/file-text.svg" alt="" aria-hidden="true" /> Abrir chamado</button></div>
           <div class="tickets-help panel"><span class="tickets-help-icon"><img src="/icons/message-circle.svg" alt="" /></span><div><strong>Antes de abrir, fale com o assistente</strong><small>Ele resolve a maioria dos pedidos na hora. Se não conseguir, ele mesmo abre o chamado para a nossa equipe.</small></div><button class="text-link" type="button" data-open-assistant>Falar com o assistente <span aria-hidden="true">→</span></button></div>
@@ -810,8 +883,8 @@ const shortcuts = [
     const toast = document.querySelector('[data-toast-box]');
     const login = document.querySelector('[data-login]');
     const protectedSurfaces = [...document.querySelectorAll('.sidebar,.app-main,.bottom-nav')];
-    const individualRoutes = new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
-    const roleRoutes = { dependente: new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp', 'chamados']) };
+    const individualRoutes = new Set(['unidades', 'quem-somos', 'ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
+    const roleRoutes = { dependente: new Set(['unidades', 'quem-somos', 'ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp', 'chamados']) };
     const allowedRoutes = () => roleRoutes[document.body.dataset.role] || individualRoutes;
     const homeRoute = () => (document.body.dataset.role === 'empresa' ? 'bomcorp' : 'inicio');
     let isAuthenticated = sessionStorage.getItem('bp-master-authenticated') === 'true';
@@ -2709,6 +2782,47 @@ const shortcuts = [
     });
     corpScreen?.querySelector('[data-corp-search]')?.addEventListener('input', renderCorp);
     queueMicrotask(renderCorp);
+
+    // ---------- Unidades: busca, minha cidade, 24h, velórios e estado ----------
+    const unitScreen = document.querySelector('[data-screen="unidades"]');
+    let unitFilter = 'all';
+    const renderUnits = () => {
+      if (!unitScreen) return;
+      const q = normalizeText(unitScreen.querySelector('[data-unit-search]').value).trim();
+      const mine = normalizeText(mockData.customer?.address?.city || '');
+      let n = 0;
+      unitScreen.querySelectorAll('[data-unit]').forEach(card => {
+        const d = card.dataset;
+        const okFilter = unitFilter === 'all' || (unitFilter === 'h24' && d.unitH24 === '1') || (unitFilter === 'velorio' && d.unitKind === 'velorio') || (unitFilter === d.unitUf) || (unitFilter === 'mine' && normalizeText(d.unitCity) === mine);
+        const ok = okFilter && (!q || q.split(/\s+/).every(w => normalizeText(d.unitText).includes(w)));
+        card.hidden = !ok; if (ok) n += 1;
+      });
+      unitScreen.querySelector('[data-unit-count]').textContent = n ? `${n} ${n > 1 ? 'endereços encontrados' : 'endereço encontrado'}` : '';
+      unitScreen.querySelector('[data-unit-empty]').hidden = n > 0;
+    };
+    unitScreen?.querySelector('[data-unit-search]')?.addEventListener('input', renderUnits);
+    unitScreen?.querySelectorAll('[data-unit-filter]').forEach(button => button.addEventListener('click', () => {
+      unitFilter = button.dataset.unitFilter;
+      unitScreen.querySelectorAll('[data-unit-filter]').forEach(b => { const on = b === button; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      renderUnits();
+    }));
+    renderUnits();
+
+    // ---------- Modo escuro: escolha salva neste aparelho ----------
+    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const applyTheme = dark => {
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      themeToggle?.setAttribute('aria-checked', String(dark));
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#033266');
+    };
+    applyTheme(document.documentElement.dataset.theme === 'dark');
+    themeToggle?.addEventListener('click', event => {
+      event.stopPropagation();
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      applyTheme(dark);
+      try { localStorage.setItem('bp-theme', dark ? 'dark' : 'light'); } catch {}
+      showToast(dark ? 'Modo escuro ligado' : 'Modo claro ligado');
+    });
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
