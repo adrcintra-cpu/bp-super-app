@@ -50,7 +50,7 @@ const shortcuts = [
   { id: "financeiro", title: "2ª via de boleto", text: "Pague por Pix ou boleto", icon: "wallet", tone: "blue featured" },
   { id: "bommed", title: "Emitir guia médica", text: "Consultas e exames na rede", icon: "heart-pulse", tone: "blue" },
   { id: "planos", title: "Planos e benefícios", text: "Conheça e amplie sua proteção", icon: "umbrella", tone: "purple" },
-  { id: "acionamento", title: "Central de acionamento", text: "Todos os serviços 24 horas", icon: "phone", tone: "teal" },
+  { id: "acionamento", title: "Serviços 24h", text: "Funeral, saúde, pet e carro, a qualquer hora", icon: "phone", tone: "teal" },
   { id: "cadastro", title: "Meu cadastro", text: "Dados, contatos e dependentes", icon: "users", tone: "orange" },
 ];
 ---
@@ -249,7 +249,7 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="bomcorp" aria-labelledby="bomcorp-title">
-          <div class="page-intro"><div><p class="eyebrow">BOM CORP · PAINEL DO GESTOR</p><h1 id="bomcorp-title">Colaboradores <strong>protegidos</strong></h1><p class="intro-text">Inclua, troque de plano e acompanhe quem está coberto pelo convênio da sua empresa.</p></div><button class="button button-primary" type="button" data-corp-add>+ Incluir colaborador</button></div>
+          <div class="page-intro"><div><p class="eyebrow">BOMCORP · PAINEL DO GESTOR</p><h1 id="bomcorp-title">Colaboradores <strong>protegidos</strong></h1><p class="intro-text">Inclua, troque de plano e acompanhe quem está coberto pelo convênio da sua empresa.</p></div><button class="button button-primary" type="button" data-corp-add>+ Incluir colaborador</button></div>
           <article class="panel corp-stage">
             <div class="corp-company"><span class="corp-logo" aria-hidden="true"><img src="/icons/building-2.svg" alt="" /></span><div><strong>{company.name}</strong><small>CNPJ {company.cnpj}</small></div></div>
             <dl class="corp-facts">
@@ -519,7 +519,7 @@ const shortcuts = [
                 </button>
               ))}
             </div>
-            <select class="sr-only" data-wallet-beneficiary aria-hidden="true" tabindex="-1">
+            <select class="sr-only" aria-label="Escolher beneficiário" data-wallet-beneficiary aria-hidden="true" tabindex="-1">
               {beneficiaries.map(person => <option value={person.id}>{person.name} — {person.role}</option>)}
             </select>
           </div>
@@ -1461,7 +1461,7 @@ const shortcuts = [
       '11222333000181': { kind: 'empresa', name: 'Empresa Demo Ltda', first: 'Empresa Demo', password: '123456', email: 'rh•••@empresademo.com.br' },
       // Senha vencida (troca obrigatória a cada 12 meses).
       '98765432100': { kind: 'titular', name: 'Roberto Lima', first: 'Roberto', password: '123456', phone: '(11) •••••-2210', email: 'ro•••@email.com', birth: '22/09/1968', passwordExpired: true },
-      // Um CPF com dois acessos: plano próprio (GBP Clientes) e convênio da empresa (Bom Corp). Cada um tem a sua senha.
+      // Um CPF com dois acessos: plano próprio (GBP Clientes) e convênio da empresa (BomCorp). Cada um tem a sua senha.
       '12345678909': [
         { kind: 'titular', name: 'Paula Rocha', first: 'Paula', password: '123456', phone: '(11) •••••-3301', email: 'pa•••@email.com', birth: '03/02/1979', choiceTitle: 'Meu plano Bom Pastor', choiceText: 'Titular · TOTAL+', overdue: true },
         { kind: 'colaborador', name: 'Paula Rocha', first: 'Paula', password: '123456', company: 'Empresa Demo Ltda', phone: '(11) •••••-3301', email: 'paula@empresa.com', choiceTitle: 'Convênio da empresa', choiceText: 'Colaboradora · Empresa Demo Ltda' },
@@ -1630,7 +1630,7 @@ const shortcuts = [
       bioTimer = setTimeout(() => { bioPrompt.classList.add('ok'); bioPrompt.querySelector('[data-bio-text]').textContent = 'Reconhecido!'; bioTimer = setTimeout(() => completeLogin(), 600); }, 1400);
     });
     loginForm.querySelector('[data-bio-cancel]')?.addEventListener('click', () => { clearTimeout(bioTimer); bioPrompt.hidden = true; loginEls.password.focus(); });
-    function explainCompanyPassword() { openDialog({ eyebrow: 'BOM CORP', title: 'Senha do administrador', description: 'Por segurança, a senha da empresa é trocada pela central de atendimento.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
+    function explainCompanyPassword() { openDialog({ eyebrow: 'BOMCORP', title: 'Senha do administrador', description: 'Por segurança, a senha da empresa é trocada pela central de atendimento.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
     function explainContactChange() { openDialog({ eyebrow: 'ACESSO', title: 'Mudou de celular ou e-mail?', description: 'O código só vai para os contatos do seu contrato. Abra um chamado e a nossa equipe atualiza para você, com segurança.', submitLabel: 'Abrir chamado', onSubmit: () => { setTimeout(() => document.dispatchEvent(new CustomEvent('bp:protocol', { detail: { category: 'Cadastro', title: 'Atualizar celular ou e-mail para receber o código', request: `${privateDoc(login$.doc)}. Não tenho mais acesso ao contato cadastrado e preciso atualizar para entrar no app.` } })), 220); } }); }
     function explainDependentCode() { openDialog({ eyebrow: 'DEPENDENTE', title: 'Como conseguir o código', description: 'O dependente não precisa de senha. O titular do plano gera um código de acesso para você.', fields: '<div class="dialog-information"><strong>No app do titular</strong><p>Meu Plano › no cartão do dependente › Gerar código de acesso. O código começa com DEP- e vale para uma entrada.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
     function openDemoAccounts() {
@@ -1638,8 +1638,8 @@ const shortcuts = [
         ['52998224725', 'Titular com senha', 'CPF 529.982.247-25 · senha 123456'],
         ['11144477735', 'Titular no primeiro acesso', 'CPF 111.444.777-35 · nascimento 15/08/1985'],
         ['39053344705', 'Dependente', 'CPF 390.533.447-05 · código DEP-4821'],
-        ['35379838839', 'Colaborador Bom Corp', 'CPF 353.798.388-39 · senha 123456'],
-        ['11222333000181', 'Empresa Bom Corp', 'CNPJ 11.222.333/0001-81 · senha 123456'],
+        ['35379838839', 'Colaborador BomCorp', 'CPF 353.798.388-39 · senha 123456'],
+        ['11222333000181', 'Empresa BomCorp', 'CNPJ 11.222.333/0001-81 · senha 123456'],
         ['12345678909', 'Plano próprio + convênio da empresa', 'CPF 123.456.789-09 · senha 123456 nos dois acessos'],
         ['98765432100', 'Senha vencida', 'CPF 987.654.321-00 · senha 123456 → pede senha nova'],
       ];
@@ -1765,7 +1765,7 @@ const shortcuts = [
       document.body.dataset.role = s.kind;
       document.body.dataset.family = s.dependents ? 'yes' : 'no';
       const initials = s.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase();
-      const roleText = s.kind === 'empresa' ? 'Gestor • Bom Corp' : s.kind === 'colaborador' ? `Colaborador • ${s.company}` : `${kindLabel[s.kind]} • ${mockData.plan?.name || ''}`;
+      const roleText = s.kind === 'empresa' ? 'Gestor • BomCorp' : s.kind === 'colaborador' ? `Colaborador • ${s.company}` : `${kindLabel[s.kind]} • ${mockData.plan?.name || ''}`;
       document.querySelectorAll('.profile-copy strong, .profile-popover > div strong, [data-screen="cadastro"] .profile-card h3').forEach(el => { el.textContent = s.name; });
       document.querySelectorAll('.profile-popover > div small').forEach(el => { el.textContent = roleText; });
       document.querySelectorAll('.avatar, .large-avatar').forEach(el => { if (!el.classList.contains('has-photo')) el.textContent = initials; });
@@ -2725,7 +2725,7 @@ const shortcuts = [
       submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {},
     })));
 
-    // ---------- Bom Corp: painel do gestor ----------
+    // ---------- BomCorp: painel do gestor ----------
     const corpScreen = document.querySelector('[data-screen="bomcorp"]');
     const corpData = (mockData.employees || []).map(e => ({ ...e }));
     const contractsById = Object.fromEntries((mockData.company?.contracts || []).map(c => [c.id, c]));
@@ -2734,7 +2734,7 @@ const shortcuts = [
     const corpMatch = f => e => f === 'ativos' ? ['ativo', 'semcpf', 'saindo', 'solicitado'].includes(e.status) : f === 'novos' ? e.addedThisMonth : f === 'semcpf' ? e.status === 'semcpf' : f === 'excluidos' ? e.status === 'excluido' : true;
     const corpNotifications = () => {
       const n = corpData.filter(e => e.status === 'semcpf').length;
-      return n ? [{ id: 'corp-cpf', cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'BOM CORP', title: `${n} ${n > 1 ? 'colaboradores' : 'colaborador'} sem CPF`, text: 'Envie os CPFs para garantir a cobertura de todos.', time: 'hoje', route: 'bomcorp', unread: true }] : [];
+      return n ? [{ id: 'corp-cpf', cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'BOMCORP', title: `${n} ${n > 1 ? 'colaboradores' : 'colaborador'} sem CPF`, text: 'Envie os CPFs para garantir a cobertura de todos.', time: 'hoje', route: 'bomcorp', unread: true }] : [];
     };
     const maskCorpCpf = cpf => cpf ? cpf.replace(/^(\d{3})\.\d{3}\.\d{3}-(\d{2})$/, '$1.***.***-$2') : '';
     function renderCorp() {
@@ -3141,7 +3141,7 @@ const shortcuts = [
     // Upgrade de plano (mock): pede contato de um consultor.
     const upgradeById = Object.fromEntries((mockData.upgrades || []).map(offer => [offer.id, offer]));
     document.querySelectorAll('[data-upgrade]').forEach(button => button.addEventListener('click', () => {
-      const offer = button.dataset.upgrade === 'corp' ? { name: 'Bom Corp', price: 'Sob consulta' } : upgradeById[button.dataset.upgrade]; if (!offer) return;
+      const offer = button.dataset.upgrade === 'corp' ? { name: 'BomCorp', price: 'Sob consulta' } : upgradeById[button.dataset.upgrade]; if (!offer) return;
       openDialog({
         eyebrow: 'CONTRATAR', title: offer.name,
         description: offer.price.startsWith('R$') ? `${offer.price} por mês. Um consultor liga para você para confirmar as condições e concluir a contratação. Acompanhe em Meus chamados.` : 'Um consultor de empresas liga para você para entender a sua empresa e montar a proposta. Acompanhe em Meus chamados.',
