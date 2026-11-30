@@ -6,7 +6,7 @@ import Assistant from "../components/Assistant.astro";
 import "../styles/app.css";
 import { mockAppData } from "../data/mockData.js";
 
-const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences } = mockAppData;
+const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const navItems = [
   { id: "inicio", label: "Início", icon: "home" },
@@ -146,6 +146,35 @@ const shortcuts = [
               <ul class="mini-list"><li><span class="list-icon orange"><img src="/icons/wallet.svg" alt="" /></span><div><strong>Boleto disponível</strong><small data-due-text="Sua mensalidade vence {n}.">Sua mensalidade vence em {billing.current.daysUntilDue} dias.</small></div><time>há 2h</time></li><li><span class="list-icon blue"><img src="/icons/heart-pulse.svg" alt="" /></span><div><strong>Nova guia autorizada</strong><small>Disponível para visualização.</small></div><time>ontem</time></li></ul>
             </article>
           </div>
+
+          <section class="section-block benefits-block" data-benefits aria-labelledby="benefits-title">
+            <div class="section-heading"><div><p class="eyebrow">BENEFÍCIOS ATIVOS</p><h2 id="benefits-title">Tudo o que o seu plano <strong>já inclui</strong></h2></div><span class="status-pill benefits-count"><i></i> {benefits.active.length} ativos</span></div>
+            <p class="benefits-alert" data-benefits-alert hidden><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" /><span>Há mensalidades em atraso. Regularize para não ter os benefícios suspensos.</span><button class="text-link" type="button" data-route="financeiro">Regularizar <span aria-hidden="true">→</span></button></p>
+            <div class="benefit-grid">
+              {benefits.active.map((item, index) => (
+                <article class={`panel benefit-card reveal`} style={`--delay:${index * 60}ms`}>
+                  <div class="benefit-top"><span class={`benefit-icon tone-${item.tone}`}><span><img src={`/icons/${item.icon}.svg`} alt="" /></span></span><span class="soft-badge success benefit-state"><i></i> Ativo</span></div>
+                  <h3>{item.name}</h3>
+                  <p>{item.text}</p>
+                  <small class="benefit-meta">{item.meta}</small>
+                  <button class="text-link" type="button" data-route={item.route} data-scroll-target={item.target}>{item.action} <span aria-hidden="true">→</span></button>
+                </article>
+              ))}
+            </div>
+            <div class="benefits-more" data-benefits-more>
+              <p class="benefits-more-label">Você ainda pode incluir</p>
+              <div class="benefits-more-list">
+                {benefits.available.map(item => (
+                  <button class="panel benefit-available" type="button" data-route="plano" data-scroll-target="plan-upgrades-title">
+                    <span class={`benefit-icon small tone-${item.tone}`}><span><img src={`/icons/${item.icon}.svg`} alt="" /></span></span>
+                    <span class="benefit-available-copy"><strong>{item.name}</strong><small>{item.text}</small></span>
+                    <span class="benefit-price">{item.price}</span>
+                    <img class="benefit-arrow" src="/icons/chevron-right.svg" alt="" aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
         </section>
 
         <section class="screen" data-screen="bomcorp" aria-labelledby="bomcorp-title">
@@ -1534,6 +1563,7 @@ const shortcuts = [
         const stat = banner.querySelector('[data-plan-late]');
         if (stat) stat.textContent = overdue ? `${total} parcelas em atraso` : 'Mensalidades em dia';
       }
+      const benefitsAlert = document.querySelector('[data-benefits-alert]'); if (benefitsAlert) benefitsAlert.hidden = !overdue;
       const homeStatus = document.querySelector('[data-home-status]');
       if (homeStatus) { homeStatus.classList.toggle('is-overdue', overdue); homeStatus.querySelector('span').textContent = overdue ? 'Plano inadimplente' : 'Plano ativo'; }
       if (walletScreen) walletScreen.dataset.cardStatus = overdue ? 'overdue' : 'active';

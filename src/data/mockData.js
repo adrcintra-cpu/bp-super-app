@@ -114,6 +114,20 @@ export const mockAppData = {
   plan: mockPlan,
   beneficiaries: mockBeneficiaries,
   upgrades: mockUpgrades,
+  // Benefícios ativos do plano (Início). "available" = não contratados, levam ao upgrade.
+  benefits: {
+    active: [
+      { id: "funeral", name: "Assistência funeral familiar", text: "Titular e 3 dependentes, com cremação e coroa de flores inclusas.", meta: "4 vidas protegidas", icon: "heart-handshake", tone: "cremacao", action: "Ver coberturas", route: "plano", target: "plan-coverages" },
+      { id: "bommed", name: "BomMed", text: "Telemedicina 24h e até 35% de desconto em consultas e exames.", meta: "3 guias emitidas em 2026", icon: "heart-pulse", tone: "med", action: "Emitir guia", route: "bommed" },
+      { id: "parceiros", name: "Rede de parceiros", text: "Descontos em farmácias, óticas e laboratórios com a carteirinha.", meta: "Carteirinha digital ativa", icon: "credit-card", tone: "auto", action: "Ver carteirinha", route: "carteirinha" },
+      { id: "translado", name: "Translado de 300 km", text: "Translado do corpo de até 300 km, ida e volta, sem custo extra.", meta: "Incluso no plano", icon: "car", tone: "corp", action: "Ver coberturas", route: "plano", target: "plan-coverages" },
+      { id: "instituto", name: "Instituto do Luto", text: "Acolhimento e apoio psicológico para toda a família.", meta: "Atendimento em até 24h", icon: "users", tone: "descanso", action: "Pedir apoio", route: "instituto" },
+    ],
+    available: [
+      { id: "pet", name: "BomPet", text: "Cremação e telemedicina veterinária", price: "R$ 59,90/mês", icon: "dog", tone: "pet" },
+      { id: "auto", name: "Bom Auto Ultra", text: "Reboque de 500 km e carro reserva", price: "R$ 99,00/mês", icon: "car", tone: "auto" },
+    ],
+  },
   // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
   contactPreferences: {
     channels: [{ id: "email", label: "E-mail" }, { id: "sms", label: "SMS" }, { id: "whatsapp", label: "WhatsApp" }, { id: "app", label: "App" }],
