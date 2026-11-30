@@ -7,13 +7,13 @@
 
 <div class="assistant" data-assistant>
   <button class="assistant-fab" type="button" data-assistant-toggle aria-expanded="false" aria-controls="assistant-panel" aria-label="Abrir assistente de dúvidas" title="Dúvidas? Fale com o assistente">
-    <svg class="assistant-fab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3 6.6 3 11c0 2.2 1 4.2 2.7 5.6L5 21l4.1-2.2c.9.2 1.9.3 2.9.3 5 0 9-3.6 9-8s-4-8-9-8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="8.5" cy="11" r="1.1" fill="currentColor"/><circle cx="12" cy="11" r="1.1" fill="currentColor"/><circle cx="15.5" cy="11" r="1.1" fill="currentColor"/></svg>
+    <span class="mascot" data-mascot aria-hidden="true"><span class="mascot-shine"></span><span class="mascot-eyes" data-mascot-eyes><i></i><i></i></span><span class="mascot-cheeks"><b></b><b></b></span></span>
     <svg class="assistant-fab-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
   </button>
 
   <section class="assistant-panel" id="assistant-panel" data-assistant-panel role="dialog" aria-modal="false" aria-labelledby="assistant-title" hidden>
     <header class="assistant-head">
-      <span class="assistant-avatar" aria-hidden="true"><img src="/logos/bompastor-logo-minimalista.svg" alt="" /></span>
+      <span class="assistant-avatar is-mascot" aria-hidden="true"><span class="mascot mascot-mini"><span class="mascot-shine"></span><span class="mascot-eyes"><i></i><i></i></span></span></span>
       <div><h2 id="assistant-title">Assistente Bom Pastor</h2><p>Tire dúvidas sobre o app. Posso te levar até a tela certa.</p></div>
       <button class="assistant-icon-btn" type="button" data-assistant-voice-toggle aria-pressed="false" aria-label="Respostas em voz alta" title="Respostas em voz alta">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path class="wave" d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -380,4 +380,48 @@
   // Os dados mock ficam no fim da página: espera o documento terminar de carregar.
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initAssistant, { once: true });
   else initAssistant();
+</script>
+
+<script is:inline>
+  // Mascote do assistente: olhos seguem o mouse, pisca sozinho e fica feliz no hover.
+  (() => {
+    const fab = document.querySelector('[data-assistant-toggle]');
+    const mascot = fab?.querySelector('[data-mascot]'); const eyes = mascot?.querySelector('[data-mascot-eyes]');
+    if (!fab || !mascot || !eyes) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0; let px = 0; let py = 0;
+    const look = (x, y) => {
+      const r = mascot.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
+      const dx = x - cx; const dy = y - cy; const dist = Math.hypot(dx, dy) || 1;
+      const reach = Math.min(1, dist / 220); const max = r.width * 0.09;
+      eyes.style.setProperty('--ex', `${(dx / dist) * max * reach}px`);
+      eyes.style.setProperty('--ey', `${(dy / dist) * max * 0.8 * reach}px`);
+    };
+    window.addEventListener('pointermove', event => {
+      if (event.pointerType === 'touch') return;
+      px = event.clientX; py = event.clientY;
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; look(px, py); });
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { eyes.style.setProperty('--ex', '0px'); eyes.style.setProperty('--ey', '0px'); });
+    // Piscar em intervalos naturais (às vezes duas vezes seguidas).
+    const blink = () => {
+      mascot.classList.add('blink');
+      setTimeout(() => mascot.classList.remove('blink'), 140);
+      if (Math.random() < 0.25) setTimeout(() => { mascot.classList.add('blink'); setTimeout(() => mascot.classList.remove('blink'), 130); }, 260);
+      setTimeout(blink, 2200 + Math.random() * 3200);
+    };
+    setTimeout(blink, 1800);
+    // Feliz no hover/foco e ao abrir o assistente.
+    const happy = on => mascot.classList.toggle('happy', on);
+    fab.addEventListener('pointerenter', () => happy(true));
+    fab.addEventListener('pointerleave', () => happy(false));
+    fab.addEventListener('focus', () => happy(true));
+    fab.addEventListener('blur', () => happy(false));
+    fab.addEventListener('click', () => { mascot.classList.remove('bounce'); void mascot.offsetWidth; mascot.classList.add('bounce'); });
+    // No celular (sem mouse), olha em volta de vez em quando.
+    if (!window.matchMedia('(pointer: fine)').matches && !reduce) {
+      const spots = [[-1, -0.4], [1, -0.2], [0, 0.6], [0, 0]];
+      let i = 0; setInterval(() => { const [x, y] = spots[i++ % spots.length]; const m = mascot.offsetWidth * 0.08; eyes.style.setProperty('--ex', `${x * m}px`); eyes.style.setProperty('--ey', `${y * m}px`); }, 2600);
+    }
+  })();
 </script>

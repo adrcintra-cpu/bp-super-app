@@ -1752,3 +1752,43 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 /* Acolhimento: destaque neutro no menu (área sensível, sem cor de alerta) */
 .nav-item[data-route="instituto"].active{background:rgba(19,49,98,.05)!important}
 .nav-item[data-route="instituto"].active:before{background:#b9c1cf!important}
+
+/* ===== Assistente: mascote (orbe gelatinoso violeta → ciano) ===== */
+.assistant .assistant-fab{position:relative;width:66px;height:66px;padding:0;background:none!important;box-shadow:none!important;border-radius:50%;overflow:visible;corner-shape:round;filter:none!important;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+.assistant .assistant-fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:none!important}
+.assistant .assistant-fab:focus-visible{outline:3px solid rgba(110,90,255,.45);outline-offset:4px}
+.assistant .assistant-fab-icon{display:none!important}
+.mascot{position:relative;display:block;width:100%;height:100%;border-radius:50%;
+  background:
+    radial-gradient(120% 90% at 50% 105%,rgba(140,245,255,.95) 0%,rgba(120,200,255,.55) 28%,transparent 55%),
+    radial-gradient(90% 70% at 50% 32%,#4a32f5 0%,#5a3ff7 40%,transparent 75%),
+    linear-gradient(180deg,#9c7dff 0%,#6a46f8 30%,#4c45f6 55%,#5f8ff8 78%,#8ff0ff 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),inset 0 4px 8px rgba(255,255,255,.45),inset 0 -6px 12px rgba(170,250,255,.65),inset 4px 0 10px rgba(255,255,255,.18),inset -4px 0 10px rgba(255,255,255,.18),0 12px 22px -6px rgba(70,90,255,.55),0 4px 14px rgba(90,120,255,.25);
+  animation:mascot-float 4.5s ease-in-out infinite}
+.mascot-shine{position:absolute;left:14%;top:7%;width:56%;height:34%;border-radius:50%;background:radial-gradient(60% 60% at 40% 40%,rgba(255,255,255,.75),rgba(255,255,255,0) 70%);filter:blur(1px);transform:rotate(-18deg);pointer-events:none}
+.mascot-shine:after{content:'';position:absolute;right:-30%;top:55%;width:18%;height:22%;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(1px)}
+.mascot-eyes{--ex:0px;--ey:0px;position:absolute;inset:0;transform:translate(var(--ex),var(--ey));transition:transform .12s ease-out}
+.mascot-eyes i{position:absolute;top:34%;width:12%;height:24%;border-radius:99px;background:linear-gradient(#fff,#eef0ff);box-shadow:0 1px 2px rgba(40,20,140,.25);transform-origin:50% 60%;transition:transform .09s ease,height .18s ease,top .18s ease,border-radius .18s ease,background .18s ease}
+.mascot-eyes i:first-child{left:32%}
+.mascot-eyes i:last-child{left:56%}
+.mascot.blink .mascot-eyes i{transform:scaleY(.12)}
+.mascot-cheeks b{position:absolute;top:55%;width:14%;height:8%;border-radius:50%;background:rgba(255,140,200,.55);filter:blur(1.5px);opacity:0;transition:opacity .2s ease}
+.mascot-cheeks b:first-child{left:20%}.mascot-cheeks b:last-child{right:20%}
+/* Feliz: olhos viram arquinhos ^ ^ e bochechas aparecem */
+.mascot.happy .mascot-eyes i{top:38%;height:11%;background:transparent;border:2.5px solid #fff;border-bottom:0;border-radius:99px 99px 0 0;box-shadow:none;transform:none}
+.mascot.happy .mascot-cheeks b{opacity:1}
+.mascot.happy{animation:mascot-wiggle .5s ease}
+.mascot.bounce{animation:mascot-bounce .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes mascot-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes mascot-wiggle{0%{transform:scale(1)}30%{transform:scale(1.06,.94)}60%{transform:scale(.97,1.03)}100%{transform:scale(1)}}
+@keyframes mascot-bounce{0%{transform:scale(1)}35%{transform:scale(.9,1.08)}70%{transform:scale(1.06,.95)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.mascot,.mascot.happy,.mascot.bounce{animation:none}.mascot-eyes{transition:none}}
+/* Aberto: mascote continua; um X pequeno indica fechar */
+.assistant .assistant-fab-close{display:none;position:absolute;right:-2px;top:-2px;width:22px!important;height:22px!important;padding:5px;border-radius:50%;background:var(--navy);color:#fff;box-shadow:0 4px 10px rgba(19,49,98,.3)}
+.assistant.open .assistant-fab-close{display:block}
+@media(max-width:599px){.assistant .assistant-fab{width:58px;height:58px}}
+.assistant-avatar.is-mascot{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;overflow:visible}
+.mascot-mini{width:44px;height:44px;animation:none}
+.mascot-mini .mascot-eyes i{animation:mascot-mini-blink 5s infinite}
+@keyframes mascot-mini-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+@media(prefers-reduced-motion:reduce){.mascot-mini .mascot-eyes i{animation:none}}
