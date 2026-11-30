@@ -32,6 +32,8 @@
 
     <div class="login-step" data-login-step="password" hidden>
       <label><span data-password-label>Senha</span><span class="password-field"><input type="password" autocomplete="current-password" placeholder="Digite sua senha" data-password /><button type="button" data-password-toggle aria-label="Mostrar senha" aria-pressed="false"><img src="/icons/eye-off.svg" alt="" /></button></span></label>
+      <button class="login-bio" type="button" data-login-bio hidden><span class="login-bio-icon"><img src="/icons/fingerprint.svg" alt="" /></span><span><strong>Entrar com digital ou rosto</strong><small>Sem digitar a senha, neste aparelho</small></span></button>
+      <div class="login-bio-prompt" data-login-bio-prompt role="status" aria-live="polite" hidden><span class="login-bio-ring"><img src="/icons/fingerprint.svg" alt="" /></span><strong data-bio-text>Toque no sensor ou olhe para a câmera</strong><button type="button" class="login-bio-cancel" data-bio-cancel>Usar a senha</button></div>
     </div>
 
     <div class="login-step" data-login-step="birth" hidden>
@@ -48,6 +50,7 @@
 
     <div class="login-step" data-login-step="code" hidden>
       <label>Código de 6 números<input class="login-code" data-login-code inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" /></label>
+      <label class="login-remember login-trust" data-login-trust-wrap hidden><input type="checkbox" data-login-trust checked /><span>Confiar neste aparelho por 30 dias <small>Não pedimos o código aqui de novo nesse período.</small></span></label>
     </div>
 
     <div class="login-step" data-login-step="dependent" hidden>
@@ -57,6 +60,10 @@
     <div class="login-step" data-login-step="new-password" hidden>
       <label>Nova senha<span class="password-field"><input type="password" autocomplete="new-password" placeholder="Crie sua senha" data-new-password /><button type="button" data-password-toggle aria-label="Mostrar senha" aria-pressed="false"><img src="/icons/eye-off.svg" alt="" /></button></span></label>
       <p class="login-rule" data-password-rule aria-live="polite">Use pelo menos 6 caracteres.</p>
+      <div class="login-terms" data-login-terms hidden>
+        <label class="login-remember"><input type="checkbox" data-terms-accept /><span>Li e aceito os <a href="https://grupobompastor.com.br/" target="_blank" rel="noopener noreferrer">Termos de Uso</a> e o <a href="https://grupobompastor.com.br/" target="_blank" rel="noopener noreferrer">Aviso de Privacidade</a>. Meus dados são usados para o contrato, a cobrança e o atendimento.</span></label>
+        <label class="login-remember"><input type="checkbox" data-terms-marketing /><span>Opcional: quero receber novidades e ofertas por e-mail e WhatsApp. Posso desligar quando quiser.</span></label>
+      </div>
     </div>
 
     <p class="login-notice" data-login-notice role="status" hidden></p>
@@ -64,5 +71,6 @@
     <button class="button button-primary full login-submit" type="submit" data-login-submit>Continuar</button>
     <div class="login-links"><button type="button" data-login-link="a">Preciso de ajuda</button><button type="button" data-login-link="b">Contas de teste</button></div>
     <small class="login-security"><img src="/icons/shield-check.svg" alt="" /> Ambiente seguro e protegido</small>
+    <a class="login-new" href="https://grupobompastor.com.br/" target="_blank" rel="noopener noreferrer" data-login-new>Ainda não sou cliente · conhecer os planos <span aria-hidden="true">→</span></a>
   </form>
 </div>

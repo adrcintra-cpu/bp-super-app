@@ -25,7 +25,7 @@ export const mockPlan = {
   monthlyAmount: "R$ 250,00",
   contract: "BP-2018-0315-248197",
   startDate: "15/03/2018",
-  nextDueDate: "10/11/2026",
+  nextDueDate: "10/12/2026",
   cardNumber: "BP-248197-22",
   // Dados do palco "Seu plano" (Início)
   displayName: "BD FAMILIA TOTAL MAIS",
@@ -52,24 +52,31 @@ export const mockBeneficiaries = [
 
 export const mockBilling = {
   current: {
-    month: "OUTUBRO 2026",
-    dueDate: "10/10/2026",
-    dueDateISO: "2026-10-10",
-    dueShort: "10 OUT",
-    daysUntilDue: 9,
-    amount: "R$ 79,90",
-    // Dados fictícios, mas com DVs e fator de vencimento válidos (FEBRABAN, fator 1595 = 10/10/2026).
-    barcode: "23793.81284 60082.118500 40749.510091 1 15950000007990",
-    barcodeDigits: "23793812846008211850040749510091115950000007990",
+    month: "DEZEMBRO 2026",
+    dueDate: "10/12/2026",
+    dueDateISO: "2026-12-10",
+    dueShort: "10 DEZ",
+    daysUntilDue: 10,
+    amount: "R$ 250,00",
+    // Dados fictícios, mas com DVs e fator de vencimento válidos (FEBRABAN, fator 1656 = 10/12/2026).
+    barcode: "23793.81284 60082.118500 40749.510091 3 16560000025000",
+    barcodeDigits: "23793812846008211850040749510091316560000025000",
     // BR Code estruturalmente válido (CRC16 correto) com chave aleatória inexistente.
-    pixCode: "00020126580014br.gov.bcb.pix01365f8e2b7a-1c4d-4e9a-9b3f-0d6c2a8e4b71520400005303986540579.905802BR5916GRUPO BOM PASTOR6007BARUERI62130509BP2026OUT6304D609",
+    pixCode: "00020126580014br.gov.bcb.pix01365f8e2b7a-1c4d-4e9a-9b3f-0d6c2a8e4b715204000053039865406250.005802BR5916GRUPO BOM PASTOR6007BARUERI62130509BP2026DEZ6304BCF4",
   },
+  // Mensalidades de 2026 em diante (demonstração). Dia de vencimento fixo: 10.
+  monthly: 250,
+  firstMonth: "2026-01",
+  months: 15,
+  paidMethods: ["Pix", "Boleto", "Pix", "Débito automático"],
+  // Declaração para o IRPF por ano-calendário.
+  irpf: { 2025: 2868, 2024: 2628 },
   paid: [
-    { month: "SET 2026", amount: "R$ 79,90", paidAt: "08/09", method: "Pix" },
-    { month: "AGO 2026", amount: "R$ 79,90", paidAt: "07/08", method: "Boleto" },
-    { month: "JUL 2026", amount: "R$ 79,90", paidAt: "09/07", method: "Pix" },
+    { month: "NOV 2026", amount: "R$ 250,00", paidAt: "08/11", method: "Pix" },
+    { month: "OUT 2026", amount: "R$ 250,00", paidAt: "07/10", method: "Boleto" },
+    { month: "SET 2026", amount: "R$ 250,00", paidAt: "09/09", method: "Pix" },
   ],
-  yearSummary: { year: 2026, payments: 9, total: "R$ 719,10", period: "Janeiro a setembro" },
+  yearSummary: { year: 2026, payments: 11, total: "R$ 2.750,00", period: "Janeiro a novembro" },
 };
 
 export const mockCommunications = [
@@ -128,6 +135,14 @@ export const mockAppData = {
       { id: "auto", name: "Bom Auto Ultra", text: "Reboque de 500 km e carro reserva", price: "R$ 99,00/mês", icon: "car", tone: "auto" },
     ],
   },
+  // "Acionar agora" (Início): serviços de emergência 24h. Telefone único da central até o cliente definir a regra por serviço.
+  emergencyServices: [
+    { id: "funeral", name: "Funeral Familiar", text: "Falecimento de titular ou dependente. Cuidamos de tudo com você.", icon: "heart-handshake", tone: "cremacao", kind: "call", label: "Ligar agora" },
+    { id: "funeral-pet", name: "Funeral Pet", text: "Despedida e cremação do seu pet, com respeito.", icon: "dog", tone: "pet", kind: "call", label: "Ligar agora" },
+    { id: "tele-pet", name: "Telemedicina Pet", text: "Veterinário por vídeo, a qualquer hora.", icon: "video", tone: "pet", kind: "video", label: "Iniciar consulta" },
+    { id: "tele", name: "Telemedicina", text: "Médico por vídeo 24h para você e seus dependentes.", icon: "heart-pulse", tone: "med", kind: "video", label: "Iniciar consulta" },
+    { id: "auto", name: "Assistência Veicular", text: "Reboque, pane, chaveiro e troca de pneu.", icon: "car", tone: "auto", kind: "call", label: "Pedir socorro" },
+  ],
   // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
   contactPreferences: {
     channels: [{ id: "email", label: "E-mail" }, { id: "sms", label: "SMS" }, { id: "whatsapp", label: "WhatsApp" }, { id: "app", label: "App" }],
@@ -141,6 +156,31 @@ export const mockAppData = {
   },
   billing: mockBilling,
   communications: mockCommunications,
+  // Meus Chamados (protocolos). status: registrado | andamento | pendencia | concluido
+  tickets: [
+    { id: "BP-2611-0412", category: "Plano e contrato", title: "2ª via do contrato assinado", opened: "28/11/2026, 11:12", status: "andamento", request: "Quero uma cópia do contrato para conferir os dependentes incluídos.", update: "Equipe de contratos separando a cópia assinada. Envio por e-mail em até 2 dias úteis.", updated: "29/11/2026" },
+    { id: "BP-2611-0388", category: "Dependentes", title: "Incluir dependente: Marcos", opened: "11/11/2026, 14:45", status: "pendencia", request: "Incluir meu sogro, Marcos, como dependente do plano.", update: "Falta a foto do documento com CPF do Marcos. Responda este chamado com o arquivo para seguirmos.", updated: "26/11/2026", need: "Enviar documento com CPF" },
+    { id: "BP-2607-0130", category: "Cadastro", title: "Atualização do endereço de cobrança", opened: "03/07/2026, 09:30", status: "concluido", request: "Mudei de endereço e preciso atualizar a cobrança.", update: "Endereço atualizado e confirmado por telefone.", updated: "04/07/2026" },
+  ],
+  // Parcelas em aberto para a central de pendências (plano inadimplente).
+  overdueInstallments: [
+    { month: "Agosto/2026", due: "10/08/2026", amount: 250, state: "expirada", daysLate: 112 },
+    { month: "Setembro/2026", due: "10/09/2026", amount: 250, state: "atrasada", daysLate: 81 },
+    { month: "Outubro/2026", due: "10/10/2026", amount: 250, state: "atrasada", daysLate: 51 },
+    { month: "Novembro/2026", due: "10/11/2026", amount: 250, state: "atrasada", daysLate: 20 },
+  ],
   guides: mockGuides,
+  // Consulta de atendimentos BomMed (demonstração). status: agendado | realizado | cancelado | expirado
+  appointments: [
+    { id: "AT-26-1104", guide: "BP-2026-1104", status: "agendado", dateISO: "2026-12-04", date: "04 DEZ", time: "14:30", category: "Consulta", specialty: "Dermatologia", professional: "Dra. Camila Rocha", place: "Clínica Vida Plena", address: "Av. Paulista, 1500 · São Paulo", beneficiary: "ana", full: 280, paid: 182, discount: "35%" },
+    { id: "AT-26-1121", guide: "BP-2026-1121", status: "agendado", dateISO: "2026-12-11", date: "11 DEZ", time: "08:00", category: "Exames", specialty: "Hemograma completo", professional: "Lab Bom Pastor", place: "Lab Bom Pastor · Unidade Centro", address: "R. Augusta, 320 · São Paulo", beneficiary: "fernando", full: 60, paid: 45, discount: "25%", prep: "Jejum de 8 horas." },
+    { id: "AT-26-0918", guide: "BP-2026-0918", status: "realizado", dateISO: "2026-09-18", date: "18 SET", time: "10:00", category: "Consulta", specialty: "Cardiologia", professional: "Dr. Paulo Andrade", place: "Instituto do Coração Limeira", address: "R. Barão de Cascalho, 210 · Limeira", beneficiary: "fernando", full: 320, paid: 208, discount: "35%" },
+    { id: "AT-26-0903", guide: "BP-2026-0903", status: "realizado", dateISO: "2026-09-03", date: "03 SET", time: "16:15", category: "Consulta", specialty: "Clínico geral", professional: "Dra. Lúcia Mendes", place: "Clínica Bom Pastor", address: "Av. Campinas, 88 · Limeira", beneficiary: "fernando", full: 200, paid: 140, discount: "30%", rated: 5 },
+    { id: "AT-26-0822", guide: "BP-2026-0822", status: "realizado", dateISO: "2026-08-22", date: "22 AGO", time: "07:30", category: "Exames", specialty: "Exame laboratorial", professional: "Lab Bom Pastor", place: "Lab Bom Pastor · Unidade Centro", address: "R. Augusta, 320 · São Paulo", beneficiary: "fernando", full: 140, paid: 105, discount: "25%", rated: 4 },
+    { id: "AT-26-0714", guide: "BP-2026-0714", status: "realizado", dateISO: "2026-07-14", date: "14 JUL", time: "09:00", category: "Consulta", specialty: "Pediatria", professional: "Dr. Renato Lima", place: "Clínica Pequenos Passos", address: "R. Tiradentes, 45 · Limeira", beneficiary: "lucas", full: 240, paid: 156, discount: "35%" },
+    { id: "AT-26-0630", guide: "BP-2026-0630", status: "realizado", dateISO: "2026-06-30", date: "30 JUN", time: "11:00", category: "Terapias", specialty: "Fisioterapia", professional: "Studio Movimento", place: "Studio Movimento", address: "R. Sete de Setembro, 900 · Limeira", beneficiary: "joao", full: 150, paid: 105, discount: "30%" },
+    { id: "AT-26-0605", guide: "BP-2026-0605", status: "cancelado", dateISO: "2026-06-05", date: "05 JUN", time: "15:00", category: "Consulta", specialty: "Dermatologia", professional: "Dra. Camila Rocha", place: "Clínica Vida Plena", address: "Av. Paulista, 1500 · São Paulo", beneficiary: "ana", full: 280, paid: 0, discount: "35%", note: "Cancelado por você em 03/06. Sem cobrança." },
+    { id: "AT-26-0410", guide: "BP-2026-0410", status: "expirado", dateISO: "2026-04-10", date: "10 ABR", time: "", category: "Exames", specialty: "Ultrassonografia", professional: "Imagem Diagnósticos", place: "Imagem Diagnósticos", address: "R. Boa Morte, 1200 · Limeira", beneficiary: "joao", full: 220, paid: 0, discount: "30%", note: "A guia venceu sem uso (validade de 30 dias). Emita uma nova quando precisar." },
+  ],
   guideCatalog: mockGuideCatalog,
 };
