@@ -12,6 +12,9 @@ const statusTone = { agendado: 'info', realizado: 'success', cancelado: 'neutral
 const emergencyServices = mockAppData.emergencyServices || [];
 const serviceCategories = mockAppData.serviceCategories || [];
 const services = mockAppData.services || [];
+const plansCatalog = mockAppData.plansCatalog || [];
+const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
+const digits = v => String(v || "").replace(/\D/g, "");
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const tickets = mockAppData.tickets || [];
@@ -525,25 +528,32 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="acionamento" aria-labelledby="acionamento-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE ACIONAMENTO</p><h1 id="acionamento-title">Serviços <strong>24 horas</strong></h1><p class="intro-text">Encontre o serviço e toque para ligar ou abrir o atendimento por vídeo. Emergências: 24 horas, todos os dias.</p></div><a class="sos-central" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>EMERGÊNCIA 24H</small><strong>0800 940 3227</strong></span></a></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE ACIONAMENTO</p><h1 id="acionamento-title">Serviços <strong>24 horas</strong></h1><p class="intro-text">Uma única ligação gratuita, 24 horas, atende assistência funeral, guincho e plantão médico. Os demais serviços você aciona por aqui.</p></div><a class="sos-central" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>EMERGÊNCIA 24H</small><strong>0800 940 3227</strong></span></a></div>
           <div class="svc-tools">
             <label class="svc-search"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar serviço</span><input type="search" placeholder="O que aconteceu? Ex.: pneu furado, veterinário" autocomplete="off" data-svc-search /></label>
             <div class="filter-chips svc-filters" role="group" aria-label="Filtrar por categoria" data-svc-filters>
               <button class="active" type="button" aria-pressed="true" data-svc-filter="all">Todos <b>{services.length}</b></button>
+              <button type="button" aria-pressed="false" data-svc-filter="h24">Emergência 24h <b>{services.filter(item => item.h24).length}</b></button>
               {serviceCategories.map(cat => <button type="button" aria-pressed="false" data-svc-filter={cat.id}>{cat.name} <b>{services.filter(item => item.cat === cat.id).length}</b></button>)}
             </div>
           </div>
           {serviceCategories.map(cat => (
             <section class="svc-group" data-svc-group={cat.id} aria-labelledby={`svc-${cat.id}`}>
-              <h2 class="svc-group-title" id={`svc-${cat.id}`}><span class={`benefit-icon small tone-${cat.tone}`}><span><img src={`/icons/${cat.icon}.svg`} alt="" /></span></span>{cat.name}</h2>
+              <h2 class="svc-group-title" id={`svc-${cat.id}`}><span class={`benefit-icon small tone-${cat.tone}`}><span><img src={`/icons/${cat.icon}.svg`} alt="" /></span></span><span>{cat.name}<small>{cat.text}</small></span></h2>
               <div class="svc-grid">
                 {services.filter(item => item.cat === cat.id).map(item => (
-                  <article class="panel svc-card" data-svc-card data-svc-text={`${item.name} ${item.text} ${item.keys || ''} ${cat.name}`}>
+                  <article class="panel svc-card" data-svc-card data-svc-h24={item.h24 ? '1' : undefined} data-svc-text={`${item.name} ${item.text} ${item.keys || ''} ${cat.name}`}>
                     <div class="svc-top"><h3>{item.name}</h3>{item.h24 && <span class="soft-badge success">24h</span>}</div>
                     <p>{item.text}</p>
-                    {item.action === 'call' && <a class="button sos-action" href={item.h24 ? 'tel:08009403227' : 'tel:08009501010'} aria-label={`${item.label}: ${item.name}, ${item.h24 ? '0800 940 3227' : '0800 950 1010'}`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>}
+                    {item.action === 'call' && <a class="button sos-action" href={`tel:${digits(item.phone)}`} aria-label={`${item.label}: ${item.name}, ${item.phone}`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>}
+                    {item.action === 'whatsapp' && <a class="button sos-action svc-whats" href={`https://wa.me/55${digits(item.phone)}`} target="_blank" rel="noopener noreferrer" aria-label={`${item.label}: WhatsApp ${item.phone}`}><img src="/icons/message-circle.svg" alt="" aria-hidden="true" />{item.label}</a>}
                     {item.action === 'video' && <button class="button sos-action" type="button" data-sos-video={item.name}><img src="/icons/video.svg" alt="" aria-hidden="true" />{item.label}</button>}
                     {item.action === 'route' && <button class="button button-ghost svc-route" type="button" data-route={item.route}>{item.label} <span aria-hidden="true">→</span></button>}
+                    {item.action === 'link' && <a class="button button-ghost svc-route" href={item.url} target="_blank" rel="noopener noreferrer">{item.label} <span aria-hidden="true">↗</span></a>}
+                    {item.action === 'soon' && <button class="button button-ghost svc-route" type="button" data-toast={`${item.name}: disponível na próxima etapa do app (demonstração)`}>{item.label} <span aria-hidden="true">→</span></button>}
+                    {item.phone && item.action !== 'call' && item.action !== 'whatsapp' && <small class="svc-alt">ou ligue {item.phone}</small>}
+                    {item.action === 'call' && <small class="svc-alt">{item.phone}{item.h24 ? ' · grátis, 24h' : ''}</small>}
+                    {item.action === 'whatsapp' && <small class="svc-alt">WhatsApp {item.phone}</small>}
                   </article>
                 ))}
               </div>
@@ -579,29 +589,28 @@ const shortcuts = [
         <section class="screen" data-screen="planos" aria-labelledby="planos-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">PLANOS E BENEFÍCIOS</p><h1 id="planos-title">Mais proteção para <strong>quem você ama</strong></h1><p class="intro-text">Compare e peça pelo app. Um consultor liga para confirmar as condições do seu caso.</p></div></div>
           <article class="panel planos-current"><span class="benefit-icon small tone-cremacao"><span><img src="/icons/heart-handshake.svg" alt="" /></span></span><div><small>SEU PLANO HOJE</small><strong>{plan.displayName}</strong><span>{plan.monthlyAmount} por mês · {beneficiaries.length} pessoas protegidas</span></div><button class="text-link" type="button" data-route="plano">Ver coberturas <span aria-hidden="true">→</span></button></article>
+          <p class="planos-help"><img src="/icons/message-circle.svg" alt="" aria-hidden="true" /><span>Dúvidas? Fale com um consultor: <a href="tel:08009501010">0800 950 1010</a> ou WhatsApp, de segunda a sexta das 7h às 18h30 e aos sábados das 8h às 14h.</span></p>
+          <p class="planos-overdue" data-overdue-note hidden><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" /><span>Você pode pedir a contratação normalmente. A troca ou inclusão só é efetivada depois que as parcelas em atraso forem pagas, e a nossa equipe trata as duas coisas no mesmo contato.</span></p>
           <div class="filter-chips planos-filters" role="group" aria-label="Filtrar planos" data-plan-filters>
-            <button class="active" type="button" aria-pressed="true" data-plan-filter="all">Todos <b>{upgrades.length + 1}</b></button>
-            {[['familia', 'Família'], ['pet', 'Pet'], ['veiculo', 'Veículo'], ['combos', 'Combos'], ['empresa', 'Para empresas']].map(([id, label]) => <button type="button" aria-pressed="false" data-plan-filter={id}>{label} <b>{id === 'empresa' ? 1 : upgrades.filter(o => o.cat === id).length}</b></button>)}
+            <button class="active" type="button" aria-pressed="true" data-plan-filter="all">Todos <b>{plansCatalog.length}</b></button>
+            {planCats.map(([id, label]) => <button type="button" aria-pressed="false" data-plan-filter={id}>{label} <b>{plansCatalog.filter(o => o.cat === id).length}</b></button>)}
           </div>
           <div class="upgrade-grid planos-grid">
-            {upgrades.map(offer => (
+            {plansCatalog.map(offer => (
               <article class="panel upgrade-card" data-plan-cat={offer.cat}>
-                <div class="upgrade-head"><span class="upgrade-icon"><img src={`/icons/${offer.icon}.svg`} alt="" /></span><div><h3>{offer.name}</h3><span class="upgrade-tag">{offer.tag}</span></div></div>
-                <p class="upgrade-price"><strong>{offer.price}</strong> /mês</p>
+                <p class="planos-cat">{offer.catName}{offer.tag && <span>{offer.tag}</span>}</p>
+                <div class="upgrade-head"><div><h3>{offer.name}</h3></div>{offer.name === 'BD Família TOTAL+' && <span class="soft-badge success">Seu plano</span>}</div>
+                <p class="planos-text">{offer.text}</p>
+                <p class={`upgrade-price${offer.price.startsWith('R$') ? '' : ' is-quote'}`}>{offer.from && <small>a partir de </small>}<strong>{offer.price}</strong>{offer.price.startsWith('R$') && ' /mês'}</p>
+                {offer.note && <p class="planos-note">{offer.note}</p>}
                 <ul class="upgrade-items">{offer.items.map(item => <li>{item}</li>)}</ul>
-                <p class="upgrade-note"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />{offer.note}</p>
-                <button class="button button-primary upgrade-cta" type="button" data-upgrade={offer.id}>Quero contratar <span aria-hidden="true">→</span></button>
+                {offer.name === 'BD Família TOTAL+'
+                  ? <button class="button button-ghost upgrade-cta" type="button" data-route="plano">Ver meu plano <span aria-hidden="true">→</span></button>
+                  : <button class="button button-primary upgrade-cta" type="button" data-plan-pick={offer.id}>{offer.price.startsWith('R$') ? (offer.options ? 'Escolher opção' : 'Quero contratar') : 'Falar com consultor'} <span aria-hidden="true">→</span></button>}
               </article>
             ))}
-            <article class="panel upgrade-card" data-plan-cat="empresa">
-              <div class="upgrade-head"><span class="upgrade-icon"><img src="/icons/building-2.svg" alt="" /></span><div><h3>Bom Corp</h3><span class="upgrade-tag">Benefício para colaboradores</span></div></div>
-              <p class="upgrade-price"><strong>Sob consulta</strong></p>
-              <ul class="upgrade-items"><li>Assistência funeral para colaboradores e famílias</li><li>Painel do RH para incluir e excluir colaboradores</li><li>Carteirinha digital para cada colaborador</li></ul>
-              <p class="upgrade-note"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />Valor por colaborador conforme o tamanho da empresa.</p>
-              <button class="button button-primary upgrade-cta" type="button" data-upgrade="corp">Indicar minha empresa <span aria-hidden="true">→</span></button>
-            </article>
           </div>
-          <p class="upgrade-footnote">Mensalidades da tabela oficial de vendas. As condições completas constam do contrato. <a href="https://grupobompastor.com.br/" target="_blank" rel="noopener noreferrer">Site do Grupo Bom Pastor</a></p>
+          <p class="upgrade-footnote">Tabela de vendas para contratos novos 2026, atualizada em 28/09/2026. As condições completas constam do contrato. Confirme as do seu caso com um consultor antes de contratar.</p>
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
@@ -1784,7 +1793,7 @@ const shortcuts = [
       document.querySelectorAll('[data-svc-group]').forEach(group => {
         let shown = 0;
         group.querySelectorAll('[data-svc-card]').forEach(card => {
-          const ok = (svcFilter === 'all' || group.dataset.svcGroup === svcFilter) && (!q || q.split(/\s+/).every(word => normalizeText(card.dataset.svcText).includes(word)));
+          const ok = (svcFilter === 'all' || group.dataset.svcGroup === svcFilter || (svcFilter === 'h24' && card.dataset.svcH24)) && (!q || q.split(/\s+/).every(word => normalizeText(card.dataset.svcText).includes(word)));
           card.hidden = !ok; if (ok) shown += 1;
         });
         group.hidden = !shown; total += shown;
@@ -1907,6 +1916,26 @@ const shortcuts = [
       navigate('bommed');
       setTimeout(() => document.dispatchEvent(new CustomEvent('bp:guide-prefill', { detail: { category: specCategory(spec), specialty: spec, professional: item.name, person: netAiAnswer.dataset.person } })), 60);
     });
+
+    // ---------- Vitrine: contratar vira chamado ----------
+    const planCatalogById = Object.fromEntries((mockData.plansCatalog || []).map(p => [p.id, p]));
+    document.querySelectorAll('[data-plan-pick]').forEach(button => button.addEventListener('click', () => {
+      const offer = planCatalogById[button.dataset.planPick]; if (!offer) return;
+      const priced = offer.price.startsWith('R$');
+      openDialog({
+        eyebrow: priced ? 'CONTRATAR' : 'FALAR COM CONSULTOR', title: offer.name,
+        description: priced ? `${offer.from ? 'A partir de ' : ''}${offer.price} por mês. Um consultor liga para confirmar as condições do seu caso. Você acompanha em Meus chamados.` : 'Um consultor liga para explicar e montar a proposta. Você acompanha em Meus chamados.',
+        fields: `${offer.options ? `<label class="span-2">Opção<select name="option">${offer.options.map(o => `<option>${escapeHtml(o)}</option>`).join('')}</select></label>` : ''}<label class="span-2">Melhor horário para ligarmos<select name="period"><option>Manhã (8h às 12h)</option><option>Tarde (12h às 18h)</option><option>Sábado de manhã</option></select></label>${planOverdue ? '<p class="ticket-note span-2"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />A efetivação depende do pagamento das parcelas em atraso. O consultor trata isso no mesmo contato.</p>' : ''}`,
+        submitLabel: priced ? 'Pedir contratação' : 'Pedir contato',
+        onSubmit: data => {
+          const option = data.get('option'); const period = String(data.get('period'));
+          const ticket = createTicket({ category: 'Plano e contrato', title: `${priced ? 'Contratar' : 'Conhecer'}: ${offer.name}`, request: `Tenho interesse em ${offer.name}${option ? ` (${option})` : ''}. Melhor horário: ${period}.`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          showToast(`Pedido ${ticket.id} enviado! Um consultor liga para você.`);
+        },
+      });
+    }));
+    document.addEventListener('bp:plan-status', event => { const note = document.querySelector('[data-overdue-note]'); if (note) note.hidden = !event.detail?.overdue; });
 
     // ---------- Vitrine de planos: filtro por categoria ----------
     document.querySelectorAll('[data-plan-filter]').forEach(button => button.addEventListener('click', () => {
