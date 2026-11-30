@@ -9,6 +9,7 @@ import { mockAppData } from "../data/mockData.js";
 const brl = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const statusLabel = { agendado: 'Agendado', realizado: 'Realizado', cancelado: 'Cancelado', expirado: 'Guia vencida' };
 const statusTone = { agendado: 'info', realizado: 'success', cancelado: 'neutral', expirado: 'warning' };
+const emergencyServices = mockAppData.emergencyServices || [];
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const tickets = mockAppData.tickets || [];
@@ -31,7 +32,7 @@ const shortcuts = [
   { id: "financeiro", title: "2ª via de boleto", text: "Pague por Pix ou boleto", icon: "wallet", tone: "blue featured" },
   { id: "bommed", title: "Emitir guia médica", text: "Consultas e exames na rede", icon: "heart-pulse", tone: "blue" },
   { id: "plano", title: "Planos e benefícios", text: "Conheça e amplie sua proteção", icon: "umbrella", tone: "purple" },
-  { id: "acionamento", title: "Central de acionamento", text: "Todos os serviços 24 horas", icon: "phone", tone: "teal", href: "tel:08009501010" },
+  { id: "acionamento", title: "Central de acionamento", text: "Todos os serviços 24 horas", icon: "phone", tone: "teal", scrollTo: "acionar-agora" },
   { id: "cadastro", title: "Meu cadastro", text: "Dados, contatos e dependentes", icon: "users", tone: "orange" },
 ];
 ---
@@ -150,10 +151,26 @@ const shortcuts = [
                   <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
                 </a>
               ) : (
-                <button class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} type="button" data-route={item.id}>
+                <button class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} type="button" data-route={item.scrollTo ? undefined : item.id} data-scroll-to={item.scrollTo}>
                   <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
                 </button>
               )
+              ))}
+            </div>
+          </section>
+
+          <section class="section-block sos-block" id="acionar-agora" aria-labelledby="sos-title">
+            <div class="section-heading"><div><p class="eyebrow">ACIONAR AGORA · 24 HORAS</p><h2 id="sos-title">Precisa de ajuda <strong>agora?</strong></h2></div><a class="sos-central" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>CENTRAL 24H</small><strong>0800 950 1010</strong></span></a></div>
+            <div class="sos-grid">
+              {emergencyServices.map((item, index) => (
+                <article class="panel sos-card reveal" style={`--delay:${index * 60}ms`}>
+                  <span class={`benefit-icon small tone-${item.tone}`}><span><img src={`/icons/${item.icon}.svg`} alt="" /></span></span>
+                  <h3>{item.name}</h3>
+                  <p>{item.text}</p>
+                  {item.kind === 'call'
+                    ? <a class="button sos-action" href="tel:08009501010" aria-label={`${item.label}: ${item.name}, 0800 950 1010`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>
+                    : <button class="button sos-action" type="button" data-sos-video={item.name}><img src="/icons/video.svg" alt="" aria-hidden="true" />{item.label}</button>}
+                </article>
               ))}
             </div>
           </section>
@@ -287,7 +304,7 @@ const shortcuts = [
             <p class="plan-banner-updated"><img src="/icons/refresh-cw.svg" alt="" aria-hidden="true" /><span data-plan-updated>Atualizado agora</span></p>
           </article>
           <div class="action-grid">
-            <button class="panel action-card" type="button" data-download="contrato"><span class="list-icon blue"><img src="/icons/download.svg" alt="" /></span><span><strong>2ª via do contrato</strong><small>Documento demonstrativo</small></span><img src="/icons/chevron-right.svg" alt="" /></button>
+            <button class="panel action-card" type="button" data-plan-request="contrato"><span class="list-icon blue"><img src="/icons/file-text.svg" alt="" /></span><span><strong>2ª via do contrato</strong><small>Enviamos o contrato assinado</small></span><img src="/icons/chevron-right.svg" alt="" /></button>
             <button class="panel action-card" type="button" data-route="carteirinha"><span class="list-icon purple"><img src="/icons/contact.svg" alt="" /></span><span><strong>Ver carteirinha</strong><small>Carteirinha digital do plano</small></span><img src="/icons/chevron-right.svg" alt="" /></button>
             <button class="panel action-card" type="button" data-route="financeiro"><span class="list-icon orange"><img src="/icons/wallet.svg" alt="" /></span><span><strong>Acessar Financeiro</strong><small>Boletos, Pix e pagamentos</small></span><img src="/icons/chevron-right.svg" alt="" /></button>
           </div>
@@ -309,24 +326,26 @@ const shortcuts = [
                         <div class="member-actions">
                           <button type="button" data-member-update={person.id}><img src="/icons/phone.svg" alt="" aria-hidden="true" />Atualizar informações</button>
                           {person.role !== 'Titular' && <button type="button" data-member-code={person.id}><img src="/icons/key.svg" alt="" aria-hidden="true" />Gerar código de acesso</button>}
+                          {person.role !== 'Titular' && <button type="button" class="member-quiet" data-member-death={person.id}>Comunicar falecimento</button>}
                         </div>
                       </div>
                     </details>
                   </li>
                 ))}
               </ul>
-              <button class="text-link" type="button" data-toast="Em breve: a gestão de beneficiários estará disponível no app">Gerenciar beneficiários →</button>
+              <button class="text-link" type="button" data-plan-request="beneficiarios">Incluir ou retirar beneficiário →</button>
             </article>
 
             <article class="panel plan-coverages" id="plan-coverages">
-              <div class="panel-title"><div><p class="eyebrow">COBERTURAS</p><h3>Benefícios incluídos</h3></div><span class="soft-badge success">Plano completo</span></div>
-              <div class="coverage-grid">
-                <div><span class="coverage-icon blue"><img src="/icons/umbrella.svg" alt="" /></span><strong>Assistência familiar</strong><small>Atendimento 24 horas</small></div>
-                <div><span class="coverage-icon pink"><img src="/icons/heart-pulse.svg" alt="" /></span><strong>BomMed</strong><small>Descontos em saúde</small></div>
-                <div><span class="coverage-icon teal"><img src="/icons/heart-handshake.svg" alt="" /></span><strong>Apoio emocional</strong><small>Instituto do Luto</small></div>
-                <div><span class="coverage-icon orange"><img src="/icons/phone.svg" alt="" /></span><strong>Central exclusiva</strong><small>Suporte para a família</small></div>
-              </div>
-              <button class="text-link" type="button" data-download="coberturas">Baixar manual de coberturas →</button>
+              <div class="panel-title"><div><p class="eyebrow">COBERTURAS</p><h3>O que o seu plano cobre</h3></div><span class="soft-badge success">Plano completo</span></div>
+              <ul class="coverage-plain">
+                <li><span class="benefit-icon small tone-cremacao"><span><img src="/icons/heart-handshake.svg" alt="" /></span></span><span><strong>Funeral completo para a família</strong><small>Para você e 3 dependentes: urna, velório, cremação e coroa de flores. Sem pagar nada na hora.</small></span></li>
+                <li><span class="benefit-icon small tone-corp"><span><img src="/icons/car.svg" alt="" /></span></span><span><strong>Translado de até 300 km</strong><small>Levamos o corpo até a cidade escolhida pela família, ida e volta.</small></span></li>
+                <li><span class="benefit-icon small tone-med"><span><img src="/icons/heart-pulse.svg" alt="" /></span></span><span><strong>Saúde com desconto (BomMed)</strong><small>Médico por vídeo 24h e até 35% de desconto em consultas e exames.</small></span></li>
+                <li><span class="benefit-icon small tone-descanso"><span><img src="/icons/users.svg" alt="" /></span></span><span><strong>Apoio no luto</strong><small>Conversa com psicólogos para toda a família, pelo Instituto do Luto.</small></span></li>
+              </ul>
+              <p class="coverage-note"><img src="/icons/clock.svg" alt="" aria-hidden="true" /><span><b>Bom saber:</b> quem entra como dependente agora tem carência de 90 dias para o funeral.</span></p>
+              <div class="coverage-links"><button class="text-link" type="button" data-download="coberturas">Baixar manual completo →</button><button class="text-link" type="button" data-scroll-to="plan-upgrades-title">Ver adicionais ↓</button></div>
             </article>
           </div>
 
@@ -347,8 +366,8 @@ const shortcuts = [
           </section>
 
           <div class="plan-bottom-grid">
-            <article class="panel contract-summary"><span class="contract-icon"><img src="/icons/file-text.svg" alt="" /></span><div><p class="eyebrow">CONTRATO</p><h3>BP-2018-0315-248197</h3><p>Vigência contínua desde 15/03/2018. Última atualização em 04/01/2026.</p></div><button class="button button-ghost" type="button" data-download="contrato"><img src="/icons/download.svg" alt="" /> Baixar documento</button></article>
-            <article class="plan-help-card"><img src="/icons/contact.svg" alt="" /><div><small>PRECISA DE AJUDA?</small><strong>Fale com a equipe do seu plano</strong></div><button type="button" data-toast="Em breve: atendimento pelo app. Ligue para a central do seu plano">Atendimento →</button></article>
+            <article class="panel contract-summary"><span class="contract-icon"><img src="/icons/file-text.svg" alt="" /></span><div><p class="eyebrow">CONTRATO</p><h3>{plan.contractNumber}</h3><p>Vigência contínua · cliente desde {plan.clientSince}.</p></div><button class="button button-ghost" type="button" data-download="contrato"><img src="/icons/download.svg" alt="" /> Baixar resumo</button></article>
+            <article class="plan-help-card"><img src="/icons/contact.svg" alt="" /><div><small>PRECISA DE AJUDA?</small><strong>Fale com a equipe do seu plano</strong></div><button type="button" data-open-assistant>Falar com o assistente →</button></article>
           </div>
         </section>
 
@@ -378,19 +397,21 @@ const shortcuts = [
                 <div class="wallet-card-top"><img class="wallet-logo" src="/logos/bompastor-logo.svg" alt="Grupo Bom Pastor" /><span class="wallet-card-status" data-active-only><i></i> Plano ativo</span><span class="wallet-card-status unavailable" data-overdue-only hidden>Indisponível</span></div>
                 <img class="wallet-watermark" src="/logos/bompastor-logo-minimalista.svg" alt="" aria-hidden="true" />
                 <div class="wallet-holder"><small data-wallet-role>TITULAR</small><strong data-wallet-name>FERNANDO ERNERTO</strong></div>
-                <div class="wallet-meta"><span><small>PLANO</small><strong>TOTAL+</strong></span><span><small>CARTEIRINHA</small><strong data-wallet-number>BP-248197-22</strong></span></div>
+                <div class="wallet-meta"><span><small>PLANO</small><strong>TOTAL+</strong></span><span><small>CARTEIRINHA</small><strong data-wallet-number>BP-248197-22</strong></span><span><small>VÁLIDA ATÉ</small><strong>31/12/2027</strong></span></div>
               </article>
             </div>
 
             <article class="panel partner-pass">
               <div class="partner-pass-head"><div><p class="eyebrow">APRESENTAÇÃO AO PARCEIRO</p><h2>Apresente ao parceiro</h2></div><span class="soft-badge success" data-active-only><i></i> Benefício disponível</span><span class="soft-badge warning" data-overdue-only hidden>Temporariamente indisponível</span></div>
               <p class="partner-pass-copy" data-active-only>Mostre este QR Code antes de utilizar o serviço para identificar seu benefício.</p>
-              <p class="partner-pass-copy overdue-copy" data-overdue-only hidden>Regularize seu plano para voltar a utilizar seus benefícios.</p>
+              <p class="partner-pass-copy overdue-copy" data-overdue-only hidden><strong>Por que está indisponível?</strong> O plano tem parcelas em atraso, então os benefícios ficam pausados. Pagando por Pix, a carteirinha volta na hora.</p>
               <div class="wallet-qr" data-active-only data-wallet-qr role="img" aria-label="QR Code demonstrativo do benefício"><img src="/icons/qr-benefit-demo.svg" alt="" /></div>
               <p class="wallet-qr-owner" data-active-only>Benefício de <strong data-wallet-qr-owner>Fernando Ernerto</strong></p>
+              <div class="qr-validity" data-active-only><span><img src="/icons/clock.svg" alt="" aria-hidden="true" />QR válido até <strong data-qr-valid>—</strong></span><button class="text-link" type="button" data-qr-renew><img src="/icons/refresh-cw.svg" alt="" aria-hidden="true" />Gerar novo QR</button></div>
               <div class="wallet-qr wallet-qr-blocked" data-overdue-only hidden><img src="/icons/qr-benefit-demo.svg" alt="" /><span>QR Code indisponível</span></div>
               <div class="benefit-code" data-active-only><span><small>CÓDIGO DO BENEFÍCIO</small><strong data-wallet-benefit-code>BP 9284 7712</strong></span><button class="button button-ghost" type="button" data-wallet-copy><img src="/icons/copy.svg" alt="" /> Copiar código</button></div>
-              <button class="button button-primary wallet-regularize" type="button" data-overdue-only data-route="financeiro" hidden>Regularizar plano</button>
+              <div class="wallet-share" data-active-only><a class="button button-ghost" href="https://wa.me/" target="_blank" rel="noopener noreferrer" data-wallet-whats><img src="/icons/share.svg" alt="" aria-hidden="true" />WhatsApp</a><button class="button button-ghost" type="button" data-wallet-print><img src="/icons/printer.svg" alt="" aria-hidden="true" />Imprimir</button></div>
+              <button class="button button-primary wallet-regularize" type="button" data-overdue-only data-route="financeiro" hidden>Regularizar agora</button>
               <small class="prototype-note">QR Code demonstrativo para validação da interface.</small>
             </article>
 
@@ -399,25 +420,30 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="financeiro" aria-labelledby="financeiro-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">FINANCEIRO</p><h1 id="financeiro-title">Pagamentos <strong>em dia</strong></h1><p class="intro-text">Consulte faturas, copie o código ou pague com Pix.</p></div><span class="soft-badge warning">1 fatura em aberto</span></div>
-          <div class="finance-tabs" role="tablist" aria-label="Visualização financeira"><button class="active" type="button" role="tab" id="finance-tab-open" aria-controls="finance-panel-open" aria-selected="true" tabindex="0" data-finance-tab="open">Em aberto <span>1</span></button><button type="button" role="tab" id="finance-tab-paid" aria-controls="finance-panel-paid" aria-selected="false" tabindex="-1" data-finance-tab="paid">Pagas</button><button type="button" role="tab" id="finance-tab-history" aria-controls="finance-panel-history" aria-selected="false" tabindex="-1" data-finance-tab="history">Histórico</button></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">FINANCEIRO</p><h1 id="financeiro-title" data-fin-title>Pagamentos <strong>em dia</strong></h1><p class="intro-text">Pague a fatura, acompanhe cada parcela e baixe a declaração do Imposto de Renda.</p></div><span class="soft-badge warning" data-fin-badge>1 fatura em aberto</span></div>
 
-          <div class="finance-view" id="finance-panel-open" role="tabpanel" aria-labelledby="finance-tab-open" data-finance-view="open">
-            <div class="billing-layout">
-              <article class="invoice-card"><div class="invoice-top"><p class="eyebrow light">FATURA • {billing.current.month}</p><span>Em aberto</span></div><div class="invoice-main"><span><small>VALOR TOTAL</small><strong>{billing.current.amount}</strong></span><span><small>VENCIMENTO</small><strong>{billing.current.dueDate}</strong></span></div><div class="due-line"><span><i></i> <span data-due-text="Vence {n}">Vence em {billing.current.daysUntilDue} dias</span></span><small>Sem juros até o vencimento</small></div><div class="invoice-actions"><button class="button button-light" type="button" data-download="boleto"><img src="/icons/download.svg" alt="" /> 2ª via boleto</button><button class="button button-glass" type="button" data-copy={billing.current.barcodeDigits} data-copy-label="Código de barras"><img src="/icons/copy.svg" alt="" /> Copiar código</button></div></article>
-              <article class="panel pix-card"><div><p class="eyebrow">PIX</p><h3>Pagamento imediato</h3><p>Copie o código Pix e cole na área Pix Copia e Cola do app do seu banco.</p><span class="expires"><img src="/icons/clock.svg" alt="" /> Válido até o vencimento</span><button class="button pix-copy-button" type="button" data-copy={billing.current.pixCode} data-copy-label="Código Pix"><img src="/icons/copy.svg" alt="" aria-hidden="true" />Copiar código Pix <span aria-hidden="true">→</span></button></div><div class="fake-qr"><img src="/icons/qr-code.svg" alt="QR Code ilustrativo (demonstração)" /></div></article>
+          <div class="billing-layout">
+            <article class="invoice-card" data-invoice><div class="invoice-top"><p class="eyebrow light" data-invoice-eyebrow>FATURA • {billing.current.month}</p><span data-invoice-state>Em aberto</span></div><div class="invoice-main"><span><small data-invoice-amount-label>VALOR TOTAL</small><strong data-invoice-amount>{billing.current.amount}</strong></span><span><small data-invoice-due-label>VENCIMENTO</small><strong data-invoice-due>{billing.current.dueDate}</strong></span></div><div class="due-line"><span><i></i> <span data-invoice-when data-due-text="Vence {n}">Vence em {billing.current.daysUntilDue} dias</span></span><small data-invoice-note>Sem juros até o vencimento</small></div><div class="invoice-actions"><button class="button button-light" type="button" data-download="boleto"><img src="/icons/download.svg" alt="" /> 2ª via boleto</button><button class="button button-glass" type="button" data-copy={billing.current.barcodeDigits} data-copy-label="Código de barras" data-invoice-copy><img src="/icons/copy.svg" alt="" /> Copiar código</button></div></article>
+            <article class="panel pix-card"><div><p class="eyebrow">PIX</p><h3>Pagamento imediato</h3><p>Copie o código Pix e cole na área Pix Copia e Cola do app do seu banco.</p><span class="expires"><img src="/icons/clock.svg" alt="" /> Válido até o vencimento</span><button class="button pix-copy-button" type="button" data-copy={billing.current.pixCode} data-copy-label="Código Pix" data-invoice-pix><img src="/icons/copy.svg" alt="" aria-hidden="true" />Copiar código Pix <span aria-hidden="true">→</span></button></div><div class="fake-qr"><img src="/icons/qr-code.svg" alt="QR Code ilustrativo (demonstração)" /></div></article>
+          </div>
+          <article class="panel barcode-card"><span class="barcode-icon"><img src="/icons/pix.svg" alt="" /></span><div><p class="eyebrow">LINHA DIGITÁVEL</p><strong data-invoice-line>{billing.current.barcode}</strong><small>Confira os dados do beneficiário antes de concluir o pagamento.</small></div><button class="button button-ghost" type="button" data-copy={billing.current.barcodeDigits} data-copy-label="Linha digitável" data-invoice-line-copy>Copiar linha</button></article>
+
+          <article class="panel parcel-panel" id="financeiro-parcelas">
+            <div class="panel-title"><div><p class="eyebrow">PARCELAS</p><h3>Todas as mensalidades</h3></div><button class="button button-ghost" type="button" data-parcel-export><img src="/icons/download.svg" alt="" /> Exportar</button></div>
+            <div class="filter-chips parcel-filters" role="group" aria-label="Filtrar parcelas" data-parcel-filters>
+              <button class="active" type="button" aria-pressed="true" data-parcel-filter="all">Todas <b data-parcel-count="all"></b></button>
+              <button type="button" aria-pressed="false" data-parcel-filter="aberto">Em aberto <b data-parcel-count="aberto"></b></button>
+              <button type="button" aria-pressed="false" data-parcel-filter="atrasada">Atrasadas <b data-parcel-count="atrasada"></b></button>
+              <button type="button" aria-pressed="false" data-parcel-filter="expirada">Expiradas <b data-parcel-count="expirada"></b></button>
+              <button type="button" aria-pressed="false" data-parcel-filter="futura">Futuras <b data-parcel-count="futura"></b></button>
+              <button type="button" aria-pressed="false" data-parcel-filter="paga">Pagas <b data-parcel-count="paga"></b></button>
             </div>
-            <article class="panel barcode-card"><span class="barcode-icon"><img src="/icons/pix.svg" alt="" /></span><div><p class="eyebrow">LINHA DIGITÁVEL</p><strong>{billing.current.barcode}</strong><small>Confira os dados do beneficiário antes de concluir o pagamento.</small></div><button class="button button-ghost" type="button" data-copy={billing.current.barcodeDigits} data-copy-label="Linha digitável">Copiar linha</button></article>
-          </div>
+            <p class="parcel-legend" data-parcel-legend hidden><b>Atrasada</b> venceu há até 90 dias e você paga aqui mesmo. <b>Expirada</b> venceu há mais de 90 dias: gere um boleto atualizado com os encargos.</p>
+            <ul class="parcel-list" data-parcel-list aria-live="polite"></ul>
+          </article>
 
-          <div class="finance-view" id="finance-panel-paid" role="tabpanel" aria-labelledby="finance-tab-paid" data-finance-view="paid" hidden>
-            <article class="panel history-card"><div class="panel-title"><div><p class="eyebrow">FATURAS PAGAS</p><h3>Últimos pagamentos</h3></div><span class="soft-badge success">Tudo em dia</span></div><ul class="payment-list">{billing.paid.map((payment) => <li><span>{payment.month}</span><strong>{payment.amount}</strong><small>Pago em {payment.paidAt}</small><span class="soft-badge success">Pago</span></li>)}</ul></article>
-          </div>
-
-          <div class="finance-view" id="finance-panel-history" role="tabpanel" aria-labelledby="finance-tab-history" data-finance-view="history" hidden>
-            <div class="finance-history-summary"><article class="panel"><small>PAGAMENTOS EM {billing.yearSummary.year}</small><strong>{billing.yearSummary.payments}</strong><span>Todos confirmados</span></article><article class="panel"><small>TOTAL NO PERÍODO</small><strong>{billing.yearSummary.total}</strong><span>{billing.yearSummary.period}</span></article><article class="panel"><small>PONTUALIDADE</small><strong>100%</strong><span>Nenhum atraso</span></article></div>
-            <article class="panel history-card"><div class="panel-title"><div><p class="eyebrow">HISTÓRICO FINANCEIRO</p><h3>Movimentações recentes</h3></div><button class="button button-ghost" type="button" data-download="extrato"><img src="/icons/download.svg" alt="" /> Extrato anual</button></div><ul class="payment-list">{billing.paid.map((payment) => <li><span>{payment.month}</span><strong>{payment.amount}</strong><small>{payment.method} • {payment.paidAt}</small><span class="soft-badge success">Confirmado</span></li>)}</ul></article>
-          </div>
+          <article class="panel irpf-card" id="financeiro-irpf"><span class="irpf-icon"><img src="/icons/receipt.svg" alt="" /></span><div><p class="eyebrow">IMPOSTO DE RENDA</p><h3>Declaração de pagamentos</h3><p>Use no IRPF para informar o que você pagou ao plano no ano.</p></div><div class="irpf-years" role="group" aria-label="Ano-calendário" data-irpf-years><button class="active" type="button" aria-pressed="true" data-irpf-year="2025">2025</button><button type="button" aria-pressed="false" data-irpf-year="2024">2024</button></div><div class="irpf-total"><small>TOTAL PAGO</small><strong data-irpf-total>R$ 2.868,00</strong></div><button class="button button-primary" type="button" data-irpf-download><img src="/icons/download.svg" alt="" /> Baixar declaração</button></article>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
         <section class="screen" data-screen="bommed" aria-labelledby="bommed-title">
@@ -1030,8 +1056,8 @@ const shortcuts = [
     const downloadDocuments = {
       contrato: ['contrato-bom-pastor.txt', 'GRUPO BOM PASTOR\nContrato BP-2018-0315-248197\nPlano TOTAL+\nTitular: Fernando Ernerto\nVigência contínua desde 15/03/2018.'],
       coberturas: ['coberturas-total-plus.txt', 'COBERTURAS TOTAL+\nAssistência familiar 24 horas\nBomMed\nApoio emocional\nCentral exclusiva.'],
-      boleto: ['boleto-outubro-2026.txt', 'FATURA OUTUBRO 2026\nValor: R$ 79,90\nVencimento: 10/10/2026\nLinha digitável: 23793.38128 60082.118504 04074.951009 1 98770000007990'],
-      extrato: ['extrato-2026.txt', 'EXTRATO 2026\nSET 2026 — R$ 79,90 — Pix — Confirmado\nAGO 2026 — R$ 79,90 — Boleto — Confirmado\nJUL 2026 — R$ 79,90 — Pix — Confirmado'],
+      boleto: ['boleto-dezembro-2026.txt', 'FATURA DEZEMBRO 2026\nValor: R$ 250,00\nVencimento: 10/12/2026\nLinha digitável: 23793.81284 60082.118500 40749.510091 3 16560000025000'],
+      extrato: ['extrato-2026.txt', 'EXTRATO 2026\nNOV 2026 — R$ 250,00 — Pix — Confirmado\nOUT 2026 — R$ 250,00 — Boleto — Confirmado\nSET 2026 — R$ 250,00 — Pix — Confirmado'],
       guia: ['guia-bommed.txt', 'GUIA BOMMED\nBeneficiário: Fernando Ernerto\nStatus: autorizada\nApresente este documento no atendimento.']
     };
     document.querySelectorAll('[data-download]').forEach(button => button.addEventListener('click', () => {
@@ -1488,22 +1514,6 @@ const shortcuts = [
     const nextGuideId = () => `BP-${today.getFullYear()}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
     document.querySelector('[data-open-guide]')?.addEventListener('click', () => openDialog({ eyebrow: 'GUIA BOMMED', title: 'Guia autorizada', description: `Documento ${generatedGuide.id} pronto para apresentação no atendimento.`, fields: `<div class="dialog-information"><strong>${escapeHtml(generatedGuide.beneficiary)}</strong><p>${escapeHtml(generatedGuide.category)} • ${escapeHtml(generatedGuide.specialty)}<br />${escapeHtml(generatedGuide.professional || 'Profissional definido na guia')}<br />Desconto de até 35%</p></div>`, submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {} }));
     document.querySelector('[data-share-guide]')?.addEventListener('click', async () => { const shareData = { title: 'Guia BomMed', text: `${generatedGuide.id}: ${generatedGuide.category} — ${generatedGuide.specialty}, para ${generatedGuide.beneficiary}.` }; try { if (navigator.share) await navigator.share(shareData); else { await navigator.clipboard.writeText(shareData.text); showToast('Resumo da guia copiado para compartilhar'); } } catch (error) { if (error.name !== 'AbortError') showToast('Não foi possível compartilhar agora'); } });
-    const financeTabs = [...document.querySelectorAll('[data-finance-tab]')];
-    const financeViews = [...document.querySelectorAll('[data-finance-view]')];
-    const selectFinanceTab = (tab, focus = false) => {
-      financeTabs.forEach(item => { const active = item === tab; item.classList.toggle('active', active); item.setAttribute('aria-selected', String(active)); item.tabIndex = active ? 0 : -1; });
-      financeViews.forEach(view => view.hidden = view.dataset.financeView !== tab.dataset.financeTab);
-      if (focus) tab.focus();
-    };
-    financeTabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => selectFinanceTab(tab));
-      tab.addEventListener('keydown', event => {
-        const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: financeTabs.length - 1 };
-        if (!(event.key in keys)) return;
-        event.preventDefault();
-        selectFinanceTab(financeTabs[(keys[event.key] + financeTabs.length) % financeTabs.length], true);
-      });
-    });
     const guideFlow = document.querySelector('[data-guide-flow]');
     if (guideFlow) {
       const usageHistory = document.querySelector('[data-screen="bommed"] .usage-history');
@@ -1632,7 +1642,7 @@ const shortcuts = [
           root.querySelector('[data-bill-download]').addEventListener('click', () => showToast('Boleto atualizado baixado (demonstração)'));
           root.querySelector('[data-bill-line]').addEventListener('click', () => { navigator.clipboard?.writeText('23793.38128 60082.477313 47000.063307 4 99990000025000').catch(() => {}); showToast('Linha digitável copiada'); });
         },
-        onSubmit: () => { navigator.clipboard?.writeText(mockData.billing?.current?.pixCode || '').catch(() => {}); parcel.state = 'gerada'; renderPendencias(); showToast('Código Pix do boleto atualizado copiado'); },
+        onSubmit: () => { navigator.clipboard?.writeText(mockData.billing?.current?.pixCode || '').catch(() => {}); parcel.state = 'gerada'; renderPendencias(); renderFinance(); showToast('Código Pix do boleto atualizado copiado'); },
       });
     };
 
@@ -1645,7 +1655,7 @@ const shortcuts = [
       if (planOverdue && document.body.dataset.role !== 'dependente') {
         const late = installments.filter(i => i.state === 'atrasada');
         const expired = installments.filter(i => i.state === 'expirada');
-        if (late.length) items.push({ tone: 'warning', icon: 'wallet', title: `${late.length} ${late.length > 1 ? 'parcelas atrasadas' : 'parcela atrasada'} · ${money2(late.reduce((t, i) => t + i.amount, 0))}`, text: 'Pague agora por Pix ou boleto. Assim o plano volta a ficar em dia.', action: 'Pagar agora', act: () => navigate('financeiro') });
+        if (late.length) items.push({ tone: 'warning', icon: 'wallet', title: `${late.length} ${late.length > 1 ? 'parcelas atrasadas' : 'parcela atrasada'} · ${money2(late.reduce((t, i) => t + lateCharges(i).total, 0))}`, text: 'Valor com multa e juros. Pague por Pix ou boleto e o plano volta a ficar em dia.', action: 'Pagar agora', act: () => { parcelFilter = 'atrasada'; navigate('financeiro'); renderFinance(); } });
         expired.forEach(parcel => items.push({ tone: 'danger', icon: 'alert-triangle', title: `Parcela expirada de ${parcel.month} · ${money2(parcel.amount)}`, text: 'O boleto original venceu há mais de 90 dias. Gere um boleto atualizado para pagar.', action: 'Gerar boleto atualizado', act: () => openUpdatedBill(parcel) }));
         installments.filter(i => i.state === 'gerada').forEach(parcel => items.push({ tone: 'info', icon: 'file-text', title: `Boleto atualizado de ${parcel.month} gerado`, text: 'Pague até o novo vencimento. A baixa leva até 2 dias úteis.', action: 'Ver boleto', act: () => openUpdatedBill(parcel) }));
       }
@@ -1659,6 +1669,176 @@ const shortcuts = [
     }
     ['bp:plan-status', 'bp:tickets-changed'].forEach(type => document.addEventListener(type, () => queueMicrotask(renderPendencias)));
     window.addEventListener('hashchange', renderPendencias);
+
+    // ---------- Acionar agora: telemedicina (demonstração) ----------
+    document.querySelectorAll('[data-sos-video]').forEach(button => button.addEventListener('click', () => {
+      const name = button.dataset.sosVideo; const pet = /pet/i.test(name);
+      openDialog({
+        eyebrow: 'ACIONAR AGORA', title: name,
+        description: pet ? 'Um veterinário atende você por vídeo. Tenha o seu pet por perto.' : 'Um médico atende você por vídeo. Tenha à mão seus documentos e os remédios que usa.',
+        fields: `<div class="sos-queue span-2"><span class="sos-pulse" aria-hidden="true"></span><span><strong>Tempo de espera: cerca de 8 minutos</strong><small>Atendimento 24 horas, sem custo no seu plano.</small></span></div><p class="ticket-note span-2"><img src="/icons/shield-check.svg" alt="" aria-hidden="true" />Em emergência com risco de vida, ligue 192 (SAMU).</p>`,
+        submitLabel: 'Entrar na sala de espera',
+        onSubmit: () => showToast('Você entrou na fila da telemedicina (demonstração)'),
+      });
+    }));
+
+    // ---------- Financeiro V2: uma fonte por informação, parcelas por situação, IRPF ----------
+    const finMonthNames = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+    const parcelInfo = {
+      expirada: ['Expirada', 'danger', 0], gerada: ['Boleto atualizado', 'info', 0], atrasada: ['Atrasada', 'warning', 1],
+      aberto: ['Em aberto', 'warning', 2], futura: ['Prevista', 'neutral', 3], paga: ['Paga', 'success', 4],
+    };
+    // Códigos do pagamento das atrasadas com encargos (valor fixo da demonstração: R$ 777,67, fator 1650).
+    const lateCodes = { line: '23793.81284 60082.118500 40749.510091 5 16500000077767', digits: '23793812846008211850040749510091516500000077767', pix: '00020126580014br.gov.bcb.pix01365f8e2b7a-1c4d-4e9a-9b3f-0d6c2a8e4b715204000053039865406777.675802BR5916GRUPO BOM PASTOR6007BARUERI62130509BP2026ATR6304BAD6' };
+    const lateCharges = parcel => {
+      const fine = Math.round(parcel.amount * 0.02 * 100) / 100;
+      const interest = Math.round(parcel.amount * 0.01 * ((parcel.daysLate || 0) / 30) * 100) / 100;
+      return { fine, interest, total: parcel.amount + fine + interest };
+    };
+    let parcelFilter = 'all'; let parcelExpanded = false;
+    let parcels = [];
+    const buildParcels = () => {
+      const bill = mockData.billing || {}; const [fy, fm] = (bill.firstMonth || '2026-01').split('-').map(Number);
+      const [cy, cm] = (bill.current?.dueDateISO || '2026-12-10').split('-').map(Number);
+      const overdueMode = planOverdue && document.body.dataset.role !== 'dependente';
+      const list = [];
+      for (let k = 0; k < (bill.months || 15); k += 1) {
+        const y = fy + Math.floor((fm - 1 + k) / 12); const m = (fm - 1 + k) % 12;
+        const month = `${finMonthNames[m]}/${y}`; const dueAt = new Date(y, m, 10);
+        const base = { key: `${y}-${String(m + 1).padStart(2, '0')}`, month, label: `${finMonthNames[m]} de ${y}`, dueAt, dueText: dueAt.toLocaleDateString('pt-BR'), amount: bill.monthly || 250 };
+        const over = overdueMode ? installments.find(item => item.month === month) : null;
+        if (over) { list.push(Object.assign(over, base)); continue; }
+        const order = y * 12 + m; const current = cy * 12 + (cm - 1);
+        if (order < current) {
+          const paidAt = new Date(y, m, 10 - (k % 4));
+          list.push({ ...base, state: 'paga', paidAt: paidAt.toLocaleDateString('pt-BR'), method: (bill.paidMethods || ['Pix'])[k % (bill.paidMethods || ['Pix']).length] });
+        } else list.push({ ...base, state: order === current ? 'aberto' : 'futura' });
+      }
+      return list;
+    };
+    const startOfDay = () => new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const daysFromToday = date => Math.round((date - startOfDay()) / 86400000);
+    const parcelSub = p => {
+      if (p.state === 'paga') return `Pago em ${p.paidAt} · ${p.method}`;
+      if (p.state === 'futura') return `Vence em ${p.dueText}`;
+      if (p.state === 'aberto') { const d = daysFromToday(p.dueAt); return d > 1 ? `Vence em ${d} dias · ${p.dueText}` : d === 1 ? 'Vence amanhã' : d === 0 ? 'Vence hoje' : `Venceu em ${p.dueText}`; }
+      if (p.state === 'gerada') return 'Boleto novo gerado · pague até o novo vencimento';
+      if (p.state === 'expirada') return `Venceu há ${p.daysLate} dias · pague com boleto atualizado`;
+      return `Venceu há ${p.daysLate} dias · ${p.dueText}`;
+    };
+    const parcelAction = (p, i) => ({
+      aberto: `<button type="button" class="contact-action strong" data-parcel-act="${i}">Pagar</button>`,
+      atrasada: `<button type="button" class="contact-action strong" data-parcel-act="${i}">Pagar</button>`,
+      expirada: `<button type="button" class="contact-action strong" data-parcel-act="${i}">Gerar boleto atualizado</button>`,
+      gerada: `<button type="button" class="contact-action" data-parcel-act="${i}">Ver boleto</button>`,
+      paga: `<button type="button" class="contact-action" data-parcel-act="${i}">Comprovante</button>`,
+    }[p.state] || '');
+    const downloadText = (filename, contents, type = 'text/plain') => {
+      const url = URL.createObjectURL(new Blob([contents], { type: `${type};charset=utf-8` }));
+      const link = document.createElement('a'); link.href = url; link.download = filename; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    };
+    const openParcelPay = p => {
+      const late = p.state === 'atrasada'; const c = late ? lateCharges(p) : { fine: 0, interest: 0, total: p.amount };
+      openDialog({
+        eyebrow: late ? 'PARCELA ATRASADA' : 'PAGAR PARCELA', title: `Parcela de ${p.label}`,
+        description: late ? `Venceu em ${p.dueText}. O valor abaixo já inclui multa e juros do atraso.` : `Vence em ${p.dueText}. Sem juros até o vencimento.`,
+        fields: `<div class="bill-breakdown span-2"><span><small>VALOR DA PARCELA</small><strong>${money2(p.amount)}</strong></span>${late ? `<span><small>MULTA (2%)</small><strong>${money2(c.fine)}</strong></span><span><small>JUROS (${p.daysLate} DIAS)</small><strong>${money2(c.interest)}</strong></span>` : ''}<span class="total"><small>TOTAL A PAGAR</small><strong>${money2(c.total)}</strong></span></div><div class="appt-actions span-2"><button type="button" class="contact-action" data-bill-download>Baixar boleto (PDF)</button><button type="button" class="contact-action" data-bill-line>Copiar linha digitável</button></div><p class="ticket-note span-2"><img src="/icons/shield-check.svg" alt="" aria-hidden="true" />Pagou por Pix? A baixa é na hora. Por boleto, em até 2 dias úteis.</p>`,
+        submitLabel: 'Copiar código Pix',
+        onOpen: root => {
+          root.querySelector('[data-bill-download]').addEventListener('click', () => showToast('Boleto baixado (demonstração)'));
+          root.querySelector('[data-bill-line]').addEventListener('click', () => { navigator.clipboard?.writeText(mockData.billing?.current?.barcodeDigits || '').catch(() => {}); showToast('Linha digitável copiada'); });
+        },
+        onSubmit: () => { navigator.clipboard?.writeText(mockData.billing?.current?.pixCode || '').catch(() => {}); showToast('Código Pix copiado'); },
+      });
+    };
+    const setCopy = (el, value) => { if (el) el.dataset.copy = value; };
+    function renderFinance() {
+      const list = document.querySelector('[data-parcel-list]'); if (!list) return;
+      parcels = buildParcels();
+      const by = state => parcels.filter(p => state === 'all' || p.state === state || (state === 'expirada' && p.state === 'gerada'));
+      const late = parcels.filter(p => p.state === 'atrasada'); const expired = parcels.filter(p => p.state === 'expirada' || p.state === 'gerada');
+      const open = parcels.find(p => p.state === 'aberto'); const bill = mockData.billing?.current || {};
+      // Cabeçalho e fatura em destaque: uma informação, um lugar.
+      const title = document.querySelector('[data-fin-title]'); const badge = document.querySelector('[data-fin-badge]');
+      const inv = document.querySelector('[data-invoice]');
+      const q = sel => inv?.querySelector(sel);
+      if (late.length) {
+        const total = late.reduce((t, p) => t + lateCharges(p).total, 0);
+        title.innerHTML = 'Pagamentos <strong>pendentes</strong>';
+        badge.textContent = [`${late.length} atrasada${late.length > 1 ? 's' : ''}`, expired.length ? `${expired.length} expirada${expired.length > 1 ? 's' : ''}` : ''].filter(Boolean).join(' · ');
+        badge.className = 'soft-badge danger';
+        inv.classList.add('is-late');
+        q('[data-invoice-eyebrow]').textContent = `PARCELAS ATRASADAS • ${late.length}`;
+        q('[data-invoice-state]').textContent = 'Atrasadas';
+        q('[data-invoice-amount-label]').textContent = 'TOTAL COM ENCARGOS';
+        q('[data-invoice-amount]').textContent = money2(total);
+        q('[data-invoice-due-label]').textContent = 'EM ATRASO DESDE';
+        q('[data-invoice-due]').textContent = late[0].dueText;
+        q('[data-invoice-when]').textContent = `${late.map(p => p.month.split('/')[0]).join(', ')}`;
+        q('[data-invoice-note]').textContent = 'Pagando hoje, o plano volta a ficar ativo';
+        setCopy(q('[data-invoice-copy]'), lateCodes.digits); setCopy(document.querySelector('[data-invoice-pix]'), lateCodes.pix);
+        setCopy(document.querySelector('[data-invoice-line-copy]'), lateCodes.digits);
+        document.querySelector('[data-invoice-line]').textContent = lateCodes.line;
+      } else {
+        title.innerHTML = 'Pagamentos <strong>em dia</strong>';
+        badge.textContent = open ? '1 fatura em aberto' : 'Tudo pago'; badge.className = `soft-badge ${open ? 'warning' : 'success'}`;
+        inv.classList.remove('is-late');
+        q('[data-invoice-eyebrow]').textContent = `FATURA • ${bill.month || ''}`;
+        q('[data-invoice-state]').textContent = 'Em aberto';
+        q('[data-invoice-amount-label]').textContent = 'VALOR TOTAL';
+        q('[data-invoice-amount]').textContent = bill.amount || '';
+        q('[data-invoice-due-label]').textContent = 'VENCIMENTO';
+        q('[data-invoice-due]').textContent = bill.dueDate || '';
+        if (open) q('[data-invoice-when]').textContent = parcelSub(open).split(' · ')[0];
+        q('[data-invoice-note]').textContent = 'Sem juros até o vencimento';
+        setCopy(q('[data-invoice-copy]'), bill.barcodeDigits); setCopy(document.querySelector('[data-invoice-pix]'), bill.pixCode);
+        setCopy(document.querySelector('[data-invoice-line-copy]'), bill.barcodeDigits);
+        document.querySelector('[data-invoice-line]').textContent = bill.barcode || '';
+      }
+      // Filtros: só mostra o que existe nesta conta.
+      document.querySelectorAll('[data-parcel-count]').forEach(el => {
+        const n = by(el.dataset.parcelCount).length; el.textContent = n;
+        el.closest('button').hidden = el.dataset.parcelCount !== 'all' && !n;
+      });
+      if (parcelFilter !== 'all' && !by(parcelFilter).length) parcelFilter = 'all';
+      document.querySelectorAll('[data-parcel-filter]').forEach(b => { const on = b.dataset.parcelFilter === parcelFilter; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      document.querySelector('[data-parcel-legend]').hidden = !(late.length || expired.length);
+      const visible = by(parcelFilter).sort((a, b) => (parcelInfo[a.state][2] - parcelInfo[b.state][2]) || (a.state === 'paga' ? b.dueAt - a.dueAt : a.dueAt - b.dueAt));
+      const limit = parcelExpanded ? visible.length : 8; const rest = visible.length - limit;
+      list.innerHTML = visible.slice(0, limit).map(p => {
+        const i = parcels.indexOf(p); const [label, tone] = parcelInfo[p.state];
+        const value = p.state === 'atrasada' ? lateCharges(p).total : p.amount;
+        return `<li class="parcel-row is-${p.state}"><time datetime="${p.key}-10"><b>10</b><small>${monthsShort[p.dueAt.getMonth()]}</small><i>${p.dueAt.getFullYear()}</i></time><span class="parcel-copy"><strong>${escapeHtml(p.label)}</strong><small>${escapeHtml(parcelSub(p))}</small></span><span class="parcel-amount"><strong>${money2(value)}</strong>${p.state === 'atrasada' ? `<small>${money2(p.amount)} + encargos</small>` : ''}</span><span class="soft-badge ${tone}">${label}</span><span class="parcel-act">${parcelAction(p, i)}</span></li>`;
+      }).join('') + (rest > 0 ? `<li class="parcel-more"><button type="button" class="text-link" data-parcel-more>Ver mais ${rest} parcela${rest > 1 ? 's' : ''} <span aria-hidden="true">↓</span></button></li>` : '');
+    }
+    document.querySelector('[data-parcel-list]')?.addEventListener('click', event => {
+      if (event.target.closest('[data-parcel-more]')) { parcelExpanded = true; renderFinance(); return; }
+      const button = event.target.closest('[data-parcel-act]'); if (!button) return;
+      const p = parcels[Number(button.dataset.parcelAct)]; if (!p) return;
+      if (p.state === 'expirada' || p.state === 'gerada') { openUpdatedBill(p); return; }
+      if (p.state === 'paga') { downloadText(`comprovante-${p.key}.txt`, `GRUPO BOM PASTOR\nComprovante de pagamento (demonstração)\nParcela: ${p.label}\nValor: ${money2(p.amount)}\nPago em: ${p.paidAt} · ${p.method}\nContrato: ${mockData.plan?.contractNumber || ''}`); showToast('Comprovante baixado'); return; }
+      openParcelPay(p);
+    });
+    document.querySelectorAll('[data-parcel-filter]').forEach(button => button.addEventListener('click', () => { parcelFilter = button.dataset.parcelFilter; parcelExpanded = false; renderFinance(); }));
+    document.querySelector('[data-parcel-export]')?.addEventListener('click', () => {
+      const rows = [['Parcela', 'Vencimento', 'Valor', 'Situação', 'Pagamento']].concat(parcels.map(p => [p.label, p.dueText, money2(p.state === 'atrasada' ? lateCharges(p).total : p.amount), parcelInfo[p.state][0], p.paidAt ? `${p.paidAt} (${p.method})` : '']));
+      downloadText('parcelas-bom-pastor.csv', '﻿' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\n'), 'text/csv');
+      showToast('Parcelas exportadas (planilha CSV)');
+    });
+    let irpfYear = '2025';
+    document.querySelectorAll('[data-irpf-year]').forEach(button => button.addEventListener('click', () => {
+      irpfYear = button.dataset.irpfYear;
+      document.querySelectorAll('[data-irpf-year]').forEach(b => { const on = b === button; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      document.querySelector('[data-irpf-total]').textContent = money2(mockData.billing?.irpf?.[irpfYear] || 0);
+    }));
+    document.querySelector('[data-irpf-download]')?.addEventListener('click', () => {
+      const total = mockData.billing?.irpf?.[irpfYear] || 0; const s = readSession();
+      downloadText(`declaracao-irpf-${irpfYear}.txt`, `GRUPO BOM PASTOR\nDECLARAÇÃO ANUAL DE PAGAMENTOS · ANO-CALENDÁRIO ${irpfYear}\n\nTitular: ${s?.name || mockData.customer?.name || ''}\nContrato: ${mockData.plan?.contractNumber || ''}\nTotal pago no ano: ${money2(total)}\n\nDocumento de demonstração. Guarde para a sua declaração do Imposto de Renda.`);
+      showToast(`Declaração ${irpfYear} baixada`);
+    });
+    document.addEventListener('bp:plan-status', () => queueMicrotask(renderFinance));
+    queueMicrotask(renderFinance);
 
     // ---------- Segurança: aparelhos confiáveis ----------
     const trustedList = document.querySelector('[data-trusted-list]');
@@ -1809,6 +1989,28 @@ const shortcuts = [
     document.querySelector('[data-ticket-new]')?.addEventListener('click', () => openProtocol());
     document.querySelectorAll('[data-open-assistant]').forEach(button => button.addEventListener('click', () => document.dispatchEvent(new CustomEvent('bp:assistant-open'))));
     renderTickets();
+
+    // ---------- Meu Plano: pedidos viram chamados ----------
+    const planRequests = {
+      contrato: { category: 'Plano e contrato', title: '2ª via do contrato assinado', request: 'Quero receber a 2ª via do meu contrato assinado por e-mail.' },
+      beneficiarios: { category: 'Dependentes', title: 'Incluir ou retirar beneficiário', request: 'Quero incluir / retirar (apague o que não serve) o beneficiário: nome, CPF e parentesco.' },
+    };
+    document.querySelectorAll('[data-plan-request]').forEach(button => button.addEventListener('click', () => openProtocol(planRequests[button.dataset.planRequest])));
+    document.querySelectorAll('[data-member-death]').forEach(button => button.addEventListener('click', () => {
+      const person = (mockData.beneficiaries || []).find(item => item.id === button.dataset.memberDeath); if (!person) return;
+      openDialog({
+        eyebrow: 'COMUNICAR FALECIMENTO', title: 'Sentimos muito pela sua perda',
+        description: `Vamos registrar o falecimento de ${person.name} e cuidar dos próximos passos com você. Não precisa resolver tudo agora.`,
+        fields: `<a class="death-call span-2" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><strong>Precisa do funeral agora?</strong><small>Ligue 0800 950 1010. Atendemos 24 horas.</small></span></a><label>Data do falecimento (se souber)<input type="date" name="date" max="${new Date().toISOString().slice(0, 10)}" /></label><label class="span-2">Quer nos contar algo? (opcional)<textarea name="note" rows="3" maxlength="400" placeholder="Ex.: o melhor horário para falarmos com você"></textarea></label>`,
+        submitLabel: 'Enviar comunicado',
+        onSubmit: form => {
+          const date = String(form.get('date') || ''); const note = String(form.get('note') || '').trim();
+          const ticket = createTicket({ category: 'Dependentes', title: `Comunicado de falecimento: ${person.name}`, request: `Comunico o falecimento de ${person.name}${date ? ` em ${date.split('-').reverse().join('/')}` : ''}.${note ? ` ${note}` : ''}`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          setTimeout(() => openDialog({ eyebrow: 'COMUNICADO RECEBIDO', title: `Protocolo ${ticket.id}`, description: 'Recebemos o seu comunicado. Uma pessoa da nossa equipe entra em contato com carinho, em até 1 dia útil. Se quiser conversar com alguém, o Instituto do Luto está aqui para a sua família.', submitLabel: 'Conhecer o acolhimento', onSubmit: () => navigate('instituto') }), 260);
+        },
+      });
+    }));
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
@@ -1971,7 +2173,11 @@ const shortcuts = [
       walletScreen.querySelector('[data-wallet-benefit-code]').textContent = person.code;
       const owner = walletScreen.querySelector('[data-wallet-qr-owner]');
       if (owner) owner.textContent = person.name.toLocaleLowerCase('pt-BR').split(' ').map(w => (['da', 'de', 'do', 'das', 'dos', 'e'].includes(w) ? w : w.charAt(0).toLocaleUpperCase('pt-BR') + w.slice(1))).join(' ');
-      renderWalletQr(person.code);
+      renderWalletQr(`${person.code}#${person.qrVersion || 0}`);
+      const valid = new Date(today.getTime() + 7 * 86400000 + (person.qrVersion ? 0 : -2 * 86400000));
+      walletScreen.querySelector('[data-qr-valid]').textContent = person.qrValid || valid.toLocaleDateString('pt-BR');
+      const whats = walletScreen.querySelector('[data-wallet-whats]');
+      if (whats) whats.href = `https://wa.me/?text=${encodeURIComponent(`Carteirinha Grupo Bom Pastor\n${person.name} · ${person.role}\nCarteirinha ${person.number} · válida até 31/12/2027\nCódigo do benefício: ${person.code}`)}`;
     };
     const applyWalletStatus = () => {
       if (!walletScreen) return;
@@ -2116,6 +2322,17 @@ const shortcuts = [
     walletScreen?.querySelector('[data-wallet-copy]')?.addEventListener('click', () => {
       const code = walletScreen.querySelector('[data-wallet-benefit-code]').textContent.trim();
       copyText(code, 'Código do benefício');
+    });
+    walletScreen?.querySelector('[data-qr-renew]')?.addEventListener('click', () => {
+      const person = walletPeople[walletBeneficiary.value]; if (!person) return;
+      person.qrVersion = (person.qrVersion || 0) + 1;
+      person.qrValid = new Date(today.getTime() + 7 * 86400000).toLocaleDateString('pt-BR');
+      updateWalletBeneficiary(); showToast(`Novo QR gerado. Vale até ${person.qrValid}`);
+    });
+    walletScreen?.querySelector('[data-wallet-print]')?.addEventListener('click', () => {
+      document.body.classList.add('printing-wallet');
+      window.addEventListener('afterprint', () => document.body.classList.remove('printing-wallet'), { once: true });
+      window.print();
     });
     updateWalletBeneficiary();
     applyWalletStatus();

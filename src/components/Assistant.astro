@@ -91,7 +91,7 @@
         action: { route: 'financeiro', highlight: '.invoice-card', label: 'Ver fatura' } },
       { id: 'extrato', keys: ['extrato', 'historico de pagamento', 'pagamentos anteriores', 'ja paguei', 'comprovante', 'faturas pagas', 'paguei'],
         text: () => 'Seus pagamentos ficam em Financeiro, nas abas "Pagas" e "Histórico". No Histórico você também baixa o extrato anual.',
-        action: { route: 'financeiro', tab: 'history', highlight: '#finance-panel-history', label: 'Ver histórico de pagamentos' } },
+        action: { route: 'financeiro', tab: 'paga', highlight: '.parcel-panel', label: 'Ver parcelas pagas' } },
       { id: 'carteirinha-dependente', keys: ['carteirinha do meu filho', 'carteirinha da minha filha', 'carteirinha do dependente', 'carteirinha de dependente', 'carteirinha do conjuge', 'carteirinha da esposa', 'carteirinha do marido'],
         text: () => `Na Carteirinha, use o seletor "Carteirinha de:" para trocar entre ${withYou()}. Cada um tem seu próprio código de benefício.`,
         action: { route: 'carteirinha', highlight: '.beneficiary-picker', label: 'Abrir Carteirinha' } },
@@ -273,7 +273,7 @@
       if (action.tour) { if (!fromButton) return; closePanel(false); document.dispatchEvent(new CustomEvent('bp:tour')); return; }
       if (action.openAccessibility) { closePanel(false); document.querySelector('[data-accessibility-button]')?.click(); return; }
       if (action.route) document.dispatchEvent(new CustomEvent('bp:navigate', { detail: { route: action.route, scrollTarget: action.scrollTarget || '' } }));
-      if (action.tab) window.setTimeout(() => document.querySelector(`[data-finance-tab="${action.tab}"]`)?.click(), 120);
+      if (action.tab) window.setTimeout(() => document.querySelector(`[data-parcel-filter="${action.tab}"]`)?.click(), 120);
       if (isNarrow() || fromButton) closePanel(false);
       if (action.highlight) window.setTimeout(() => highlight(action.highlight), action.route ? 650 : 50);
     }
