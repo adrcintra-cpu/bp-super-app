@@ -2076,3 +2076,54 @@ html,body{max-width:100%;overflow-x:clip}
 /* Empresa: o grupo "Empresa" vem primeiro no menu */
 body[data-role="empresa"] .side-nav,body[data-role="empresa"] .mobile-drawer nav{display:flex;flex-direction:column}
 body[data-role="empresa"] .nav-group:has([data-route="bomcorp"]){order:-1}
+
+/* ===== V2 · Institucional: Unidades e Quem somos ===== */
+.unit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.unit-card{padding:20px;display:flex;flex-direction:column;gap:8px}
+.unit-card[hidden]{display:none!important}
+.unit-card.is-velorio{background:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,243,234,.9))}
+.unit-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.unit-city{color:var(--orange);font-size:.5625rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.unit-city small{color:var(--muted);font-weight:600}
+.unit-card h3{margin:0;color:var(--navy);font-size:.75rem}
+.unit-type{margin:0;color:#c2410c;font-size:.5rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.unit-address{margin:0;color:var(--navy);font-size:.5938rem;line-height:1.5}
+.unit-address small{color:var(--muted)}
+.unit-note{margin:0;color:var(--muted);font-size:.5625rem;line-height:1.5}
+.unit-actions{margin-top:auto;padding-top:6px;display:grid;grid-template-columns:1.2fr 1fr;gap:8px}
+.unit-actions .button{margin:0;min-height:42px;justify-content:center;gap:7px;font-size:.5625rem;text-decoration:none;white-space:nowrap;padding-inline:10px}
+.unit-actions .button img{width:15px}
+.unit-alt{color:var(--muted);font-size:.5rem}
+.unit-foot{margin-top:22px}
+.unit-foot h3{font-size:1.1rem}
+.about-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:8px}
+.about-stat{padding:18px 16px;display:grid;gap:2px}
+.about-stat strong{font-size:1.4rem;font-weight:600;color:var(--navy);line-height:1.1;background:linear-gradient(110deg,#ff4a08,#ff9a10);-webkit-background-clip:text;background-clip:text;color:transparent}
+.about-stat span{color:var(--navy);font-size:.5625rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.about-stat small{color:var(--muted);font-size:.5rem}
+.about-story{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:start}
+.about-story h2{margin:2px 0 12px}
+.about-story p{color:var(--muted);font-size:.6563rem;line-height:1.7;max-width:640px}
+.about-story blockquote{margin:16px 0;padding:16px 20px;border-left:3px solid #ff7a0b;border-radius:0 16px 16px 0;background:rgba(255,255,255,.7);color:var(--navy);font-size:.6875rem;line-height:1.6;font-style:italic}
+.about-card{padding:22px}
+.about-card dl{margin:10px 0 0;display:grid;gap:12px}
+.about-card dt{font-size:.45rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.about-card dd{margin:3px 0 0;color:var(--navy);font-size:.625rem;font-weight:600}
+.about-care{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.about-care-card{padding:18px;display:grid;gap:8px;align-content:start}
+.about-care-card h3{margin:4px 0 0;color:var(--navy);font-size:.6875rem}
+.about-care-card p,.about-co p{margin:0;color:var(--muted);font-size:.5625rem;line-height:1.55}
+.about-cos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.about-co{padding:20px;display:grid;gap:8px;align-content:start}
+.about-sigla{justify-self:start;padding:6px 12px;border-radius:10px;background:linear-gradient(110deg,#133162,#2b5591);color:#fff;font-weight:700;font-size:.625rem;letter-spacing:.08em}
+.about-co h3{margin:0;color:var(--navy);font-size:.6563rem}
+.about-mv{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.about-mv .panel{padding:22px}
+.about-quote{margin:6px 0 0;color:var(--navy);font-size:.8125rem;line-height:1.5;font-weight:300}
+.about-values{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.about-values li{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.75);display:grid;gap:2px}
+.about-values strong{color:var(--navy);font-size:.625rem}
+.about-values span{color:var(--muted);font-size:.5625rem}
+@media(max-width:1200px){.unit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.about-care{grid-template-columns:repeat(3,minmax(0,1fr))}.about-cos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.about-story,.about-mv{grid-template-columns:1fr}}
+@media(max-width:599px){.unit-grid,.about-cos{grid-template-columns:1fr}.about-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.about-care{grid-template-columns:1fr 1fr}.about-care-card:last-child{grid-column:1/-1}}
