@@ -6,7 +6,10 @@ import Assistant from "../components/Assistant.astro";
 import "../styles/app.css";
 import { mockAppData } from "../data/mockData.js";
 
-const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits } = mockAppData;
+const brl = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const statusLabel = { agendado: 'Agendado', realizado: 'Realizado', cancelado: 'Cancelado', expirado: 'Guia vencida' };
+const statusTone = { agendado: 'info', realizado: 'success', cancelado: 'neutral', expirado: 'warning' };
+const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const navItems = [
   { id: "inicio", label: "Início", icon: "home" },
@@ -425,6 +428,43 @@ const shortcuts = [
 
             <article class="panel usage-history"><div class="panel-title"><div><p class="eyebrow">UTILIZAÇÃO</p><h3>Histórico recente</h3></div><label class="guide-history-search"><img src="/icons/search.svg" alt="" /><input type="search" placeholder="Buscar no histórico" aria-label="Buscar no histórico de guias" data-guide-history-search /></label></div><ul class="timeline guide-history" data-guide-history-list>{guides.map((guide) => <li><button type="button" data-guide-history><time>{guide.date}</time><span><strong>{guide.specialty}</strong><small>{guide.professional}</small></span><span class="soft-badge success">Concluído</span></button><div hidden><b>Guia {guide.id}</b><span>{guide.beneficiary} • desconto de {guide.discount}</span></div></li>)}</ul><p class="guide-history-empty" data-guide-history-empty hidden>Nenhuma guia encontrada para essa busca.</p></article>
           </div>
+
+          <section class="section-block appointments" id="bommed-atendimentos" data-appointments aria-labelledby="appointments-title">
+            <div class="section-heading"><div><p class="eyebrow">CONSULTA DE ATENDIMENTOS</p><h2 id="appointments-title">Seus atendimentos <strong>BomMed</strong></h2><p class="intro-text">Acompanhe o que está agendado, o que já foi feito e quanto você economizou.</p></div></div>
+            <div class="appointments-summary">
+              <article class="panel appt-stat"><small>PRÓXIMOS</small><strong data-appt-count="agendado">{appointments.filter(a => a.status === 'agendado').length}</strong><span>agendados</span></article>
+              <article class="panel appt-stat"><small>REALIZADOS EM 2026</small><strong>{appointments.filter(a => a.status === 'realizado').length}</strong><span>atendimentos</span></article>
+              <article class="panel appt-stat highlight"><small>ECONOMIA EM 2026</small><strong>{brl(appointments.filter(a => a.status === 'realizado').reduce((sum, a) => sum + a.full - a.paid, 0))}</strong><span>com os descontos BomMed</span></article>
+            </div>
+            <div class="appointments-toolbar">
+              <div class="filter-chips" role="group" aria-label="Filtrar por situação">
+                <button class="active" type="button" aria-pressed="true" data-appt-filter="all">Todos</button>
+                <button type="button" aria-pressed="false" data-appt-filter="agendado">Agendados</button>
+                <button type="button" aria-pressed="false" data-appt-filter="realizado">Realizados</button>
+                <button type="button" aria-pressed="false" data-appt-filter="outros">Cancelados e vencidos</button>
+              </div>
+              <label class="appt-person">Para quem<select data-appt-person><option value="all">Toda a família</option>{beneficiaries.map(person => <option value={person.id}>{person.name.split(' ')[0]} · {person.role}</option>)}</select></label>
+            </div>
+            <article class="panel appt-list-panel">
+              <ul class="appt-list" data-appt-list>
+                {appointments.map(item => {
+                  const person = beneficiaries.find(p => p.id === item.beneficiary);
+                  return (
+                    <li data-appt={item.id} data-status={item.status} data-person={item.beneficiary}>
+                      <button type="button" class="appt-row" data-appt-open={item.id}>
+                        <time datetime={item.dateISO}><b>{item.date.split(' ')[0]}</b><small>{item.date.split(' ')[1]}</small></time>
+                        <span class="appt-main"><strong>{item.specialty}</strong><small>{item.professional}{item.time ? ` · ${item.time}` : ''}</small><small class="appt-place">{item.place}</small></span>
+                        <span class="appt-person-tag">{person?.name.split(' ')[0]}</span>
+                        <span class={`soft-badge appt-status ${statusTone[item.status]}`}>{statusLabel[item.status]}</span>
+                        <img class="appt-chevron" src="/icons/chevron-right.svg" alt="" aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p class="appt-empty" data-appt-empty hidden>Nenhum atendimento com esses filtros.</p>
+            </article>
+          </section>
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
@@ -1500,6 +1540,105 @@ const shortcuts = [
       });
       guideHistoryEmpty.hidden = visibleItems > 0;
     });
+    // ---------- BomMed: consulta de atendimentos ----------
+    const apptPanel = document.querySelector('[data-appointments]');
+    if (apptPanel) {
+      const appts = Object.fromEntries((mockData.appointments || []).map(item => [item.id, { ...item }]));
+      const people = Object.fromEntries((mockData.beneficiaries || []).map(person => [person.id, person]));
+      const money = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      const labels = { agendado: 'Agendado', realizado: 'Realizado', cancelado: 'Cancelado', expirado: 'Guia vencida' };
+      const tones = { agendado: 'info', realizado: 'success', cancelado: 'neutral', expirado: 'warning' };
+      const filterButtons = [...apptPanel.querySelectorAll('[data-appt-filter]')];
+      const personSelect = apptPanel.querySelector('[data-appt-person]');
+      const empty = apptPanel.querySelector('[data-appt-empty]');
+      let filter = 'all';
+      const applyFilters = () => {
+        let visible = 0;
+        apptPanel.querySelectorAll('[data-appt]').forEach(row => {
+          const status = row.dataset.status;
+          const byStatus = filter === 'all' || (filter === 'outros' ? ['cancelado', 'expirado'].includes(status) : status === filter);
+          const byPerson = personSelect.value === 'all' || row.dataset.person === personSelect.value;
+          row.hidden = !(byStatus && byPerson); if (!row.hidden) visible += 1;
+        });
+        empty.hidden = visible > 0;
+      };
+      filterButtons.forEach(button => button.addEventListener('click', () => {
+        filter = button.dataset.apptFilter;
+        filterButtons.forEach(item => { const on = item === button; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+        applyFilters();
+      }));
+      personSelect.addEventListener('change', applyFilters);
+      // Dependente vê só os próprios atendimentos.
+      const syncApptRole = () => {
+        const s = readSession(); const isDep = s?.kind === 'dependente';
+        personSelect.closest('label').hidden = isDep;
+        personSelect.value = isDep && s.beneficiaryId ? s.beneficiaryId : 'all';
+        applyFilters();
+      };
+      syncApptRole(); window.addEventListener('hashchange', syncApptRole);
+
+      const setStatus = (item, status) => {
+        item.status = status;
+        const row = apptPanel.querySelector(`[data-appt="${item.id}"]`); row.dataset.status = status;
+        const badge = row.querySelector('.appt-status'); badge.textContent = labels[status]; badge.className = `soft-badge appt-status ${tones[status]}`;
+        const counter = apptPanel.querySelector('[data-appt-count="agendado"]'); if (counter) counter.textContent = String(Object.values(appts).filter(a => a.status === 'agendado').length);
+        applyFilters();
+      };
+      const steps = item => {
+        const base = [['Guia emitida', true], ['Atendimento agendado', item.status !== 'expirado']];
+        if (item.status === 'realizado') base.push(['Atendimento realizado', true]);
+        else if (item.status === 'cancelado') base.push(['Cancelado', true]);
+        else if (item.status === 'expirado') base.push(['Guia vencida sem uso', true]);
+        else base.push(['Atendimento realizado', false]);
+        return `<ol class="appt-steps">${base.map(([label, done], i) => `<li class="${done ? 'done' : ''} ${i === base.length - 1 && ['cancelado', 'expirado'].includes(item.status) ? 'stop' : ''}"><i></i><span>${label}</span></li>`).join('')}</ol>`;
+      };
+      const openAppointment = id => {
+        const item = appts[id]; const person = people[item.beneficiary];
+        const saved = item.full - item.paid;
+        const valueBlock = item.status === 'realizado' || item.status === 'agendado'
+          ? `<div class="appt-values"><span><small>VALOR DE TABELA</small><s>${money(item.full)}</s></span><span><small>${item.status === 'realizado' ? 'VOCÊ PAGOU' : 'VOCÊ VAI PAGAR'}</small><strong>${money(item.paid)}</strong></span><span class="save"><small>ECONOMIA (${item.discount})</small><strong>${money(saved)}</strong></span></div>` : '';
+        const prep = item.prep && item.status === 'agendado' ? `<p class="appt-prep"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />Preparo: ${escapeHtml(item.prep)}</p>` : '';
+        const note = item.note ? `<p class="appt-note">${escapeHtml(item.note)}</p>` : '';
+        const rating = item.status === 'realizado' ? `<div class="appt-rating" data-appt-rating><small>${item.rated ? 'SUA AVALIAÇÃO' : 'COMO FOI O ATENDIMENTO?'}</small><div role="radiogroup" aria-label="Avaliação de 1 a 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${item.rated === n}" aria-label="${n} de 5" class="${item.rated >= n ? 'on' : ''}" data-star="${n}">★</button>`).join('')}</div></div>` : '';
+        const actions = item.status === 'agendado'
+          ? `<div class="appt-actions"><button type="button" class="contact-action" data-appt-guide>Ver guia</button><button type="button" class="contact-action" data-appt-reschedule>Reagendar</button><button type="button" class="contact-action danger" data-appt-cancel>Cancelar</button></div>`
+          : item.status === 'realizado' ? `<div class="appt-actions"><button type="button" class="contact-action" data-appt-guide>Ver guia</button><button type="button" class="contact-action" data-appt-again>Agendar retorno</button></div>`
+          : `<div class="appt-actions"><button type="button" class="contact-action strong" data-appt-again>Emitir nova guia</button></div>`;
+        openDialog({
+          eyebrow: `ATENDIMENTO · ${labels[item.status].toLocaleUpperCase('pt-BR')}`, title: item.specialty,
+          description: `${item.professional} · para ${person ? person.name : ''}`,
+          fields: `<div class="appt-detail">
+            <div class="appt-info"><span><small>DATA</small><strong>${item.date.replace(' ', ' de ').toLowerCase()}${item.time ? ` · ${item.time}` : ''}</strong></span><span><small>GUIA</small><strong>${item.guide}</strong></span><span class="wide"><small>LOCAL</small><strong>${escapeHtml(item.place)}</strong><em>${escapeHtml(item.address)}</em></span></div>
+            ${prep}${valueBlock}${steps(item)}${note}${rating}${actions}</div>`,
+          submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {},
+          onOpen: root => {
+            root.querySelectorAll('[data-star]').forEach(star => star.addEventListener('click', () => {
+              item.rated = Number(star.dataset.star);
+              root.querySelectorAll('[data-star]').forEach(other => { const on = Number(other.dataset.star) <= item.rated; other.classList.toggle('on', on); other.setAttribute('aria-checked', String(Number(other.dataset.star) === item.rated)); });
+              root.querySelector('[data-appt-rating] small').textContent = 'SUA AVALIAÇÃO';
+              showToast('Obrigado! Sua avaliação ajuda a melhorar a rede BomMed');
+            }));
+            root.querySelector('[data-appt-guide]')?.addEventListener('click', () => { showToast(`Guia ${item.guide}: apresente no atendimento com documento com foto`); });
+            root.querySelector('[data-appt-again]')?.addEventListener('click', () => { closeDialog(); document.querySelector('[data-screen="bommed"]')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); showToast('Escolha o tipo de atendimento para emitir a guia'); });
+            root.querySelector('[data-appt-reschedule]')?.addEventListener('click', () => {
+              closeDialog();
+              setTimeout(() => openDialog({ eyebrow: 'REAGENDAR', title: item.specialty, description: `Escolha uma nova data. ${item.place} confirma por SMS.`, fields: '<label>Nova data<input type="date" name="date" required /></label><label>Período<select name="period"><option>Manhã</option><option>Tarde</option></select></label>', submitLabel: 'Pedir reagendamento',
+                onOpen: root2 => { const input = root2.querySelector('[name="date"]'); const min = new Date(Date.now() + 86400000); input.min = min.toISOString().slice(0, 10); },
+                onSubmit: form => { const value = form.get('date'); if (!value) return false; const [y, m, d] = String(value).split('-'); const months = ['JAN', 'FEV', 'MAR', 'ABR', 'MAI', 'JUN', 'JUL', 'AGO', 'SET', 'OUT', 'NOV', 'DEZ']; item.date = `${d} ${months[Number(m) - 1]}`; item.dateISO = value; item.time = form.get('period') === 'Manhã' ? '09:00' : '14:00';
+                  const row = apptPanel.querySelector(`[data-appt="${item.id}"]`); row.querySelector('time b').textContent = d; row.querySelector('time small').textContent = months[Number(m) - 1]; row.querySelector('.appt-main small').textContent = `${item.professional} · ${item.time}`;
+                  showToast(`Pedido enviado: ${d}/${m}, ${String(form.get('period')).toLowerCase()}. A clínica confirma por SMS.`); } }), 200);
+            });
+            root.querySelector('[data-appt-cancel]')?.addEventListener('click', () => {
+              closeDialog();
+              setTimeout(() => openDialog({ eyebrow: 'CANCELAR ATENDIMENTO', title: 'Cancelar este atendimento?', description: `${item.specialty} em ${item.date.toLowerCase()}. Cancelando com mais de 24h de antecedência, não há cobrança.`, submitLabel: 'Cancelar atendimento',
+                onOpen: () => appDialog.querySelector('[data-dialog-submit]').classList.add('is-danger'),
+                onSubmit: () => { item.note = `Cancelado por você em ${today.toLocaleDateString('pt-BR')}. Sem cobrança.`; item.paid = 0; setStatus(item, 'cancelado'); showToast('Atendimento cancelado. Nada será cobrado.'); } }), 200);
+            });
+          },
+        });
+      };
+      apptPanel.addEventListener('click', event => { const button = event.target.closest('[data-appt-open]'); if (button) openAppointment(button.dataset.apptOpen); });
+    }
     const walletScreen = document.querySelector('[data-screen="carteirinha"]');
     const walletBeneficiary = walletScreen?.querySelector('[data-wallet-beneficiary]');
     const walletPeople = Object.fromEntries((mockData.beneficiaries || []).map(person => [person.id, { name: person.name.toLocaleUpperCase('pt-BR'), role: person.role.toLocaleUpperCase('pt-BR'), number: person.number, code: person.benefitCode }]));

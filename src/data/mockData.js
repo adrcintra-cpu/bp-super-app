@@ -142,5 +142,17 @@ export const mockAppData = {
   billing: mockBilling,
   communications: mockCommunications,
   guides: mockGuides,
+  // Consulta de atendimentos BomMed (demonstração). status: agendado | realizado | cancelado | expirado
+  appointments: [
+    { id: "AT-26-1104", guide: "BP-2026-1104", status: "agendado", dateISO: "2026-12-04", date: "04 DEZ", time: "14:30", category: "Consulta", specialty: "Dermatologia", professional: "Dra. Camila Rocha", place: "Clínica Vida Plena", address: "Av. Paulista, 1500 · São Paulo", beneficiary: "ana", full: 280, paid: 182, discount: "35%" },
+    { id: "AT-26-1121", guide: "BP-2026-1121", status: "agendado", dateISO: "2026-12-11", date: "11 DEZ", time: "08:00", category: "Exames", specialty: "Hemograma completo", professional: "Lab Bom Pastor", place: "Lab Bom Pastor · Unidade Centro", address: "R. Augusta, 320 · São Paulo", beneficiary: "fernando", full: 60, paid: 45, discount: "25%", prep: "Jejum de 8 horas." },
+    { id: "AT-26-0918", guide: "BP-2026-0918", status: "realizado", dateISO: "2026-09-18", date: "18 SET", time: "10:00", category: "Consulta", specialty: "Cardiologia", professional: "Dr. Paulo Andrade", place: "Instituto do Coração Limeira", address: "R. Barão de Cascalho, 210 · Limeira", beneficiary: "fernando", full: 320, paid: 208, discount: "35%" },
+    { id: "AT-26-0903", guide: "BP-2026-0903", status: "realizado", dateISO: "2026-09-03", date: "03 SET", time: "16:15", category: "Consulta", specialty: "Clínico geral", professional: "Dra. Lúcia Mendes", place: "Clínica Bom Pastor", address: "Av. Campinas, 88 · Limeira", beneficiary: "fernando", full: 200, paid: 140, discount: "30%", rated: 5 },
+    { id: "AT-26-0822", guide: "BP-2026-0822", status: "realizado", dateISO: "2026-08-22", date: "22 AGO", time: "07:30", category: "Exames", specialty: "Exame laboratorial", professional: "Lab Bom Pastor", place: "Lab Bom Pastor · Unidade Centro", address: "R. Augusta, 320 · São Paulo", beneficiary: "fernando", full: 140, paid: 105, discount: "25%", rated: 4 },
+    { id: "AT-26-0714", guide: "BP-2026-0714", status: "realizado", dateISO: "2026-07-14", date: "14 JUL", time: "09:00", category: "Consulta", specialty: "Pediatria", professional: "Dr. Renato Lima", place: "Clínica Pequenos Passos", address: "R. Tiradentes, 45 · Limeira", beneficiary: "lucas", full: 240, paid: 156, discount: "35%" },
+    { id: "AT-26-0630", guide: "BP-2026-0630", status: "realizado", dateISO: "2026-06-30", date: "30 JUN", time: "11:00", category: "Terapias", specialty: "Fisioterapia", professional: "Studio Movimento", place: "Studio Movimento", address: "R. Sete de Setembro, 900 · Limeira", beneficiary: "joao", full: 150, paid: 105, discount: "30%" },
+    { id: "AT-26-0605", guide: "BP-2026-0605", status: "cancelado", dateISO: "2026-06-05", date: "05 JUN", time: "15:00", category: "Consulta", specialty: "Dermatologia", professional: "Dra. Camila Rocha", place: "Clínica Vida Plena", address: "Av. Paulista, 1500 · São Paulo", beneficiary: "ana", full: 280, paid: 0, discount: "35%", note: "Cancelado por você em 03/06. Sem cobrança." },
+    { id: "AT-26-0410", guide: "BP-2026-0410", status: "expirado", dateISO: "2026-04-10", date: "10 ABR", time: "", category: "Exames", specialty: "Ultrassonografia", professional: "Imagem Diagnósticos", place: "Imagem Diagnósticos", address: "R. Boa Morte, 1200 · Limeira", beneficiary: "joao", full: 220, paid: 0, discount: "30%", note: "A guia venceu sem uso (validade de 30 dias). Emita uma nova quando precisar." },
+  ],
   guideCatalog: mockGuideCatalog,
 };
