@@ -1146,7 +1146,7 @@ const shortcuts = [
     document.querySelector('[data-font-reset]').addEventListener('click', () => {
       applyFontScale(defaultFontIndex);
       Object.keys(a11yKeys).forEach(key => setA11y(key, false));
-      if (document.documentElement.dataset.theme === 'dark') document.querySelector('[data-theme-toggle]')?.click();
+      if (savedDark()) document.querySelector('[data-theme-toggle]')?.click();
       showToast('Tudo voltou ao padrão');
     });
     accessibilityPanel.addEventListener('keydown', event => {
@@ -2860,17 +2860,21 @@ const shortcuts = [
 
     // ---------- Modo escuro: escolha salva neste aparelho ----------
     const themeToggles = [...document.querySelectorAll('[data-theme-toggle]')];
+    // O login fica sempre claro; o tema escolhido vale só dentro do app.
+    const savedDark = () => { try { return localStorage.getItem('bp-theme') === 'dark'; } catch { return false; } };
     const applyTheme = dark => {
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const show = dark && !document.body.classList.contains('login-open');
+      document.documentElement.dataset.theme = show ? 'dark' : 'light';
       themeToggles.forEach(t => t.setAttribute('aria-checked', String(dark)));
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#033266');
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', show ? '#0c1220' : '#033266');
     };
-    applyTheme(document.documentElement.dataset.theme === 'dark');
+    applyTheme(savedDark());
+    new MutationObserver(() => applyTheme(savedDark())).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     themeToggles.forEach(themeToggle => themeToggle.addEventListener('click', event => {
       event.stopPropagation();
-      const dark = document.documentElement.dataset.theme !== 'dark';
-      applyTheme(dark);
+      const dark = !savedDark();
       try { localStorage.setItem('bp-theme', dark ? 'dark' : 'light'); } catch {}
+      applyTheme(dark);
       showToast(dark ? 'Modo escuro ligado' : 'Modo claro ligado');
     }));
 
