@@ -1992,3 +1992,5 @@ html,body{max-width:100%;overflow-x:clip}
 .notif-item.unread strong{font-weight:700}
 .notif-item:hover{background:rgba(19,49,98,.03)}
 @media(max-width:599px){.notif-item{grid-template-columns:40px minmax(0,1fr)}.notif-item time{grid-column:2}.notif-item .bell-icon{width:40px;height:40px}}
+/* Botões escuros/coloridos: ícone sempre branco */
+.button-primary img,.sos-action img,.pix-copy-button img,.login-submit img,.upgrade-cta img,.profile-contact-button img{filter:brightness(0) invert(1)!important;opacity:1!important}
