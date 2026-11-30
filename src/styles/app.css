@@ -1603,3 +1603,4 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 .parcel-panel{padding:26px 28px}
 .irpf-card{padding:22px 26px}
 @media(max-width:599px){.parcel-panel{padding:20px 18px}.irpf-card{padding:20px 18px}}
+.sos-action{white-space:nowrap;padding-inline:12px;gap:7px}

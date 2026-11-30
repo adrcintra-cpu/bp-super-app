@@ -142,23 +142,6 @@ const shortcuts = [
             <ul class="pendencias-list" data-pendencias-list></ul>
           </section>
 
-          <section class="section-block">
-            <div class="section-heading"><div><p class="eyebrow">ACESSO RÁPIDO</p><h2>O que você precisa hoje?</h2></div></div>
-            <div class="shortcut-grid">
-              {shortcuts.map((item, index) => (
-                item.href ? (
-                <a class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} href={item.href} aria-label={`${item.title}: ligar 0800 950 1010`}>
-                  <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
-                </a>
-              ) : (
-                <button class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} type="button" data-route={item.scrollTo ? undefined : item.id} data-scroll-to={item.scrollTo}>
-                  <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
-                </button>
-              )
-              ))}
-            </div>
-          </section>
-
           <section class="section-block sos-block" id="acionar-agora" aria-labelledby="sos-title">
             <div class="section-heading"><div><p class="eyebrow">ACIONAR AGORA · 24 HORAS</p><h2 id="sos-title">Precisa de ajuda <strong>agora?</strong></h2></div><a class="sos-central" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>CENTRAL 24H</small><strong>0800 950 1010</strong></span></a></div>
             <div class="sos-grid">
@@ -174,6 +157,23 @@ const shortcuts = [
               ))}
             </div>
           </section>
+          <section class="section-block">
+            <div class="section-heading"><div><p class="eyebrow">ACESSO RÁPIDO</p><h2>Seus <strong>atalhos</strong></h2></div></div>
+            <div class="shortcut-grid">
+              {shortcuts.map((item, index) => (
+                item.href ? (
+                <a class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} href={item.href} aria-label={`${item.title}: ligar 0800 950 1010`}>
+                  <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
+                </a>
+              ) : (
+                <button class={`shortcut-card ${item.tone} reveal`} style={`--delay:${index * 70}ms`} type="button" data-route={item.scrollTo ? undefined : item.id} data-scroll-to={item.scrollTo}>
+                  <span class="shortcut-icon"><img src={`/icons/${item.icon}.svg`} alt="" /></span><span class="shortcut-copy"><strong>{item.title}</strong><small>{item.text}</small></span><img class="shortcut-arrow" src="/icons/chevron-right.svg" alt="" />
+                </button>
+              )
+              ))}
+            </div>
+          </section>
+
 
           <div class="dashboard-grid">
             <article class="panel finance-summary reveal">
