@@ -28,7 +28,7 @@ const canonical = Astro.site
     {canonical && <link rel="canonical" href={canonical} />}
     <meta name="generator" content={Astro.generator} />
     <script is:inline>
-      try { if (localStorage.getItem('bp-theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch {}
+      try { if (localStorage.getItem('bp-theme') === 'dark' && sessionStorage.getItem('bp-master-authenticated') === 'true') document.documentElement.dataset.theme = 'dark'; } catch {}
       try { const d = document.documentElement; if (localStorage.getItem('bp-a11y-contrast')) d.dataset.contrast = 'high'; if (localStorage.getItem('bp-a11y-reading')) d.dataset.reading = 'easy'; if (localStorage.getItem('bp-a11y-motion')) d.dataset.motion = 'reduce'; } catch {}
     </script>
     <script is:inline>
