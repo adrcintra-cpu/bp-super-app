@@ -114,6 +114,17 @@ export const mockAppData = {
   plan: mockPlan,
   beneficiaries: mockBeneficiaries,
   upgrades: mockUpgrades,
+  // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
+  contactPreferences: {
+    channels: [{ id: "email", label: "E-mail" }, { id: "sms", label: "SMS" }, { id: "whatsapp", label: "WhatsApp" }, { id: "app", label: "App" }],
+    topics: [
+      { id: "boletos", label: "Boletos e cobranças", hint: "Vencimentos, 2ª via e confirmação de pagamento", on: ["email", "whatsapp", "app"] },
+      { id: "plano", label: "Avisos do plano", hint: "Mudanças de cobertura, carteirinha e contrato", on: ["email", "app"] },
+      { id: "bommed", label: "BomMed e guias", hint: "Guias autorizadas e lembretes de consulta", on: ["whatsapp", "app"] },
+      { id: "seguranca", label: "Segurança e códigos de acesso", hint: "Sempre ativo para proteger sua conta", on: ["email", "sms"], locked: true },
+      { id: "ofertas", label: "Novidades e ofertas", hint: "Benefícios e campanhas do Grupo Bom Pastor", on: [] },
+    ],
+  },
   billing: mockBilling,
   communications: mockCommunications,
   guides: mockGuides,

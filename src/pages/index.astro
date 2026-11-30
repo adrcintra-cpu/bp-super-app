@@ -6,7 +6,7 @@ import Assistant from "../components/Assistant.astro";
 import "../styles/app.css";
 import { mockAppData } from "../data/mockData.js";
 
-const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog } = mockAppData;
+const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const navItems = [
   { id: "inicio", label: "Início", icon: "home" },
@@ -188,6 +188,21 @@ const shortcuts = [
               <button class="button button-primary" type="button" data-add-contact>+ Adicionar contato</button>
             </div>
             <div class="contact-grid" data-contact-grid><article class="panel contact-card" data-contact-card="email"><span class="contact-icon gradient-blue"><img src="/icons/contact.svg" alt="" /></span><div><small>E-MAIL PRINCIPAL</small><h3>fernando.ernerto@email.com</h3><span class="verified" data-contact-status><img src="/icons/check-circle.svg" alt="" /> Verificado</span><p>Comunicados, boletos e alertas importantes.</p></div><button class="text-link" type="button" data-edit-contact="email">Editar</button></article><article class="panel contact-card" data-contact-card="phone"><span class="contact-icon gradient-purple"><img src="/icons/phone.svg" alt="" /></span><div><small>TELEFONE PRINCIPAL</small><h3>(11) 99876-5432</h3><span class="verified" data-contact-status><img src="/icons/check-circle.svg" alt="" /> WhatsApp e SMS</span><p>Canal preferido para confirmações e tokens.</p></div><button class="text-link" type="button" data-edit-contact="phone">Editar</button></article></div>
+            <article class="panel contact-prefs" data-contact-prefs aria-labelledby="contact-prefs-title">
+              <div class="contact-prefs-head"><div><p class="eyebrow">PREFERÊNCIA DE COMUNICAÇÃO</p><h3 id="contact-prefs-title">Como você prefere receber cada assunto</h3><p>Toque nos canais para ligar ou desligar. Cada assunto precisa de pelo menos um canal.</p></div></div>
+              <div class="pref-table" role="table" aria-describedby="contact-prefs-title">
+                <div class="pref-row pref-row-head" role="row"><span role="columnheader">Assunto</span>{contactPreferences.channels.map(channel => <span role="columnheader">{channel.label}</span>)}</div>
+                {contactPreferences.topics.map(topic => (
+                  <div class:list={["pref-row", { locked: topic.locked }]} role="row" data-pref-topic={topic.id}>
+                    <span class="pref-topic" role="rowheader"><strong>{topic.label}</strong><small>{topic.hint}</small></span>
+                    {contactPreferences.channels.map(channel => (
+                      <span role="cell"><button class="pref-toggle" type="button" role="switch" aria-checked={topic.on.includes(channel.id) ? 'true' : 'false'} aria-label={`${topic.label} por ${channel.label}`} data-pref-channel={channel.id} disabled={topic.locked}><i aria-hidden="true"></i><em>{channel.label}</em></button></span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <div class="contact-prefs-foot"><small data-pref-status aria-live="polite">Sem alterações.</small><button class="button button-primary" type="button" data-pref-save disabled>Salvar preferências</button></div>
+            </article>
           </section>
         </section>
 
@@ -776,6 +791,125 @@ const shortcuts = [
       contactGrid.append(card); card.querySelector('[data-edit-contact]').addEventListener('click', event => editContact(event.currentTarget)); showToast('Contato adicionado. Confirme pelo código enviado');
     } }));
 
+    // ---------- Contatos: confirmar por código, tornar principal, remover ----------
+    const CONTACT_CODE = '123456';
+    const verifiedStatus = kind => `<img src="/icons/check-circle.svg" alt="" /> ${kind === 'phone' ? 'Verificado · WhatsApp e SMS' : 'Verificado'}`;
+    const contactLabel = (kind, primary) => kind === 'email' ? (primary ? 'E-MAIL PRINCIPAL' : 'E-MAIL') : (primary ? 'TELEFONE PRINCIPAL' : 'TELEFONE / WHATSAPP');
+    const contactName = kind => (kind === 'email' ? 'e-mail' : 'telefone');
+    const isPending = card => Boolean(card.querySelector('[data-contact-status]')?.classList.contains('pending'));
+    let renderingContacts = false;
+    const renderContactActions = () => {
+      if (!contactGrid) return;
+      renderingContacts = true;
+      contactGrid.querySelectorAll('[data-contact-card]').forEach(card => {
+        const kind = card.dataset.contactCard; const primary = card.dataset.primary === 'true'; const pending = isPending(card);
+        const label = card.querySelector('div > small'); if (label && label.textContent !== contactLabel(kind, primary)) label.textContent = contactLabel(kind, primary);
+        let actions = card.querySelector('.contact-actions');
+        const html = [
+          pending ? '<button type="button" class="contact-action strong" data-contact-confirm>Confirmar agora</button>' : '',
+          !primary ? `<button type="button" class="contact-action" data-contact-primary>Tornar principal</button>` : '',
+          !primary ? '<button type="button" class="contact-action danger" data-contact-remove>Remover</button>' : '',
+        ].join('');
+        if (!html) { actions?.remove(); return; }
+        if (!actions) { actions = document.createElement('div'); actions.className = 'contact-actions'; card.querySelector(':scope > div')?.append(actions); }
+        if (actions.innerHTML !== html) actions.innerHTML = html;
+      });
+      requestAnimationFrame(() => { renderingContacts = false; });
+    };
+    const confirmContact = (card, after) => {
+      const kind = card.dataset.contactCard; const value = card.querySelector('h3').textContent;
+      let sentAt = Date.now(); let tries = 0; let resendAt = Date.now() + 30000; let timer;
+      openDialog({
+        eyebrow: 'CONFIRMAR CONTATO', title: `Confirme seu ${contactName(kind)}`,
+        description: `Enviamos um código de 6 números ${kind === 'email' ? 'para' : 'por SMS para'} ${value}. Demonstração: use ${CONTACT_CODE}.`,
+        fields: `<label>Código de 6 números<input class="login-code contact-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000" required data-contact-code /></label><p class="contact-code-error" data-contact-code-error role="alert" hidden></p><button type="button" class="text-link contact-resend" data-contact-resend disabled>Reenviar em 30s</button>`,
+        submitLabel: 'Confirmar',
+        onOpen: root => {
+          const input = root.querySelector('[data-contact-code]'); const resend = root.querySelector('[data-contact-resend]'); const error = root.querySelector('[data-contact-code-error]');
+          const tick = () => { if (!resend.isConnected) return; const wait = Math.ceil((resendAt - Date.now()) / 1000); resend.disabled = wait > 0; resend.textContent = wait > 0 ? `Reenviar em ${wait}s` : 'Reenviar código'; if (wait > 0) timer = setTimeout(tick, 1000); };
+          tick();
+          input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, '').slice(0, 6); error.hidden = true; input.removeAttribute('aria-invalid'); });
+          resend.addEventListener('click', () => { sentAt = Date.now(); tries = 0; resendAt = Date.now() + 30000; clearTimeout(timer); tick(); input.disabled = false; input.value = ''; input.focus(); error.hidden = true; showToast('Enviamos um código novo. Use sempre o mais recente.'); });
+        },
+        onSubmit: form => {
+          const input = dialogFields.querySelector('[data-contact-code]'); const error = dialogFields.querySelector('[data-contact-code-error]');
+          const fail = message => { error.textContent = message; error.hidden = false; input.setAttribute('aria-invalid', 'true'); input.value = ''; input.focus(); return false; };
+          const code = String(form.get('code') || '').replace(/\D/g, '');
+          if (input.disabled) return fail('Esse código foi bloqueado. Toque em "Reenviar código" para receber outro.');
+          if (code.length !== 6) return fail('O código tem 6 números.');
+          if (Date.now() - sentAt > 10 * 60 * 1000) return fail('Esse código venceu (vale 10 minutos). Toque em "Reenviar código".');
+          if (code !== CONTACT_CODE) {
+            tries += 1;
+            if (tries >= 3) { input.disabled = true; resendAt = 0; dialogFields.querySelector('[data-contact-resend]').disabled = false; dialogFields.querySelector('[data-contact-resend]').textContent = 'Reenviar código'; return fail('Esse código foi bloqueado depois de 3 tentativas. Peça um novo.'); }
+            return fail(`Código incorreto. ${3 - tries === 1 ? 'Resta 1 tentativa' : `Restam ${3 - tries} tentativas`}.`);
+          }
+          clearTimeout(timer);
+          const status = card.querySelector('[data-contact-status]'); status.classList.remove('pending'); status.innerHTML = verifiedStatus(kind);
+          renderContactActions();
+          showToast(`${kind === 'email' ? 'E-mail' : 'Telefone'} confirmado`);
+          if (after) setTimeout(after, 250);
+        },
+      });
+    };
+    const makePrimary = card => {
+      const kind = card.dataset.contactCard; const value = card.querySelector('h3').textContent;
+      if (isPending(card)) { showToast('Antes, confirme este contato pelo código'); return confirmContact(card, () => makePrimary(card)); }
+      const current = [...contactGrid.querySelectorAll('[data-contact-card]')].find(item => item !== card && item.dataset.contactCard === kind && item.dataset.primary === 'true');
+      openDialog({
+        eyebrow: 'MEU CADASTRO', title: `Tornar este ${contactName(kind)} o principal?`,
+        description: `${kind === 'email' ? 'Boletos, comunicados e códigos de acesso' : 'Códigos de acesso, confirmações e alertas'} passam a ir para ${value}.${current ? ` O atual (${current.querySelector('h3').textContent}) continua salvo como adicional.` : ''}`,
+        submitLabel: 'Tornar principal',
+        onSubmit: () => {
+          if (current) { current.dataset.primary = 'false'; current.querySelector('p') && (current.querySelector('p').textContent = 'Canal adicional para seus comunicados.'); }
+          card.dataset.primary = 'true';
+          const note = card.querySelector('p'); if (note) note.textContent = kind === 'email' ? 'Comunicados, boletos e alertas importantes.' : 'Canal preferido para confirmações e tokens.';
+          if (current) contactGrid.insertBefore(card, current);
+          renderContactActions();
+          card.animate?.([{ transform: 'scale(.97)', opacity: .6 }, { transform: 'scale(1)', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22,1.2,.36,1)' });
+          showToast(`Pronto! ${kind === 'email' ? 'E-mail' : 'Telefone'} principal atualizado`);
+        },
+      });
+    };
+    const removeContact = card => {
+      const kind = card.dataset.contactCard; const value = card.querySelector('h3').textContent;
+      openDialog({
+        eyebrow: 'MEU CADASTRO', title: 'Remover este contato?', description: `${value} deixa de receber comunicados. Você pode adicionar de novo quando quiser.`, submitLabel: 'Remover',
+        onOpen: () => appDialog.querySelector('[data-dialog-submit]').classList.add('is-danger'),
+        onSubmit: () => {
+          const done = () => { card.remove(); renderContactActions(); showToast(`${kind === 'email' ? 'E-mail' : 'Telefone'} removido`); };
+          if (card.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) card.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.94)' }], { duration: 260, easing: 'ease-in' }).onfinish = done; else done();
+        },
+      });
+    };
+    appDialog.addEventListener('close', () => appDialog.querySelector('[data-dialog-submit]')?.classList.remove('is-danger'));
+    contactGrid?.querySelectorAll('[data-contact-card]').forEach(card => { card.dataset.primary = 'true'; });
+    contactGrid?.addEventListener('click', event => {
+      const button = event.target.closest('[data-contact-confirm],[data-contact-primary],[data-contact-remove]'); if (!button) return;
+      const card = button.closest('[data-contact-card]');
+      if (button.matches('[data-contact-confirm]')) confirmContact(card);
+      else if (button.matches('[data-contact-primary]')) makePrimary(card);
+      else removeContact(card);
+    });
+    if (contactGrid) new MutationObserver(() => { if (!renderingContacts) renderContactActions(); }).observe(contactGrid, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+    renderContactActions();
+
+    // ---------- Preferência de comunicação ----------
+    const prefPanel = document.querySelector('[data-contact-prefs]');
+    if (prefPanel) {
+      const prefSave = prefPanel.querySelector('[data-pref-save]'); const prefStatus = prefPanel.querySelector('[data-pref-status]');
+      const snapshot = () => [...prefPanel.querySelectorAll('.pref-toggle')].map(button => button.getAttribute('aria-checked')).join();
+      let saved = snapshot();
+      const sync = () => { const dirty = snapshot() !== saved; prefSave.disabled = !dirty; prefStatus.textContent = dirty ? 'Você tem alterações não salvas.' : 'Sem alterações.'; prefStatus.classList.toggle('dirty', dirty); };
+      prefPanel.addEventListener('click', event => {
+        const toggle = event.target.closest('.pref-toggle'); if (!toggle || toggle.disabled) return;
+        const row = toggle.closest('[data-pref-topic]'); const on = toggle.getAttribute('aria-checked') === 'true';
+        const topicId = row.dataset.prefTopic;
+        if (on && topicId !== 'ofertas' && row.querySelectorAll('.pref-toggle[aria-checked="true"]').length === 1) { showToast('Mantenha pelo menos um canal para este assunto'); toggle.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(-4px)' }, { transform: 'translateX(4px)' }, { transform: 'translateX(0)' }], { duration: 260 }); return; }
+        toggle.setAttribute('aria-checked', String(!on)); sync();
+      });
+      prefSave.addEventListener('click', () => { saved = snapshot(); sync(); prefStatus.textContent = 'Preferências salvas agora.'; showToast('Preferências de comunicação salvas'); });
+    }
+
     const noticeItems = [...document.querySelectorAll('[data-notice-item]')];
     const noticeEmpty = document.querySelector('[data-notice-empty]');
     const syncUnreadCount = () => { const count = noticeItems.filter(item => item.classList.contains('unread')).length; document.querySelectorAll('.nav-badge,.profile-menu-badge,.avatar-shell i').forEach(badge => { badge.textContent = String(count); badge.hidden = count === 0; badge.setAttribute('aria-label', `${count} comunicados não lidos`); }); };
@@ -840,6 +974,8 @@ const shortcuts = [
       '39053344705': { kind: 'dependente', name: 'Ana da Silva', first: 'Ana', beneficiaryId: 'ana', depCode: 'DEP-4821', holder: 'Fernando' },
       '35379838839': { kind: 'colaborador', name: 'Carlos Mendes', first: 'Carlos', password: '123456', company: 'Empresa Demo Ltda', phone: '(11) •••••-7788', email: 'ca•••@empresa.com' },
       '11222333000181': { kind: 'empresa', name: 'Empresa Demo Ltda', first: 'Empresa Demo', password: '123456' },
+      // Senha vencida (troca obrigatória a cada 12 meses).
+      '98765432100': { kind: 'titular', name: 'Roberto Lima', first: 'Roberto', password: '123456', phone: '(11) •••••-2210', email: 'ro•••@email.com', birth: '22/09/1968', passwordExpired: true },
       // Um CPF com dois acessos: plano próprio (GBP Clientes) e convênio da empresa (Bom Corp). Cada um tem a sua senha.
       '12345678909': [
         { kind: 'titular', name: 'Paula Rocha', first: 'Paula', password: '123456', phone: '(11) •••••-3301', email: 'pa•••@email.com', birth: '03/02/1979', choiceTitle: 'Meu plano Bom Pastor', choiceText: 'Titular · TOTAL+', overdue: true },
@@ -847,6 +983,8 @@ const shortcuts = [
       ],
     };
     const DEMO_CODE = '123456';
+    const CODE_TTL = 10 * 60 * 1000; // código vale 10 minutos
+    const CODE_MAX_TRIES = 3;
     const MIN_PASSWORD = 6; // mock: aceita 123456 em todos os testes; em produção, seguir a política do portal (8+).
     const kindLabel = { titular: 'Titular', dependente: 'Dependente', colaborador: 'Colaborador', empresa: 'Empresa' };
     const isValidCnpj = value => {
@@ -868,7 +1006,7 @@ const shortcuts = [
       sms: loginForm.querySelector('[data-channel-sms]'), email: loginForm.querySelector('[data-channel-email]'), options: loginForm.querySelector('[data-login-options]'),
     };
     const loginSteps = [...loginForm.querySelectorAll('[data-login-step]')];
-    const login$ = { step: 'id', doc: '', account: null, options: null, flow: 'login', channel: 'sms', tries: 0, locked: false, remembered: false, resendAt: 0, linkActions: {} };
+    const login$ = { step: 'id', doc: '', account: null, options: null, flow: 'login', channel: 'sms', tries: 0, locked: false, remembered: false, resendAt: 0, linkActions: {}, sessionExpired: false, returnRoute: '', codeSentAt: 0, codeTries: 0, codeBlocked: false };
     let resendTimer;
     const readRemembered = () => { try { return JSON.parse(localStorage.getItem('bp-remembered-doc') || 'null'); } catch { return null; } };
     const writeRemembered = doc => { try { if (doc) localStorage.setItem('bp-remembered-doc', JSON.stringify(doc)); else localStorage.removeItem('bp-remembered-doc'); } catch {} };
@@ -908,11 +1046,22 @@ const shortcuts = [
         birth: { title: `Que bom ter você aqui, ${first}! Vamos criar sua senha.`, hint: 'É o seu primeiro acesso. Primeiro, confirme sua data de nascimento.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: null },
         channel: { title: 'Onde você quer receber o código?', hint: 'É um código de 6 números. Ele só vai para os contatos do seu contrato.', submit: 'Enviar código', a: ['Mudei de celular ou e-mail', explainContactChange], b: null },
         code: { title: 'Digite o código que enviamos', hint: `Enviamos para ${contact || 'o seu contato'}. Demonstração: use ${DEMO_CODE}.`, submit: 'Confirmar', a: ['Reenviar código', resendCode], b: ['Receber de outro jeito', () => goLoginStep('channel')] },
-        'new-password': { title: flow === 'forgot' ? 'Crie uma senha nova' : 'Agora, crie sua senha', hint: 'Dica: uma frase curta é fácil de lembrar e difícil de adivinhar.', submit: 'Salvar e entrar', a: ['Preciso de ajuda', openLoginHelp], b: null },
+        'new-password': { title: flow === 'forgot' || flow === 'expired' ? 'Crie uma senha nova' : 'Agora, crie sua senha', hint: 'Dica: uma frase curta é fácil de lembrar e difícil de adivinhar.', submit: 'Salvar e entrar', a: ['Preciso de ajuda', openLoginHelp], b: null },
         choose: { title: `${login$.remembered ? 'Olá de novo' : 'Olá'}, ${login$.options?.[0]?.first || ''}! Por onde você quer entrar?`, hint: 'Seu CPF tem dois acessos, cada um com a sua senha. Você pode trocar quando quiser.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: null },
+        'code-expired': login$.codeBlocked
+          ? { title: 'Esse código foi bloqueado', hint: `Depois de ${CODE_MAX_TRIES} tentativas erradas, o código deixa de valer. Peça um novo para continuar.`, submit: 'Enviar novo código', a: ['Receber de outro jeito', () => goLoginStep('channel')], b: ['Preciso de ajuda', openLoginHelp] }
+          : { title: 'Esse código venceu', hint: 'Os códigos valem por 10 minutos. Peça um novo: ele chega em segundos.', submit: 'Enviar novo código', a: ['Receber de outro jeito', () => goLoginStep('channel')], b: ['Preciso de ajuda', openLoginHelp] },
+        'password-expired': { title: `Sua senha venceu, ${first}`, hint: 'Por segurança, pedimos uma senha nova a cada 12 meses. É rapidinho: enviamos um código e você cria a nova.', submit: 'Criar senha nova', a: ['Preciso de ajuda', openLoginHelp], b: null },
+        'password-done': { title: 'Pronto! Sua senha foi alterada.', hint: `Use a senha nova a partir de agora. Por segurança, avisamos também por e-mail${account?.email ? ` (${account.email})` : ''}. Não foi você? Ligue 0800 950 1010.`, submit: 'Entrar no app', a: null, b: null },
         dependent: { title: `Olá, ${first}! Digite seu código de acesso.`, hint: `Peça ao titular do plano${account?.holder ? ` (${account.holder})` : ''}: no app, Meu Plano › Gerar código. Começa com DEP-.`, submit: 'Entrar', a: ['Não tenho o código', explainDependentCode], b: ['Preciso de ajuda', openLoginHelp] },
       };
       const view = views[step];
+      if (login$.sessionExpired && step === 'password' && account?.kind !== 'empresa') Object.assign(view, { title: `Sua sessão expirou, ${first}`, hint: `${privateDoc(login$.doc)} · Digite sua senha para voltar de onde parou.`, submit: 'Entrar de novo' });
+      const notice = loginForm.querySelector('[data-login-notice]');
+      if (notice) { notice.hidden = !(login$.sessionExpired && ['id', 'password', 'dependent', 'choose'].includes(step)); notice.textContent = 'Por segurança, saímos da sua conta depois de 15 minutos sem uso. Nada foi perdido.'; }
+      const statusIcon = loginForm.querySelector('[data-login-status-icon]');
+      const tone = { 'code-expired': 'warning', 'password-expired': 'warning', 'password-done': 'success' }[step];
+      if (statusIcon) { statusIcon.hidden = !tone; statusIcon.dataset.tone = tone || ''; }
       loginEls.title.textContent = view.title; loginEls.hint.textContent = view.hint; loginEls.submit.textContent = view.submit; loginEls.submit.disabled = false;
       setLink(loginEls.linkA, view.a?.[0], view.a?.[1]); setLink(loginEls.linkB, view.b?.[0], view.b?.[1]);
       if (step === 'password') { loginEls.passwordLabel.textContent = account?.kind === 'empresa' ? 'Senha do administrador' : 'Senha'; loginEls.password.disabled = login$.locked; if (login$.locked) showLoginError(lockMessage()); }
@@ -933,7 +1082,7 @@ const shortcuts = [
     }
     function goLoginStep(step) { login$.step = step; renderLogin(); }
     function resetLogin({ keepRemembered = true } = {}) {
-      Object.assign(login$, { step: 'id', doc: '', account: null, options: null, flow: 'login', tries: 0, locked: false, remembered: false });
+      Object.assign(login$, { step: 'id', doc: '', account: null, options: null, flow: 'login', tries: 0, locked: false, remembered: false, codeTries: 0, codeBlocked: false });
       loginForm.querySelectorAll('input:not([type=checkbox]):not([type=radio])').forEach(input => { input.value = ''; if (input.type === 'text' && input.closest('.password-field')) input.type = 'password'; });
       loginEls.password.disabled = false;
       const remembered = keepRemembered ? readRemembered() : null;
@@ -963,7 +1112,7 @@ const shortcuts = [
       loginEls.linkA.textContent = wait > 0 ? `Reenviar em ${wait}s` : 'Reenviar código';
       if (wait > 0) resendTimer = setTimeout(updateResendLink, 1000);
     }
-    function resendCode() { if (Date.now() < login$.resendAt) return; login$.resendAt = Date.now() + 30000; updateResendLink(); showToast('Enviamos um código novo. Use sempre o mais recente.'); }
+    function resendCode() { if (Date.now() < login$.resendAt) return; login$.resendAt = Date.now() + 30000; login$.codeSentAt = Date.now(); login$.codeTries = 0; login$.codeBlocked = false; updateResendLink(); showToast('Enviamos um código novo. Use sempre o mais recente.'); }
     function openLoginHelp() { document.dispatchEvent(new CustomEvent('bp:assistant-open')); }
     function explainCompanyPassword() { openDialog({ eyebrow: 'BOM CORP', title: 'Senha do administrador', description: 'Por segurança, a senha da empresa é trocada pela central de atendimento.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
     function explainContactChange() { openDialog({ eyebrow: 'ACESSO', title: 'Mudou de celular ou e-mail?', description: 'O código só vai para os contatos do seu contrato. Para atualizar, fale com a central.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
@@ -976,8 +1125,16 @@ const shortcuts = [
         ['35379838839', 'Colaborador Bom Corp', 'CPF 353.798.388-39 · senha 123456'],
         ['11222333000181', 'Empresa Bom Corp', 'CNPJ 11.222.333/0001-81 · senha 123456'],
         ['12345678909', 'Plano próprio + convênio da empresa', 'CPF 123.456.789-09 · senha 123456 nos dois acessos'],
+        ['98765432100', 'Senha vencida', 'CPF 987.654.321-00 · senha 123456 → pede senha nova'],
       ];
-      openDialog({ eyebrow: 'DEMONSTRAÇÃO', title: 'Contas de teste', description: `Escolha um perfil para ver o caminho de cada tipo de conta. Todas as senhas e códigos de teste são ${DEMO_CODE}.`, fields: `<div class="demo-accounts">${rows.map(([doc, title, text]) => `<div class="demo-account"><span><strong>${title}</strong><small>${text}</small></span><button class="button button-ghost" type="button" data-demo-doc="${doc}">Usar</button></div>`).join('')}</div>`, submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {}, onOpen: root => root.querySelectorAll('[data-demo-doc]').forEach(button => button.addEventListener('click', () => { closeDialog(); resetLogin({ keepRemembered: false }); loginEls.id.value = maskDoc(button.dataset.demoDoc); loginForm.requestSubmit(); })) });
+      const scenarios = [['session', 'Sessão expirada', 'Fernando volta para o Financeiro, onde parou'], ['code', 'Código vencido', 'Recuperação de senha com código fora do prazo']];
+      openDialog({ eyebrow: 'DEMONSTRAÇÃO', title: 'Contas de teste', description: `Escolha um perfil para ver o caminho de cada tipo de conta. Todas as senhas e códigos de teste são ${DEMO_CODE}.`, fields: `<div class="demo-accounts">${rows.map(([doc, title, text]) => `<div class="demo-account"><span><strong>${title}</strong><small>${text}</small></span><button class="button button-ghost" type="button" data-demo-doc="${doc}">Usar</button></div>`).join('')}<p class="demo-accounts-label">Simular situações</p>${scenarios.map(([id, title, text]) => `<div class="demo-account"><span><strong>${title}</strong><small>${text}</small></span><button class="button button-ghost" type="button" data-demo-scenario="${id}">Ver</button></div>`).join('')}</div>`, submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {}, onOpen: root => { root.querySelectorAll('[data-demo-doc]').forEach(button => button.addEventListener('click', () => { closeDialog(); resetLogin({ keepRemembered: false }); loginEls.id.value = maskDoc(button.dataset.demoDoc); loginForm.requestSubmit(); }));
+        root.querySelectorAll('[data-demo-scenario]').forEach(button => button.addEventListener('click', () => {
+          closeDialog(); resetLogin({ keepRemembered: false });
+          if (button.dataset.demoScenario === 'session') { login$.sessionExpired = true; login$.returnRoute = 'financeiro'; identifyAccount('52998224725'); return; }
+          login$.doc = '52998224725'; login$.account = loginAccounts['52998224725']; login$.flow = 'forgot'; login$.channel = 'sms';
+          login$.codeSentAt = Date.now() - CODE_TTL - 1000; login$.resendAt = 0; goLoginStep('code');
+        })); } });
     }
 
     function submitLoginStep() {
@@ -1006,7 +1163,15 @@ const shortcuts = [
           loginEls.password.value = '';
           return showLoginError(`Senha incorreta. Você ainda tem ${left} ${left === 1 ? 'tentativa' : 'tentativas'}.`, loginEls.password);
         }
+        if (account.passwordExpired) { login$.flow = 'expired'; return goLoginStep('password-expired'); }
         return completeLogin();
+      }
+      if (step === 'password-expired') return startCodeFlow('expired');
+      if (step === 'password-done') return completeLogin();
+      if (step === 'code-expired') {
+        login$.codeSentAt = Date.now(); login$.codeTries = 0; login$.codeBlocked = false; login$.resendAt = Date.now() + 30000; loginEls.code.value = '';
+        goLoginStep('code');
+        return showToast(`Código novo enviado por ${login$.channel === 'email' ? 'e-mail' : 'SMS'}`);
       }
       if (step === 'birth') {
         const date = parseBirthDate(loginEls.birth.value);
@@ -1017,20 +1182,28 @@ const shortcuts = [
       if (step === 'channel') {
         login$.channel = loginForm.querySelector('input[name="login-channel"]:checked')?.value || 'sms';
         login$.resendAt = Date.now() + 30000; loginEls.code.value = '';
+        login$.codeSentAt = Date.now(); login$.codeTries = 0; login$.codeBlocked = false;
         goLoginStep('code');
         return showToast(`Código enviado por ${login$.channel === 'email' ? 'e-mail' : 'SMS'}`);
       }
       if (step === 'code') {
         const code = onlyDigits(loginEls.code.value);
         if (code.length !== 6) return showLoginError('O código tem 6 números.', loginEls.code);
-        if (code !== DEMO_CODE) { loginEls.code.value = ''; return showLoginError('Código incorreto. Confira os 6 números ou peça um novo.', loginEls.code); }
+        if (Date.now() - login$.codeSentAt > CODE_TTL) { loginEls.code.value = ''; login$.codeBlocked = false; return goLoginStep('code-expired'); }
+        if (code !== DEMO_CODE) {
+          loginEls.code.value = ''; login$.codeTries += 1;
+          if (login$.codeTries >= CODE_MAX_TRIES) { login$.codeBlocked = true; return goLoginStep('code-expired'); }
+          const left = CODE_MAX_TRIES - login$.codeTries;
+          return showLoginError(`Código incorreto. Confira os 6 números ou peça um novo. ${left === 1 ? 'Resta 1 tentativa' : `Restam ${left} tentativas`}.`, loginEls.code);
+        }
         if (login$.flow === 'code-login') return completeLogin();
         return goLoginStep('new-password');
       }
       if (step === 'new-password') {
         if (loginEls.newPassword.value.length < MIN_PASSWORD) return showLoginError(`A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`, loginEls.newPassword);
         account.password = loginEls.newPassword.value;
-        return completeLogin(login$.flow === 'forgot' ? 'Senha nova criada' : 'Senha criada');
+        if (login$.flow === 'forgot' || login$.flow === 'expired') { account.passwordExpired = false; return goLoginStep('password-done'); }
+        return completeLogin('Senha criada');
       }
       if (step === 'dependent') {
         let code = loginEls.dep.value.toUpperCase().replace(/\s/g, '');
@@ -1103,7 +1276,9 @@ const shortcuts = [
         sessionStorage.setItem('bp-session', JSON.stringify(session));
         applySession(session);
         hideLogin();
-        const home = homeRoute();
+        const back = login$.sessionExpired && login$.returnRoute && allowedRoutes().has(login$.returnRoute) ? login$.returnRoute : '';
+        const home = back || homeRoute();
+        login$.sessionExpired = false; login$.returnRoute = '';
         history.replaceState({ route: home }, '', `#${home}`);
         navigate(home, false);
         showToast(message ? `${message}. Olá, ${session.first}!` : `Olá, ${session.first}! Que bom ter você aqui.`);
@@ -1130,6 +1305,38 @@ const shortcuts = [
       resetLogin();
       showLogin(true);
     }));
+    // ---------- Sessão expirada por inatividade ----------
+    // Após 14 min sem uso, avisa; aos 15 min, sai da conta e pede só a senha para voltar à mesma tela.
+    const SESSION_IDLE = 15 * 60 * 1000, SESSION_WARN = 60 * 1000;
+    let lastActivity = Date.now(), idleWarned = false;
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(type => window.addEventListener(type, () => { if (!idleWarned) lastActivity = Date.now(); }, { passive: true }));
+    appDialog.addEventListener('close', () => { if (idleWarned) { idleWarned = false; lastActivity = Date.now(); } });
+    function expireSession() {
+      const session = readSession();
+      const route = (location.hash || '').replace('#', '');
+      isAuthenticated = false;
+      sessionStorage.removeItem('bp-master-authenticated'); sessionStorage.removeItem('bp-session');
+      delete document.body.dataset.role;
+      resetLogin({ keepRemembered: false });
+      login$.sessionExpired = true; login$.returnRoute = route;
+      if (session?.doc && loginAccounts[session.doc]) {
+        const found = loginAccounts[session.doc];
+        if (Array.isArray(found)) { login$.doc = session.doc; login$.options = found; login$.account = found.find(option => option.kind === session.kind) || found[0]; continueWithAccount(); }
+        else identifyAccount(session.doc);
+      } else renderLogin();
+      history.replaceState({ route: 'login' }, '', '#login');
+      showLogin(false);
+    }
+    setInterval(() => {
+      if (!isAuthenticated || !login.hidden) return;
+      const idle = Date.now() - lastActivity;
+      if (idle >= SESSION_IDLE) { idleWarned = false; if (appDialog.open) closeDialog(); return expireSession(); }
+      if (idle >= SESSION_IDLE - SESSION_WARN && !idleWarned) {
+        if (appDialog.open) closeDialog();
+        idleWarned = true;
+        openDialog({ eyebrow: 'SEGURANÇA', title: 'Você ainda está aí?', description: 'Por segurança, vamos sair da sua conta em 1 minuto se ela continuar sem uso.', submitLabel: 'Continuar conectado', hideCancel: true, onSubmit: () => { idleWarned = false; lastActivity = Date.now(); showToast('Tudo certo, você continua conectado'); } });
+      }
+    }, 5000);
     document.addEventListener('bp:font', event => applyFontScale(fontScaleIndex + (event.detail?.delta || 0)));
     document.querySelector('[data-focus-support]')?.addEventListener('click', () => document.querySelector('.support-form textarea')?.focus());
     let generatedGuide = { category: 'Consulta', specialty: 'Cardiologia', professional: 'Dr. Paulo Andrade', beneficiary: 'Fernando Ernerto', id: 'BP-2026-0918' };
