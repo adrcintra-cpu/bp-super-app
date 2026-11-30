@@ -99,8 +99,9 @@
         text: () => 'Sua carteirinha digital está na tela Carteirinha. Mostre o QR Code ao parceiro antes do atendimento ou da compra, ou informe o código do benefício.',
         action: { route: 'carteirinha', highlight: '.partner-pass', label: 'Abrir Carteirinha' } },
       { id: 'dependentes', keys: ['dependente', 'dependentes', 'beneficiario', 'beneficiarios', 'incluir dependente', 'adicionar dependente', 'filho', 'filha', 'esposa', 'marido', 'conjuge', 'familia'],
-        text: () => `Seu plano protege ${(data.beneficiaries || []).length} pessoas: ${withYou()}. A lista completa fica em Plano e contrato. A inclusão de novos dependentes pelo app chega em breve.`,
-        action: { route: 'plano', scrollTarget: 'plan-members', highlight: '#plan-members', label: 'Ver beneficiários' } },
+        text: () => `Seu plano protege ${(data.beneficiaries || []).length} pessoas: ${withYou()}. A lista fica em Plano e contrato. Para incluir ou tirar alguém, eu abro um chamado e a nossa equipe faz para você.`,
+        action: { route: 'plano', scrollTarget: 'plan-members', highlight: '#plan-members', label: 'Ver beneficiários' },
+        protocol: { category: 'Dependentes', title: 'Incluir ou alterar dependente', label: 'Abrir chamado de dependente' } },
       { id: 'coberturas', keys: ['cobertura', 'coberturas', 'o que meu plano cobre', 'o que o plano cobre', 'beneficios do plano', 'incluido no plano', 'assistencia'],
         text: () => `Seu plano ${data.plan?.name || ''} inclui assistência familiar 24h, descontos BomMed, apoio emocional do Instituto do Luto e central exclusiva. O manual completo está em Plano e contrato.`,
         action: { route: 'plano', scrollTarget: 'plan-coverages', highlight: '#plan-coverages', label: 'Ver coberturas' } },
@@ -135,8 +136,17 @@
         text: () => 'Para sair, toque na sua foto no canto superior direito e escolha "Sair da conta".',
         action: { highlight: '[data-profile-button]', label: 'Mostrar onde fica' } },
       { id: 'atendente', keys: ['atendente', 'falar com alguem', 'falar com uma pessoa', 'humano', 'ligar', 'central', 'sac', 'reclamacao', 'ouvidoria'],
-        text: () => 'O atendimento humano pelo app chega em breve. Por enquanto, fale com a central do seu plano pelos canais oficiais do Grupo Bom Pastor. Se for um momento de luto, o Instituto do Luto pode te acolher pelo app.',
-        action: null },
+        text: () => 'Claro. Eu passo o seu pedido para uma pessoa da nossa equipe: é só confirmar o resumo e enviar. Você recebe um número de protocolo e acompanha em Meus chamados.',
+        action: { protocol: { category: 'Outro assunto' }, label: 'Abrir chamado' } },
+      { id: 'chamados', keys: ['chamado', 'chamados', 'protocolo', 'meu pedido', 'solicitacao', 'andamento do pedido', 'acompanhar pedido'],
+        text: () => 'Seus chamados ficam em Meus chamados, com o número de protocolo e cada etapa. Se algum precisar de você, ele aparece em destaque.',
+        action: { route: 'chamados', highlight: '.ticket-list', label: 'Abrir Meus chamados' } },
+      { id: 'tour', keys: ['como usar', 'como funciona o app', 'tour', 'me mostra o app', 'me mostre o app', 'apresentacao', 'onde fica cada coisa'],
+        text: () => 'Vou te mostrar onde fica cada coisa, em poucos passos.',
+        action: { tour: true, label: 'Ver o passo a passo' } },
+      { id: 'expirada', keys: ['parcela expirada', 'expirada', 'expiradas', 'boleto atualizado', 'boleto vencido', 'boleto antigo', 'atrasada', 'atrasadas', 'em atraso', 'divida'],
+        text: () => 'Parcelas atrasadas você paga no Financeiro, por Pix ou boleto. As expiradas também: toque em "Gerar boleto atualizado" e o app calcula o valor com a correção e uma nova data.',
+        action: { route: 'inicio', highlight: '[data-pendencias]', label: 'Ver minhas pendências' } },
       { id: 'inicio', keys: ['inicio', 'tela inicial', 'voltar ao inicio', 'home', 'pagina inicial'],
         text: () => 'Voltando para o início.',
         action: { route: 'inicio', label: 'Ir para o início' } },
@@ -192,17 +202,17 @@
       }
       if (best && bestScore >= 2) {
         if (!loginMode && role() === 'dependente' && financeIntents.has(best.id)) return { text: 'Os pagamentos do plano ficam com o titular. Peça para ele conferir no app, em Financeiro.' };
-        return { text: best.text(), action: best.action, intent: best.id };
+        return { text: best.text(), action: best.action, intent: best.id, protocol: best.protocol };
       }
       if (loginMode) return { text: 'Aqui na entrada eu ajudo com o acesso: primeiro acesso, senha, código, dependente ou empresa. Depois de entrar, tiro dúvidas sobre o app todo.', suggestions: loginSuggestions, fallback: true };
       if (greetings.some(word => q.includes(` ${word} `))) return { text: `Olá${sessionFirstName() ? ', ' + sessionFirstName() : ''}! Posso ajudar com guias BomMed, boletos e Pix, carteirinha, plano e dependentes, seus dados e o Instituto do Luto. O que você precisa?`, suggestions: defaultSuggestions };
-      return { text: 'Não entendi muito bem. Eu ajudo só com o uso deste app: guias, pagamentos, carteirinha, plano, cadastro e Instituto do Luto. Tente uma das opções abaixo ou escreva de outro jeito.', suggestions: defaultSuggestions, fallback: true };
+      return { text: 'Não entendi muito bem. Eu ajudo com o uso deste app: guias, pagamentos, carteirinha, plano, cadastro e acolhimento. Tente uma das opções abaixo, escreva de outro jeito ou fale com uma pessoa da nossa equipe.', suggestions: defaultSuggestions, fallback: true, protocol: { category: 'Outro assunto', label: 'Falar com uma pessoa' } };
     }
 
     // ---------- Interface ----------
     const isNarrow = () => window.matchMedia('(max-width: 820px)').matches;
     let started = '';
-    const addMessage = (who, text, action) => {
+    const addMessage = (who, text, action, extra) => {
       const item = document.createElement('div');
       item.className = `assistant-msg ${who}`;
       const bubble = document.createElement('p');
@@ -213,6 +223,23 @@
         go.type = 'button'; go.className = 'assistant-action'; go.textContent = `${action.label} →`;
         go.addEventListener('click', () => runAction(action, true));
         item.append(go);
+      }
+      if (extra?.protocol) {
+        const human = document.createElement('button');
+        human.type = 'button'; human.className = 'assistant-action'; human.textContent = `${extra.protocol.label || 'Abrir chamado'} →`;
+        human.addEventListener('click', () => runAction({ protocol: extra.protocol }, true));
+        item.append(human);
+      }
+      if (extra?.feedback) {
+        const row = document.createElement('div'); row.className = 'assistant-feedback';
+        row.innerHTML = '<small>Isso resolveu?</small><button type="button" data-fb="yes">Sim</button><button type="button" data-fb="no">Não, falar com uma pessoa</button>';
+        row.addEventListener('click', event => {
+          const b = event.target.closest('[data-fb]'); if (!b) return;
+          row.remove();
+          if (b.dataset.fb === 'yes') { addMessage('bot', 'Que bom! Se precisar de mais alguma coisa, é só chamar.'); return; }
+          addMessage('bot', 'Tudo bem. Eu passo o seu pedido para uma pessoa da nossa equipe, com o que você me contou. É só conferir e enviar.', { protocol: { ...extra.feedback, fromAssistant: true }, label: 'Abrir chamado' });
+        });
+        item.append(row);
       }
       log.append(item);
       log.scrollTop = log.scrollHeight;
@@ -242,6 +269,8 @@
       if (action.font) { document.dispatchEvent(new CustomEvent('bp:font', { detail: { delta: action.font } })); return; }
       if (action.tel) { if (fromButton) window.location.href = `tel:${action.tel}`; return; }
       if (action.loginFocus) { if (!fromButton) return; closePanel(false); document.dispatchEvent(new CustomEvent('bp:login-focus')); return; }
+      if (action.protocol) { if (!fromButton) return; closePanel(false); document.dispatchEvent(new CustomEvent('bp:protocol', { detail: { fromAssistant: true, ...action.protocol } })); return; }
+      if (action.tour) { if (!fromButton) return; closePanel(false); document.dispatchEvent(new CustomEvent('bp:tour')); return; }
       if (action.openAccessibility) { closePanel(false); document.querySelector('[data-accessibility-button]')?.click(); return; }
       if (action.route) document.dispatchEvent(new CustomEvent('bp:navigate', { detail: { route: action.route, scrollTarget: action.scrollTarget || '' } }));
       if (action.tab) window.setTimeout(() => document.querySelector(`[data-finance-tab="${action.tab}"]`)?.click(), 120);
@@ -302,7 +331,10 @@
       const reply = answerFor(text);
       if (!reply) return;
       window.setTimeout(() => {
-        addMessage('bot', reply.text, reply.action);
+        const categoryByIntent = { guia: 'Guias e atendimentos', 'guias-anteriores': 'Guias e atendimentos', desconto: 'Guias e atendimentos', pix: 'Financeiro', boleto: 'Financeiro', vencimento: 'Financeiro', extrato: 'Financeiro', expirada: 'Financeiro', 'carteirinha-dependente': 'Carteirinha', carteirinha: 'Carteirinha', dependentes: 'Dependentes', coberturas: 'Plano e contrato', contrato: 'Plano e contrato', contatos: 'Cadastro', cadastro: 'Cadastro', foto: 'Cadastro', luto: 'Acolhimento' };
+        const canFeedback = !isLoginMode() && reply.intent && !['atendente', 'inicio', 'sair', 'tour', 'chamados'].includes(reply.intent);
+        const protocolInfo = reply.protocol ? { ...reply.protocol, request: text, fromAssistant: true } : null;
+        addMessage('bot', reply.text, reply.action, { protocol: !isLoginMode() && protocolInfo, feedback: canFeedback && !reply.protocol ? { category: categoryByIntent[reply.intent] || 'Outro assunto', title: text.slice(0, 80), request: text } : null });
         setSuggestions(reply.suggestions || []);
         speak(reply.text);
         if (reply.action) window.setTimeout(() => runAction(reply.action), isNarrow() ? 1400 : 500);
@@ -336,6 +368,9 @@
     }
     fab.addEventListener('click', () => (panel.hidden ? openPanel() : closePanel()));
     document.addEventListener('bp:assistant-open', () => openPanel());
+    document.addEventListener('bp:protocol-created', event => {
+      addMessage('bot', `Pronto! Abri o chamado ${event.detail?.id || ''}. Uma pessoa da nossa equipe responde em até 1 dia útil e você acompanha em Meus chamados.`, { route: 'chamados', highlight: '.ticket-card.is-fresh', label: 'Ver meus chamados' });
+    });
     closeButton.addEventListener('click', () => closePanel());
     panel.addEventListener('keydown', event => { if (event.key === 'Escape') { event.stopPropagation(); closePanel(); } });
   };

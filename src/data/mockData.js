@@ -141,6 +141,19 @@ export const mockAppData = {
   },
   billing: mockBilling,
   communications: mockCommunications,
+  // Meus Chamados (protocolos). status: registrado | andamento | pendencia | concluido
+  tickets: [
+    { id: "BP-2611-0412", category: "Plano e contrato", title: "2ª via do contrato assinado", opened: "28/11/2026, 11:12", status: "andamento", request: "Quero uma cópia do contrato para conferir os dependentes incluídos.", update: "Equipe de contratos separando a cópia assinada. Envio por e-mail em até 2 dias úteis.", updated: "29/11/2026" },
+    { id: "BP-2611-0388", category: "Dependentes", title: "Incluir dependente: Marcos", opened: "11/11/2026, 14:45", status: "pendencia", request: "Incluir meu sogro, Marcos, como dependente do plano.", update: "Falta a foto do documento com CPF do Marcos. Responda este chamado com o arquivo para seguirmos.", updated: "26/11/2026", need: "Enviar documento com CPF" },
+    { id: "BP-2607-0130", category: "Cadastro", title: "Atualização do endereço de cobrança", opened: "03/07/2026, 09:30", status: "concluido", request: "Mudei de endereço e preciso atualizar a cobrança.", update: "Endereço atualizado e confirmado por telefone.", updated: "04/07/2026" },
+  ],
+  // Parcelas em aberto para a central de pendências (plano inadimplente).
+  overdueInstallments: [
+    { month: "Agosto/2026", due: "10/08/2026", amount: 250, state: "expirada", daysLate: 112 },
+    { month: "Setembro/2026", due: "10/09/2026", amount: 250, state: "atrasada", daysLate: 81 },
+    { month: "Outubro/2026", due: "10/10/2026", amount: 250, state: "atrasada", daysLate: 51 },
+    { month: "Novembro/2026", due: "10/11/2026", amount: 250, state: "atrasada", daysLate: 20 },
+  ],
   guides: mockGuides,
   // Consulta de atendimentos BomMed (demonstração). status: agendado | realizado | cancelado | expirado
   appointments: [
