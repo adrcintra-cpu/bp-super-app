@@ -10,6 +10,11 @@ const brl = value => value.toLocaleString('pt-BR', { style: 'currency', currency
 const statusLabel = { agendado: 'Agendado', realizado: 'Realizado', cancelado: 'Cancelado', expirado: 'Guia vencida' };
 const statusTone = { agendado: 'info', realizado: 'success', cancelado: 'neutral', expirado: 'warning' };
 const emergencyServices = mockAppData.emergencyServices || [];
+const serviceCategories = mockAppData.serviceCategories || [];
+const services = mockAppData.services || [];
+const plansCatalog = mockAppData.plansCatalog || [];
+const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
+const digits = v => String(v || "").replace(/\D/g, "");
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
 const tickets = mockAppData.tickets || [];
@@ -17,7 +22,10 @@ const navItems = [
   { id: "inicio", label: "Início", icon: "home", group: "Principal" },
   { id: "plano", label: "Plano e contrato", icon: "file-text", group: "Meu plano e benefícios" },
   { id: "carteirinha", label: "Carteirinha", icon: "credit-card", group: "Meu plano e benefícios" },
+  { id: "acionamento", label: "Serviços 24h", icon: "siren", group: "Meu plano e benefícios" },
   { id: "bommed", label: "Guias e atendimentos", icon: "heart-pulse", group: "Meu plano e benefícios" },
+  { id: "rede", label: "Rede credenciada", icon: "search", group: "Meu plano e benefícios" },
+  { id: "planos", label: "Planos e benefícios", icon: "umbrella", group: "Meu plano e benefícios" },
   { id: "financeiro", label: "Financeiro", icon: "wallet", group: "Financeiro e solicitações" },
   { id: "chamados", label: "Meus chamados", icon: "file-text", group: "Financeiro e solicitações", badge: String(tickets.filter(t => t.status === 'pendencia').length || '') },
   { id: "cadastro", label: "Meu cadastro", icon: "user", group: "Financeiro e solicitações" },
@@ -31,8 +39,8 @@ const shortcuts = [
   { id: "carteirinha", title: "Carteirinha digital", text: "Mostre na rede credenciada", icon: "contact", tone: "orange" },
   { id: "financeiro", title: "2ª via de boleto", text: "Pague por Pix ou boleto", icon: "wallet", tone: "blue featured" },
   { id: "bommed", title: "Emitir guia médica", text: "Consultas e exames na rede", icon: "heart-pulse", tone: "blue" },
-  { id: "plano", title: "Planos e benefícios", text: "Conheça e amplie sua proteção", icon: "umbrella", tone: "purple" },
-  { id: "acionamento", title: "Central de acionamento", text: "Todos os serviços 24 horas", icon: "phone", tone: "teal", scrollTo: "acionar-agora" },
+  { id: "planos", title: "Planos e benefícios", text: "Conheça e amplie sua proteção", icon: "umbrella", tone: "purple" },
+  { id: "acionamento", title: "Central de acionamento", text: "Todos os serviços 24 horas", icon: "phone", tone: "teal" },
   { id: "cadastro", title: "Meu cadastro", text: "Dados, contatos e dependentes", icon: "users", tone: "orange" },
 ];
 ---
@@ -143,7 +151,7 @@ const shortcuts = [
           </section>
 
           <section class="section-block sos-block" id="acionar-agora" aria-labelledby="sos-title">
-            <div class="section-heading"><div><p class="eyebrow">ACIONAR AGORA · 24 HORAS</p><h2 id="sos-title">Precisa de ajuda <strong>agora?</strong></h2></div><a class="sos-central" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>CENTRAL 24H</small><strong>0800 950 1010</strong></span></a></div>
+            <div class="section-heading"><div><p class="eyebrow">ACIONAR AGORA · 24 HORAS</p><h2 id="sos-title">Precisa de ajuda <strong>agora?</strong></h2></div><button class="text-link sos-all" type="button" data-route="acionamento">Ver todos os serviços <span aria-hidden="true">→</span></button></div>
             <div class="sos-grid">
               {emergencyServices.map((item, index) => (
                 <article class="panel sos-card reveal" style={`--delay:${index * 60}ms`}>
@@ -151,7 +159,7 @@ const shortcuts = [
                   <h3>{item.name}</h3>
                   <p>{item.text}</p>
                   {item.kind === 'call'
-                    ? <a class="button sos-action" href="tel:08009501010" aria-label={`${item.label}: ${item.name}, 0800 950 1010`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>
+                    ? <a class="button sos-action" href="tel:08009403227" aria-label={`${item.label}: ${item.name}, 0800 940 3227`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>
                     : <button class="button sos-action" type="button" data-sos-video={item.name}><img src="/icons/video.svg" alt="" aria-hidden="true" />{item.label}</button>}
                 </article>
               ))}
@@ -350,7 +358,7 @@ const shortcuts = [
           </div>
 
           <section class="section-block plan-upgrades" aria-labelledby="plan-upgrades-title">
-            <div class="section-heading"><div><p class="eyebrow">UPGRADE DE PLANO</p><h2 id="plan-upgrades-title">Amplie a sua <strong>proteção</strong></h2></div></div>
+            <div class="section-heading"><div><p class="eyebrow">UPGRADE DE PLANO</p><h2 id="plan-upgrades-title">Amplie a sua <strong>proteção</strong></h2></div><button class="text-link" type="button" data-route="planos">Ver todos os planos <span aria-hidden="true">→</span></button></div>
             <div class="upgrade-grid">
               {upgrades.map(offer => (
                 <article class="panel upgrade-card">
@@ -447,7 +455,7 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="bommed" aria-labelledby="bommed-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">BOMMED · MINHAS GUIAS</p><h1 id="bommed-title">Cuidado que <strong>acompanha você</strong></h1><p class="intro-text">Emita guias com desconto e consulte seu histórico.</p></div></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">BOMMED · MINHAS GUIAS</p><h1 id="bommed-title">Cuidado que <strong>acompanha você</strong></h1><p class="intro-text">Emita guias com desconto e consulte seu histórico.</p></div><button class="button button-ghost" type="button" data-route="rede"><img src="/icons/search.svg" alt="" aria-hidden="true" /> Buscar na rede credenciada</button></div>
           <div class="medical-layout">
             <section class="panel guide-form guide-flow" data-guide-flow>
               <div class="guide-step" data-guide-step="start">
@@ -519,6 +527,93 @@ const shortcuts = [
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
+        <section class="screen" data-screen="acionamento" aria-labelledby="acionamento-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE ACIONAMENTO</p><h1 id="acionamento-title">Serviços <strong>24 horas</strong></h1><p class="intro-text">Uma única ligação gratuita, 24 horas, atende assistência funeral, guincho e plantão médico. Os demais serviços você aciona por aqui.</p></div><a class="sos-central" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><small>EMERGÊNCIA 24H</small><strong>0800 940 3227</strong></span></a></div>
+          <div class="svc-tools">
+            <label class="svc-search"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar serviço</span><input type="search" placeholder="O que aconteceu? Ex.: pneu furado, veterinário" autocomplete="off" data-svc-search /></label>
+            <div class="filter-chips svc-filters" role="group" aria-label="Filtrar por categoria" data-svc-filters>
+              <button class="active" type="button" aria-pressed="true" data-svc-filter="all">Todos <b>{services.length}</b></button>
+              <button type="button" aria-pressed="false" data-svc-filter="h24">Emergência 24h <b>{services.filter(item => item.h24).length}</b></button>
+              {serviceCategories.map(cat => <button type="button" aria-pressed="false" data-svc-filter={cat.id}>{cat.name} <b>{services.filter(item => item.cat === cat.id).length}</b></button>)}
+            </div>
+          </div>
+          {serviceCategories.map(cat => (
+            <section class="svc-group" data-svc-group={cat.id} aria-labelledby={`svc-${cat.id}`}>
+              <h2 class="svc-group-title" id={`svc-${cat.id}`}><span class={`benefit-icon small tone-${cat.tone}`}><span><img src={`/icons/${cat.icon}.svg`} alt="" /></span></span><span>{cat.name}<small>{cat.text}</small></span></h2>
+              <div class="svc-grid">
+                {services.filter(item => item.cat === cat.id).map(item => (
+                  <article class="panel svc-card" data-svc-card data-svc-h24={item.h24 ? '1' : undefined} data-svc-text={`${item.name} ${item.text} ${item.keys || ''} ${cat.name}`}>
+                    <div class="svc-top"><h3>{item.name}</h3>{item.h24 && <span class="soft-badge success">24h</span>}</div>
+                    <p>{item.text}</p>
+                    {item.action === 'call' && <a class="button sos-action" href={`tel:${digits(item.phone)}`} aria-label={`${item.label}: ${item.name}, ${item.phone}`}><img src="/icons/phone.svg" alt="" aria-hidden="true" />{item.label}</a>}
+                    {item.action === 'whatsapp' && <a class="button sos-action svc-whats" href={`https://wa.me/55${digits(item.phone)}`} target="_blank" rel="noopener noreferrer" aria-label={`${item.label}: WhatsApp ${item.phone}`}><img src="/icons/message-circle.svg" alt="" aria-hidden="true" />{item.label}</a>}
+                    {item.action === 'video' && <button class="button sos-action" type="button" data-sos-video={item.name}><img src="/icons/video.svg" alt="" aria-hidden="true" />{item.label}</button>}
+                    {item.action === 'route' && <button class="button button-ghost svc-route" type="button" data-route={item.route}>{item.label} <span aria-hidden="true">→</span></button>}
+                    {item.action === 'link' && <a class="button button-ghost svc-route" href={item.url} target="_blank" rel="noopener noreferrer">{item.label} <span aria-hidden="true">↗</span></a>}
+                    {item.action === 'soon' && <button class="button button-ghost svc-route" type="button" data-toast={`${item.name}: disponível na próxima etapa do app (demonstração)`}>{item.label} <span aria-hidden="true">→</span></button>}
+                    {item.phone && item.action !== 'call' && item.action !== 'whatsapp' && <small class="svc-alt">ou ligue {item.phone}</small>}
+                    {item.action === 'call' && <small class="svc-alt">{item.phone}{item.h24 ? ' · grátis, 24h' : ''}</small>}
+                    {item.action === 'whatsapp' && <small class="svc-alt">WhatsApp {item.phone}</small>}
+                  </article>
+                ))}
+              </div>
+            </section>
+          ))}
+          <div class="svc-empty panel" data-svc-empty hidden><strong>Não achamos esse serviço.</strong><p>Fale com o assistente ou, se for emergência, ligue 0800 940 3227 (24h). A gente resolve com você.</p><div class="appt-actions"><button class="contact-action strong" type="button" data-open-assistant>Falar com o assistente</button><a class="contact-action" href="tel:08009403227">Emergência 0800 940 3227</a></div></div>
+          <p class="svc-note"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />Em emergência com risco de vida, ligue 192 (SAMU) ou 193 (Bombeiros).</p>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
+        <section class="screen" data-screen="rede" aria-labelledby="rede-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="bommed"><span aria-hidden="true">←</span> Guias e atendimentos</button><p class="eyebrow">BOMMED · REDE CREDENCIADA</p><h1 id="rede-title">Onde ser <strong>atendido</strong></h1><p class="intro-text">Clínicas, laboratórios e parceiros com desconto perto de você. Escolha e emita a guia na hora.</p></div><span class="soft-badge success">Até 35% de desconto</span></div>
+          <section class="panel net-ai" aria-labelledby="net-ai-title">
+            <div class="net-ai-head"><span class="net-ai-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20.4l-.8-1.9-1.9-.8 1.9-.8z"/></svg></span><div><p class="eyebrow">BUSCA COM ASSISTENTE</p><h2 id="net-ai-title">Conte o que você precisa</h2></div></div>
+            <form class="net-ai-form" data-net-ai-form><label class="sr-only" for="net-ai-input">Descreva o atendimento</label><input id="net-ai-input" type="text" autocomplete="off" maxlength="160" placeholder="Ex.: pediatra para minha filha perto de casa" data-net-ai-input /><button class="button sos-action" type="submit">Buscar</button></form>
+            <div class="net-ai-chips" data-net-ai-chips><button type="button">Pediatra para a Ana perto de casa</button><button type="button">Exame de sangue em São Paulo</button><button type="button">Dentista em Barueri</button><button type="button">Cardiologista em Limeira</button></div>
+            <div class="net-ai-answer" data-net-ai-answer aria-live="polite" hidden></div>
+          </section>
+          <details class="net-manual"><summary>Prefere filtrar sozinho? <span>Estado, cidade e especialidade</span></summary>
+          <div class="panel net-filters" role="search">
+            <label><span>Estado</span><select data-net-state></select></label>
+            <label><span>Cidade</span><select data-net-city></select></label>
+            <label><span>Especialidade</span><select data-net-spec></select></label>
+            <label class="net-name"><span>Nome do local</span><span class="net-input"><img src="/icons/search.svg" alt="" aria-hidden="true" /><input type="search" placeholder="Ex.: Lab Bom Pastor" autocomplete="off" data-net-name /></span></label>
+          </div>
+          </details>
+          <p class="net-count" data-net-count aria-live="polite"></p>
+          <div class="net-list" data-net-list></div>
+          <div class="panel net-empty" data-net-empty hidden><strong data-net-empty-title>Nenhum local encontrado.</strong><p data-net-empty-text></p><div class="appt-actions" data-net-empty-actions></div></div>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="bommed"><span aria-hidden="true">←</span> Guias e atendimentos</button></footer>
+        </section>
+
+        <section class="screen" data-screen="planos" aria-labelledby="planos-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">PLANOS E BENEFÍCIOS</p><h1 id="planos-title">Mais proteção para <strong>quem você ama</strong></h1><p class="intro-text">Compare e peça pelo app. Um consultor liga para confirmar as condições do seu caso.</p></div></div>
+          <article class="panel planos-current"><span class="benefit-icon small tone-cremacao"><span><img src="/icons/heart-handshake.svg" alt="" /></span></span><div><small>SEU PLANO HOJE</small><strong>{plan.displayName}</strong><span>{plan.monthlyAmount} por mês · {beneficiaries.length} pessoas protegidas</span></div><button class="text-link" type="button" data-route="plano">Ver coberturas <span aria-hidden="true">→</span></button></article>
+          <p class="planos-help"><img src="/icons/message-circle.svg" alt="" aria-hidden="true" /><span>Dúvidas? Fale com um consultor: <a href="tel:08009501010">0800 950 1010</a> ou WhatsApp, de segunda a sexta das 7h às 18h30 e aos sábados das 8h às 14h.</span></p>
+          <p class="planos-overdue" data-overdue-note hidden><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" /><span>Você pode pedir a contratação normalmente. A troca ou inclusão só é efetivada depois que as parcelas em atraso forem pagas, e a nossa equipe trata as duas coisas no mesmo contato.</span></p>
+          <div class="filter-chips planos-filters" role="group" aria-label="Filtrar planos" data-plan-filters>
+            <button class="active" type="button" aria-pressed="true" data-plan-filter="all">Todos <b>{plansCatalog.length}</b></button>
+            {planCats.map(([id, label]) => <button type="button" aria-pressed="false" data-plan-filter={id}>{label} <b>{plansCatalog.filter(o => o.cat === id).length}</b></button>)}
+          </div>
+          <div class="upgrade-grid planos-grid">
+            {plansCatalog.map(offer => (
+              <article class="panel upgrade-card" data-plan-cat={offer.cat}>
+                <p class="planos-cat">{offer.catName}{offer.tag && <span>{offer.tag}</span>}</p>
+                <div class="upgrade-head"><div><h3>{offer.name}</h3></div>{offer.name === 'BD Família TOTAL+' && <span class="soft-badge success">Seu plano</span>}</div>
+                <p class="planos-text">{offer.text}</p>
+                <p class={`upgrade-price${offer.price.startsWith('R$') ? '' : ' is-quote'}`}>{offer.from && <small>a partir de </small>}<strong>{offer.price}</strong>{offer.price.startsWith('R$') && ' /mês'}</p>
+                {offer.note && <p class="planos-note">{offer.note}</p>}
+                <ul class="upgrade-items">{offer.items.map(item => <li>{item}</li>)}</ul>
+                {offer.name === 'BD Família TOTAL+'
+                  ? <button class="button button-ghost upgrade-cta" type="button" data-route="plano">Ver meu plano <span aria-hidden="true">→</span></button>
+                  : <button class="button button-primary upgrade-cta" type="button" data-plan-pick={offer.id}>{offer.price.startsWith('R$') ? (offer.options ? 'Escolher opção' : 'Quero contratar') : 'Falar com consultor'} <span aria-hidden="true">→</span></button>}
+              </article>
+            ))}
+          </div>
+          <p class="upgrade-footnote">Tabela de vendas para contratos novos 2026, atualizada em 28/09/2026. As condições completas constam do contrato. Confirme as do seu caso com um consultor antes de contratar.</p>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
         <section class="screen" data-screen="chamados" aria-labelledby="chamados-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">SOLICITAÇÕES</p><h1 id="chamados-title">Meus <strong>chamados</strong></h1><p class="intro-text">Acompanhe seus pedidos. O que você resolveu por telefone, WhatsApp ou no balcão também aparece aqui.</p></div><button class="button button-primary" type="button" data-ticket-new><img src="/icons/file-text.svg" alt="" aria-hidden="true" /> Abrir chamado</button></div>
           <div class="tickets-help panel"><span class="tickets-help-icon"><img src="/icons/message-circle.svg" alt="" /></span><div><strong>Antes de abrir, fale com o assistente</strong><small>Ele resolve a maioria dos pedidos na hora. Se não conseguir, ele mesmo abre o chamado para a nossa equipe.</small></div><button class="text-link" type="button" data-open-assistant>Falar com o assistente <span aria-hidden="true">→</span></button></div>
@@ -534,6 +629,14 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="instituto" aria-labelledby="instituto-title">
+          <div class="care-gate panel" data-care-gate role="region" aria-labelledby="care-gate-title" hidden>
+            <span class="care-gate-icon"><img src="/icons/heart-handshake.svg" alt="" /></span>
+            <p class="eyebrow">ANTES DE CONTINUAR</p>
+            <h2 id="care-gate-title">Este espaço fala sobre perda e luto</h2>
+            <p>Aqui você encontra acolhimento e apoio psicológico para a sua família. Os textos podem trazer emoções fortes. Vá no seu tempo.</p>
+            <div class="care-gate-actions"><button class="button button-primary" type="button" data-care-continue>Quero continuar</button><button class="button button-ghost" type="button" data-route="inicio">Agora não</button></div>
+            <small>Se você está em sofrimento e precisa conversar agora, ligue 188 (CVV), de graça, 24 horas.</small>
+          </div>
           <article class="support-hero"><div class="support-glow"></div><div><button class="page-back page-back-light" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow light">INSTITUTO DO LUTO</p><h1 id="instituto-title">Você não está <strong>sozinho.</strong></h1><p>Acolhimento profissional, gratuito e confidencial para titulares e dependentes.</p><button class="button button-light" type="button" data-focus-support>Abrir solicitação de apoio</button></div><span class="support-symbol"><img src="/icons/heart-handshake.svg" alt="" /></span></article>
           <div class="support-layout"><form class="panel support-form" data-support-form><div class="panel-title"><div><p class="eyebrow">NOVO PROTOCOLO</p><h3>Como podemos ajudar?</h3></div></div><fieldset><legend>Tipo de apoio</legend><label class="radio-card"><input type="radio" name="apoio" value="Acolhimento individual" checked /><span><strong>Acolhimento individual</strong><small>Conversa reservada com um profissional.</small></span></label><label class="radio-card"><input type="radio" name="apoio" value="Grupo de apoio" /><span><strong>Grupo de apoio</strong><small>Encontros mediados em um ambiente seguro.</small></span></label><label class="radio-card"><input type="radio" name="apoio" value="Apoio familiar" /><span><strong>Apoio familiar</strong><small>Orientação para toda a família.</small></span></label></fieldset><label>Para quem é o apoio?<select name="beneficiario">{beneficiaries.map((person) => <option>{person.name} — {person.role}</option>)}</select></label><label>Mensagem opcional<textarea name="mensagem" rows="4" maxlength="1000" placeholder="Conte brevemente como podemos ajudar..."></textarea></label><button class="button button-primary full" type="submit">Abrir protocolo</button></form><aside class="privacy-note"><img src="/icons/shield-check.svg" alt="" /><h3>Seu espaço é seguro</h3><p>As informações compartilhadas são confidenciais e usadas apenas para direcionar o acolhimento.</p><span>Retorno em até 24 horas úteis</span></aside></div>
         </section>
@@ -559,8 +662,8 @@ const shortcuts = [
     const toast = document.querySelector('[data-toast-box]');
     const login = document.querySelector('[data-login]');
     const protectedSurfaces = [...document.querySelectorAll('.sidebar,.app-main,.bottom-nav')];
-    const individualRoutes = new Set(['inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
-    const roleRoutes = { dependente: new Set(['inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
+    const individualRoutes = new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
+    const roleRoutes = { dependente: new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
     const allowedRoutes = () => roleRoutes[document.body.dataset.role] || individualRoutes;
     const homeRoute = () => (document.body.dataset.role === 'empresa' ? 'bomcorp' : 'inicio');
     let isAuthenticated = sessionStorage.getItem('bp-master-authenticated') === 'true';
@@ -1096,8 +1199,10 @@ const shortcuts = [
     supportForm?.addEventListener('submit', event => {
       event.preventDefault();
       const data = new FormData(supportForm);
-      const protocol = `AP-${today.getFullYear()}-${String(Math.floor(Math.random() * 90000) + 10000)}`;
-      openDialog({ eyebrow: 'INSTITUTO DO LUTO', title: 'Protocolo aberto', description: 'Guarde este número. Nossa equipe retorna em até 24 horas úteis.', fields: `<div class="dialog-information"><strong>${escapeHtml(protocol)}</strong><p>${escapeHtml(data.get('apoio'))}<br />Para: ${escapeHtml(data.get('beneficiario'))}</p></div>`, submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} });
+      const note = String(data.get('mensagem') || '').trim();
+      const ticket = createTicket({ category: 'Acolhimento', title: `Apoio: ${data.get('apoio')}`, request: `Apoio para ${data.get('beneficiario')}.${note ? ` ${note}` : ''}`, via: 'Instituto do Luto' });
+      document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+      openDialog({ eyebrow: 'INSTITUTO DO LUTO', title: `Protocolo ${ticket.id}`, description: 'Recebemos o seu pedido. Uma pessoa da nossa equipe entra em contato em até 24 horas úteis. Você acompanha em Meus chamados.', fields: `<div class="dialog-information span-2"><strong>${escapeHtml(data.get('apoio'))}</strong><p>Para: ${escapeHtml(data.get('beneficiario'))}</p></div>`, submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} });
       supportForm.reset();
     });
     // ---------- Login unificado ----------
@@ -1579,6 +1684,16 @@ const shortcuts = [
         selection.hidden = false;
       }));
       beneficiary.addEventListener('change', syncSelection);
+      document.addEventListener('bp:guide-prefill', event => {
+        const { category, specialty, professional, person } = event.detail || {};
+        if (person) { const opt = [...beneficiary.options].find(o => o.textContent.startsWith(person)); if (opt) beneficiary.value = opt.value || opt.textContent; }
+        const button = categoryButtons.find(item => item.dataset.guideCategory === category); if (!button) return;
+        button.click();
+        Object.assign(state, { specialty, professional: professional || '' });
+        search.value = state.professional || state.specialty; suggestions.hidden = true; search.setAttribute('aria-expanded', 'false');
+        syncSelection(); selection.hidden = false;
+        setTimeout(() => { search.blur(); suggestions.hidden = true; search.setAttribute('aria-expanded', 'false'); guideFlow.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 240);
+      });
       guideFlow.querySelector('[data-guide-review]').addEventListener('click', () => {
         if (!state.category || !state.specialty) { showToast('Escolha o atendimento antes de continuar'); search.focus(); return; }
         guideFlow.querySelector('[data-confirm-category]').textContent = state.category;
@@ -1669,6 +1784,172 @@ const shortcuts = [
     }
     ['bp:plan-status', 'bp:tickets-changed'].forEach(type => document.addEventListener(type, () => queueMicrotask(renderPendencias)));
     window.addEventListener('hashchange', renderPendencias);
+
+    // ---------- Central de Acionamento: busca + categorias ----------
+    const svcSearch = document.querySelector('[data-svc-search]');
+    let svcFilter = 'all';
+    const renderServices = () => {
+      const q = normalizeText(svcSearch?.value || '').trim(); let total = 0;
+      document.querySelectorAll('[data-svc-group]').forEach(group => {
+        let shown = 0;
+        group.querySelectorAll('[data-svc-card]').forEach(card => {
+          const ok = (svcFilter === 'all' || group.dataset.svcGroup === svcFilter || (svcFilter === 'h24' && card.dataset.svcH24)) && (!q || q.split(/\s+/).every(word => normalizeText(card.dataset.svcText).includes(word)));
+          card.hidden = !ok; if (ok) shown += 1;
+        });
+        group.hidden = !shown; total += shown;
+      });
+      document.querySelector('[data-svc-empty]').hidden = total > 0;
+    };
+    svcSearch?.addEventListener('input', renderServices);
+    document.querySelectorAll('[data-svc-filter]').forEach(button => button.addEventListener('click', () => {
+      svcFilter = button.dataset.svcFilter;
+      document.querySelectorAll('[data-svc-filter]').forEach(item => { const on = item === button; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+      renderServices();
+    }));
+
+    // ---------- Rede credenciada: estado → cidade → especialidade ----------
+    const netData = mockData.network || [];
+    const netCatalog = mockData.guideCatalog || [];
+    const netState = document.querySelector('[data-net-state]'); const netCity = document.querySelector('[data-net-city]');
+    const netSpec = document.querySelector('[data-net-spec]'); const netName = document.querySelector('[data-net-name]');
+    const netList = document.querySelector('[data-net-list]');
+    const uniq = list => [...new Set(list)].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    const fillSelect = (select, values, all) => { const prev = select.value; select.innerHTML = (all ? `<option value="">${all}</option>` : '') + values.map(v => `<option>${escapeHtml(v)}</option>`).join(''); if (values.includes(prev)) select.value = prev; };
+    const specCategory = spec => netCatalog.find(item => item.specialty === spec)?.category || 'Consulta';
+    const mapsUrl = item => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.address}, ${item.city} - ${item.state}`)}`;
+    const renderNetwork = () => {
+      if (!netList) return;
+      const spec = netSpec.value; const q = normalizeText(netName.value).trim();
+      const match = item => (!spec || item.specialties.includes(spec)) && (!q || normalizeText(item.name).includes(q));
+      const visible = netData.filter(item => item.state === netState.value && item.city === netCity.value && match(item));
+      document.querySelector('[data-net-count]').textContent = visible.length ? `${visible.length} ${visible.length > 1 ? 'locais' : 'local'} em ${netCity.value}${spec ? ` para ${spec.toLocaleLowerCase('pt-BR')}` : ''}` : '';
+      netList.innerHTML = visible.map(item => {
+        const i = netData.indexOf(item); const tags = item.specialties.slice(0, 3); const more = item.specialties.length - tags.length;
+        return `<article class="panel net-card"><div class="net-head"><span class="soft-badge neutral">${escapeHtml(item.type)}</span><span class="discount-badge">até -${item.discount}</span></div><h3>${escapeHtml(item.name)}</h3><p class="net-address"><img src="/icons/home.svg" alt="" aria-hidden="true" />${escapeHtml(item.address)} · ${escapeHtml(item.district)}</p><ul class="net-tags">${tags.map(t => `<li class="${t === spec ? 'on' : ''}">${escapeHtml(t)}</li>`).join('')}${more > 0 ? `<li>+${more}</li>` : ''}</ul><div class="net-actions"><button type="button" class="button sos-action" data-net-guide="${i}"><img src="/icons/file-text.svg" alt="" aria-hidden="true" />Emitir guia</button><a class="button button-ghost" href="tel:${item.phone.replace(/\D/g, '')}"><img src="/icons/phone.svg" alt="" aria-hidden="true" />Ligar</a><a class="button button-ghost" href="${mapsUrl(item)}" target="_blank" rel="noopener noreferrer">Como chegar</a></div></article>`;
+      }).join('');
+      const empty = document.querySelector('[data-net-empty]'); empty.hidden = visible.length > 0;
+      if (!visible.length) {
+        const elsewhere = netData.filter(item => item.city !== netCity.value && match(item));
+        const near = elsewhere.find(item => item.state === netState.value) || elsewhere[0];
+        document.querySelector('[data-net-empty-title]').textContent = `Ainda não temos ${spec ? spec.toLocaleLowerCase('pt-BR') : 'esse local'} em ${netCity.value}.`;
+        document.querySelector('[data-net-empty-text]').textContent = near ? `O mais perto fica em ${near.city} (${near.state}). Ou fale com o assistente que a gente procura com você.` : 'Fale com o assistente que a gente procura com você.';
+        document.querySelector('[data-net-empty-actions]').innerHTML = `${near ? `<button type="button" class="contact-action strong" data-net-go="${escapeHtml(near.state)}|${escapeHtml(near.city)}">Ver em ${escapeHtml(near.city)}</button>` : ''}<button type="button" class="contact-action" data-open-assistant-net>Falar com o assistente</button>`;
+      }
+    };
+    const syncCities = () => { fillSelect(netCity, uniq(netData.filter(item => item.state === netState.value).map(item => item.city))); };
+    if (netState) {
+      fillSelect(netState, uniq(netData.map(item => item.state)));
+      fillSelect(netSpec, uniq(netData.flatMap(item => item.specialties)), 'Todas');
+      const home = mockData.customer?.address || {};
+      if ([...netState.options].some(o => o.value === home.state)) netState.value = home.state;
+      syncCities(); if ([...netCity.options].some(o => o.value === home.city)) netCity.value = home.city;
+      netState.addEventListener('change', () => { syncCities(); renderNetwork(); });
+      [netCity, netSpec].forEach(el => el.addEventListener('change', renderNetwork));
+      netName.addEventListener('input', renderNetwork);
+      renderNetwork();
+    }
+    document.querySelector('[data-net-empty]')?.addEventListener('click', event => {
+      const go = event.target.closest('[data-net-go]');
+      if (go) { const [st, city] = go.dataset.netGo.split('|'); netState.value = st; syncCities(); netCity.value = city; renderNetwork(); return; }
+      if (event.target.closest('[data-open-assistant-net]')) document.dispatchEvent(new CustomEvent('bp:assistant-open'));
+    });
+    netList?.addEventListener('click', event => {
+      const button = event.target.closest('[data-net-guide]'); if (!button) return;
+      const item = netData[Number(button.dataset.netGuide)]; const spec = netSpec.value && item.specialties.includes(netSpec.value) ? netSpec.value : item.specialties[0];
+      navigate('bommed');
+      setTimeout(() => document.dispatchEvent(new CustomEvent('bp:guide-prefill', { detail: { category: specCategory(spec), specialty: spec, professional: item.name } })), 60);
+    });
+
+    // ---------- Rede credenciada: busca com assistente (simulada no front) ----------
+    const netAiForm = document.querySelector('[data-net-ai-form]'); const netAiInput = document.querySelector('[data-net-ai-input]');
+    const netAiAnswer = document.querySelector('[data-net-ai-answer]');
+    const specSynonyms = [
+      ['Pediatria', ['pediatra', 'pediatria', 'crianca', 'bebe']], ['Cardiologia', ['cardio', 'coracao', 'pressao alta']],
+      ['Dermatologia', ['dermato', 'pele', 'mancha', 'acne']], ['Clínico geral', ['clinico', 'medico geral', 'check up', 'checkup', 'gripe', 'febre']],
+      ['Hemograma completo', ['exame de sangue', 'hemograma', 'sangue']], ['Exame laboratorial', ['laboratorio', 'exame laboratorial', 'urina', 'fezes']],
+      ['Ultrassonografia', ['ultrassom', 'ultrassonografia', 'ecografia']], ['Raio-X', ['raio x', 'raio-x', 'radiografia']], ['Endoscopia', ['endoscopia']],
+      ['Fisioterapia', ['fisio', 'coluna', 'joelho', 'dor nas costas']], ['Psicologia', ['psicolog', 'terapia', 'ansiedade', 'luto']],
+      ['Fonoaudiologia', ['fono']], ['Nutrição', ['nutri', 'dieta', 'emagrecer']], ['Vacinação', ['vacina']],
+      ['Odontologia', ['dentista', 'dente', 'odonto', 'aparelho']], ['Óptica', ['oculos', 'otica', 'optica', 'lente', 'grau']],
+      ['Pequenos procedimentos ambulatoriais', ['procedimento', 'curativo', 'sutura']],
+    ];
+    const personWords = { ana: ['ana', 'filha'], lucas: ['lucas', 'filho'], joao: ['joao', 'marido', 'esposo', 'conjuge'], fernando: ['para mim', 'pra mim'] };
+    const netAiReply = text => {
+      const q = ` ${normalizeText(text)} `;
+      const spec = specSynonyms.find(([, words]) => words.some(w => q.includes(w)))?.[0] || '';
+      const cities = uniq(netData.map(item => item.city));
+      const home = mockData.customer?.address || {};
+      let city = cities.find(c => q.includes(normalizeText(c))) || (/(perto|casa|minha cidade|aqui)/.test(q) ? home.city : '') || netCity.value || home.city;
+      const st = netData.find(item => item.city === city)?.state || netState.value;
+      const personId = Object.keys(personWords).find(id => personWords[id].some(w => new RegExp(`(^|[^a-z])${w}([^a-z]|$)`).test(q)));
+      const person = personId ? (mockData.beneficiaries || []).find(b => b.id === personId) : null;
+      netState.value = st; syncCities(); netCity.value = city; netSpec.value = spec; netName.value = '';
+      renderNetwork();
+      const found = netData.filter(item => item.city === city && (!spec || item.specialties.includes(spec)));
+      const best = [...found].sort((a, b) => parseInt(b.discount, 10) - parseInt(a.discount, 10))[0];
+      const who = person ? ` para ${person.name.split(' ')[0]}` : '';
+      if (!spec) return { text: `Não entendi qual atendimento você procura. Pode dizer a especialidade ou o exame? Por exemplo: "dermatologista", "exame de sangue" ou "dentista". Enquanto isso, mostrei todos os locais em ${city}.` };
+      if (!best) {
+        const near = netData.find(item => item.specialties.includes(spec) && item.state === st) || netData.find(item => item.specialties.includes(spec));
+        return { text: `Ainda não temos ${spec.toLocaleLowerCase('pt-BR')} em ${city}.${near ? ` O mais perto é ${near.name}, em ${near.city}, com até ${near.discount} de desconto.` : ''}`, near, spec, person };
+      }
+      return { text: `Encontrei ${found.length} ${found.length > 1 ? 'locais' : 'local'} com ${spec.toLocaleLowerCase('pt-BR')} em ${city}${who}. O maior desconto é na ${best.name}: até ${best.discount}.`, best, spec, person };
+    };
+    const runNetAi = text => {
+      if (!text.trim() || !netAiAnswer) return;
+      netAiAnswer.hidden = false;
+      netAiAnswer.innerHTML = `<p class="net-ai-me">${escapeHtml(text)}</p><p class="net-ai-bot is-typing"><span></span><span></span><span></span></p>`;
+      setTimeout(() => {
+        const r = netAiReply(text); const target = r.best || r.near;
+        const action = target ? `<button type="button" class="contact-action strong" data-net-ai-guide="${netData.indexOf(target)}">Emitir guia${r.person ? ` para ${escapeHtml(r.person.name.split(' ')[0])}` : ''} na ${escapeHtml(target.name)}</button>` : '';
+        netAiAnswer.innerHTML = `<p class="net-ai-me">${escapeHtml(text)}</p><div class="net-ai-bot"><p>${escapeHtml(r.text)}</p>${action ? `<div class="appt-actions">${action}${r.near ? `<button type="button" class="contact-action" data-net-go="${escapeHtml(r.near.state)}|${escapeHtml(r.near.city)}">Ver em ${escapeHtml(r.near.city)}</button>` : ''}</div>` : ''}<small>Resposta do assistente de demonstração. Confira os dados antes de ir.</small></div>`;
+        netAiAnswer.dataset.spec = r.spec || ''; netAiAnswer.dataset.person = r.person ? r.person.name : '';
+      }, 700);
+    };
+    netAiForm?.addEventListener('submit', event => { event.preventDefault(); runNetAi(netAiInput.value); });
+    document.querySelector('[data-net-ai-chips]')?.addEventListener('click', event => { const chip = event.target.closest('button'); if (!chip) return; netAiInput.value = chip.textContent; runNetAi(chip.textContent); });
+    netAiAnswer?.addEventListener('click', event => {
+      const go = event.target.closest('[data-net-go]');
+      if (go) { const [st2, city2] = go.dataset.netGo.split('|'); netState.value = st2; syncCities(); netCity.value = city2; renderNetwork(); return; }
+      const button = event.target.closest('[data-net-ai-guide]'); if (!button) return;
+      const item = netData[Number(button.dataset.netAiGuide)]; const spec = netAiAnswer.dataset.spec || item.specialties[0];
+      navigate('bommed');
+      setTimeout(() => document.dispatchEvent(new CustomEvent('bp:guide-prefill', { detail: { category: specCategory(spec), specialty: spec, professional: item.name, person: netAiAnswer.dataset.person } })), 60);
+    });
+
+    // ---------- Vitrine: contratar vira chamado ----------
+    const planCatalogById = Object.fromEntries((mockData.plansCatalog || []).map(p => [p.id, p]));
+    document.querySelectorAll('[data-plan-pick]').forEach(button => button.addEventListener('click', () => {
+      const offer = planCatalogById[button.dataset.planPick]; if (!offer) return;
+      const priced = offer.price.startsWith('R$');
+      openDialog({
+        eyebrow: priced ? 'CONTRATAR' : 'FALAR COM CONSULTOR', title: offer.name,
+        description: priced ? `${offer.from ? 'A partir de ' : ''}${offer.price} por mês. Um consultor liga para confirmar as condições do seu caso. Você acompanha em Meus chamados.` : 'Um consultor liga para explicar e montar a proposta. Você acompanha em Meus chamados.',
+        fields: `${offer.options ? `<label class="span-2">Opção<select name="option">${offer.options.map(o => `<option>${escapeHtml(o)}</option>`).join('')}</select></label>` : ''}<label class="span-2">Melhor horário para ligarmos<select name="period"><option>Manhã (8h às 12h)</option><option>Tarde (12h às 18h)</option><option>Sábado de manhã</option></select></label>${planOverdue ? '<p class="ticket-note span-2"><img src="/icons/alert-triangle.svg" alt="" aria-hidden="true" />A efetivação depende do pagamento das parcelas em atraso. O consultor trata isso no mesmo contato.</p>' : ''}`,
+        submitLabel: priced ? 'Pedir contratação' : 'Pedir contato',
+        onSubmit: data => {
+          const option = data.get('option'); const period = String(data.get('period'));
+          const ticket = createTicket({ category: 'Plano e contrato', title: `${priced ? 'Contratar' : 'Conhecer'}: ${offer.name}`, request: `Tenho interesse em ${offer.name}${option ? ` (${option})` : ''}. Melhor horário: ${period}.`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          showToast(`Pedido ${ticket.id} enviado! Um consultor liga para você.`);
+        },
+      });
+    }));
+    document.addEventListener('bp:plan-status', event => { const note = document.querySelector('[data-overdue-note]'); if (note) note.hidden = !event.detail?.overdue; });
+
+    // ---------- Vitrine de planos: filtro por categoria ----------
+    document.querySelectorAll('[data-plan-filter]').forEach(button => button.addEventListener('click', () => {
+      const cat = button.dataset.planFilter;
+      document.querySelectorAll('[data-plan-filter]').forEach(item => { const on = item === button; item.classList.toggle('active', on); item.setAttribute('aria-pressed', String(on)); });
+      document.querySelectorAll('[data-plan-cat]').forEach(card => { card.hidden = cat !== 'all' && card.dataset.planCat !== cat; });
+    }));
+
+    // ---------- Acolhimento: aviso de conteúdo sensível (uma vez por sessão) ----------
+    const careScreen = document.querySelector('[data-screen="instituto"]'); const careGate = careScreen?.querySelector('[data-care-gate]');
+    const careSeen = () => { try { return sessionStorage.getItem('bp-care-ok') === '1'; } catch { return false; } };
+    const syncCareGate = () => { if (!careGate) return; const show = !careSeen(); careGate.hidden = !show; careScreen.classList.toggle('is-gated', show); };
+    careGate?.querySelector('[data-care-continue]')?.addEventListener('click', () => { try { sessionStorage.setItem('bp-care-ok', '1'); } catch {} syncCareGate(); careScreen.querySelector('.support-hero')?.scrollIntoView({ block: 'start' }); });
+    window.addEventListener('hashchange', syncCareGate); syncCareGate();
 
     // ---------- Acionar agora: telemedicina (demonstração) ----------
     document.querySelectorAll('[data-sos-video]').forEach(button => button.addEventListener('click', () => {
@@ -2001,7 +2282,7 @@ const shortcuts = [
       openDialog({
         eyebrow: 'COMUNICAR FALECIMENTO', title: 'Sentimos muito pela sua perda',
         description: `Vamos registrar o falecimento de ${person.name} e cuidar dos próximos passos com você. Não precisa resolver tudo agora.`,
-        fields: `<a class="death-call span-2" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><strong>Precisa do funeral agora?</strong><small>Ligue 0800 950 1010. Atendemos 24 horas.</small></span></a><label>Data do falecimento (se souber)<input type="date" name="date" max="${new Date().toISOString().slice(0, 10)}" /></label><label class="span-2">Quer nos contar algo? (opcional)<textarea name="note" rows="3" maxlength="400" placeholder="Ex.: o melhor horário para falarmos com você"></textarea></label>`,
+        fields: `<a class="death-call span-2" href="tel:08009403227"><img src="/icons/phone.svg" alt="" aria-hidden="true" /><span><strong>Precisa do funeral agora?</strong><small>Ligue 0800 940 3227. Atendemos 24 horas.</small></span></a><label>Data do falecimento (se souber)<input type="date" name="date" max="${new Date().toISOString().slice(0, 10)}" /></label><label class="span-2">Quer nos contar algo? (opcional)<textarea name="note" rows="3" maxlength="400" placeholder="Ex.: o melhor horário para falarmos com você"></textarea></label>`,
         submitLabel: 'Enviar comunicado',
         onSubmit: form => {
           const date = String(form.get('date') || ''); const note = String(form.get('note') || '').trim();
@@ -2239,13 +2520,19 @@ const shortcuts = [
     // Upgrade de plano (mock): pede contato de um consultor.
     const upgradeById = Object.fromEntries((mockData.upgrades || []).map(offer => [offer.id, offer]));
     document.querySelectorAll('[data-upgrade]').forEach(button => button.addEventListener('click', () => {
-      const offer = upgradeById[button.dataset.upgrade]; if (!offer) return;
+      const offer = button.dataset.upgrade === 'corp' ? { name: 'Bom Corp', price: 'Sob consulta' } : upgradeById[button.dataset.upgrade]; if (!offer) return;
       openDialog({
-        eyebrow: 'UPGRADE DE PLANO', title: offer.name,
-        description: `${offer.price} por mês. Um consultor liga para você para confirmar as condições e concluir a contratação.`,
+        eyebrow: 'CONTRATAR', title: offer.name,
+        description: offer.price.startsWith('R$') ? `${offer.price} por mês. Um consultor liga para você para confirmar as condições e concluir a contratação. Acompanhe em Meus chamados.` : 'Um consultor de empresas liga para você para entender a sua empresa e montar a proposta. Acompanhe em Meus chamados.',
         fields: '<label>Melhor horário para ligarmos<select name="period"><option>Manhã (8h às 12h)</option><option>Tarde (12h às 18h)</option><option>Noite (18h às 20h)</option></select></label>',
         submitLabel: 'Quero contratar',
-        onSubmit: data => { const when = { Manhã: 'de manhã', Tarde: 'à tarde', Noite: 'à noite' }[String(data.get('period')).split(' ')[0]] || ''; showToast(`Pedido enviado! Um consultor liga para você ${when}.`); },
+        onSubmit: data => {
+          const period = String(data.get('period'));
+          const ticket = createTicket({ category: 'Plano e contrato', title: `Quero contratar: ${offer.name}`, request: `Tenho interesse em ${offer.name} (${offer.price}${offer.price.startsWith('R$') ? '/mês' : ''}). Melhor horário para ligar: ${period}.`, via: 'pelo app' });
+          document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
+          const when = { Manhã: 'de manhã', Tarde: 'à tarde', Noite: 'à noite' }[period.split(' ')[0]] || '';
+          showToast(`Pedido ${ticket.id} enviado! Um consultor liga para você ${when}.`);
+        },
       });
     }));
     document.querySelectorAll('[data-member-update]').forEach(button => button.addEventListener('click', () => {
