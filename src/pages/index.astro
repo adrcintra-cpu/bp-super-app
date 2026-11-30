@@ -2295,7 +2295,10 @@ const shortcuts = [
           <div class="ticket-protocol"><span><small>PROTOCOLO</small><strong>${t.id}</strong></span><button type="button" class="contact-action" data-ticket-copy="${t.id}">Copiar</button></div>
           ${ticketSteps(t)}
           <div class="ticket-body"><span><small>SUA SOLICITAÇÃO</small><p>${escapeHtml(t.request)}</p></span>${t.update ? `<span class="ticket-update"><small>ÚLTIMA ATUALIZAÇÃO · ${escapeHtml(t.updated || '')}</small><p>${escapeHtml(t.update)}</p></span>` : ''}</div>
+          ${(t.history || []).length ? `<details class="ticket-timeline"${t.open ? ' open' : ''} data-ticket-tl="${t.id}"><summary>Linha do tempo <b>${t.history.length}</b></summary><ol>${[...t.history].reverse().map(h => `<li class="${/^Você/.test(h.who) ? 'me' : ''}"><time>${escapeHtml(h.when)}</time><strong>${escapeHtml(h.who)}</strong><p>${escapeHtml(h.text)}</p></li>`).join('')}</ol></details>` : ''}
           ${t.status === 'pendencia' ? `<div class="appt-actions"><button type="button" class="contact-action strong" data-ticket-reply="${t.id}">${escapeHtml(t.need || 'Responder')}</button></div>` : ''}
+          ${t.status === 'registrado' || t.status === 'andamento' ? `<div class="appt-actions"><button type="button" class="contact-action" data-ticket-add="${t.id}">Adicionar informação</button></div>` : ''}
+          ${t.status === 'concluido' ? (t.rating ? `<p class="ticket-rated">Você avaliou com ${t.rating} ${t.rating > 1 ? 'estrelas' : 'estrela'}. Obrigado!</p>` : `<div class="ticket-rate"><span>Como foi o atendimento?</span><span class="appt-stars" role="group" aria-label="Avaliar de 1 a 5">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-ticket-rate="${t.id}" data-stars="${n}" aria-label="${n} ${n > 1 ? 'estrelas' : 'estrela'}">★</button>`).join('')}</span></div>`) : ''}
         </article>`).join('');
       document.querySelector('[data-ticket-empty]').hidden = visible.length > 0;
       const count = status => ticketState.filter(t => status === 'all' || t.status === status || (status === 'andamento' && t.status === 'registrado')).length;
@@ -2312,20 +2315,31 @@ const shortcuts = [
     ticketList?.addEventListener('click', event => {
       const copy = event.target.closest('[data-ticket-copy]');
       if (copy) { navigator.clipboard?.writeText(copy.dataset.ticketCopy).catch(() => {}); showToast('Protocolo copiado'); return; }
+      const rate = event.target.closest('[data-ticket-rate]');
+      if (rate) { const t = ticketState.find(x => x.id === rate.dataset.ticketRate); if (t) { t.rating = Number(rate.dataset.stars); renderTickets(); showToast('Obrigado pela avaliação!'); } return; }
+      const add = event.target.closest('[data-ticket-add]');
+      if (add) {
+        const t = ticketState.find(x => x.id === add.dataset.ticketAdd);
+        openDialog({ eyebrow: `CHAMADO ${t.id}`, title: 'Adicionar informação', description: 'O que você escrever vai para a mesma pessoa que cuida do seu pedido.',
+          fields: '<label class="span-2">Mensagem<textarea name="msg" rows="3" required placeholder="Escreva aqui"></textarea></label><label class="span-2">Anexo (opcional)<input type="file" name="file" accept="image/*,.pdf" /></label>',
+          submitLabel: 'Enviar',
+          onSubmit: form => { const msg = String(form.get('msg') || '').trim(); if (!msg) return false; (t.history ||= []).push({ when: nowLabel(), who: 'Você, pelo app', text: msg + (form.get('file')?.name ? ` (anexo: ${form.get('file').name})` : '') }); t.open = true; renderTickets(); showToast('Informação enviada'); } });
+        return;
+      }
       const reply = event.target.closest('[data-ticket-reply]');
       if (reply) {
         const ticket = ticketState.find(t => t.id === reply.dataset.ticketReply);
         openDialog({ eyebrow: `CHAMADO ${ticket.id}`, title: ticket.need || 'Responder chamado', description: ticket.update,
           fields: '<label class="span-2">Mensagem para a equipe<textarea name="msg" rows="3" placeholder="Escreva aqui" required></textarea></label><label class="span-2">Anexo (foto ou PDF)<input type="file" name="file" accept="image/*,.pdf" /></label>',
           submitLabel: 'Enviar resposta',
-          onSubmit: form => { if (!String(form.get('msg') || '').trim() && !(form.get('file') && form.get('file').name)) return false; ticket.status = 'andamento'; ticket.update = 'Recebemos sua resposta. A equipe vai conferir e seguir com o pedido.'; ticket.updated = today.toLocaleDateString('pt-BR'); renderTickets(); showToast('Resposta enviada. O chamado voltou para andamento.'); } });
+          onSubmit: form => { if (!String(form.get('msg') || '').trim() && !(form.get('file') && form.get('file').name)) return false; ticket.status = 'andamento'; ticket.update = 'Recebemos sua resposta. A equipe vai conferir e seguir com o pedido.'; ticket.updated = today.toLocaleDateString('pt-BR'); (ticket.history ||= []).push({ when: nowLabel(), who: 'Você, pelo app', text: (String(form.get('msg') || '').trim() || 'Documento enviado.') + (form.get('file')?.name ? ` (anexo: ${form.get('file').name})` : '') }); ticket.open = true; renderTickets(); showToast('Resposta enviada. O chamado voltou para andamento.'); } });
       }
     });
     let ticketSeq = 470;
     const createTicket = ({ category, title, request, via }) => {
       ticketSeq += 1;
       const d = new Date(); const id = `BP-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}-0${ticketSeq}`;
-      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, fresh: true };
+      const ticket = { id, category, title, opened: nowLabel(), status: 'registrado', request, update: 'Recebemos seu pedido. Uma pessoa da nossa equipe responde em até 1 dia útil, pelo seu contato principal.', updated: today.toLocaleDateString('pt-BR'), via, fresh: true, history: [{ when: nowLabel(), who: `Você, ${via || 'pelo app'}`.replace('Você, Instituto do Luto', 'Você, no Acolhimento'), text: 'Pedido registrado.' }] };
       ticketState.unshift(ticket); renderTickets();
       return ticket;
     };

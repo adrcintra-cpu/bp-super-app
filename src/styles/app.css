@@ -1896,3 +1896,28 @@ html,body{max-width:100%;overflow-x:clip}
 @media(max-width:1100px){.cad-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.cad-deps{grid-template-columns:1fr}}
 @media(max-width:820px){.cad-extra,.cad-sec-grid{grid-template-columns:1fr}}
 @media(max-width:599px){.cad-summary{padding:16px}.cad-pend{width:100%}.cad-tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding:2px 16px 6px}.cad-tabs::-webkit-scrollbar{display:none}.cad-tabs button{flex:0 0 72%}.cad-dep-data{grid-template-columns:1fr 1fr}.cad-dep-data div:last-child{grid-column:1/-1}.cad-consents li{flex-direction:column;gap:10px}.cad-access-list li{flex-wrap:wrap}.cad-access-list li .contact-action{margin-left:54px}}
+
+/* ===== V2 · Conta: Meus chamados ===== */
+.ticket-timeline{margin-top:4px;border-top:1px solid var(--line);padding-top:10px}
+.ticket-timeline summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;color:var(--navy);font-size:.5938rem;font-weight:600}
+.ticket-timeline summary::-webkit-details-marker{display:none}
+.ticket-timeline summary:after{content:'↓';color:var(--orange);font-weight:700}
+.ticket-timeline[open] summary:after{content:'↑'}
+.ticket-timeline summary b{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#f2f4f8;color:var(--muted);font-size:.5rem;display:grid;place-items:center}
+.ticket-timeline ol{margin:12px 0 0;padding:0 0 0 18px;list-style:none;border-left:2px solid #eef1f6;display:grid;gap:12px}
+.ticket-timeline li{position:relative;display:grid;gap:2px}
+.ticket-timeline li:before{content:'';position:absolute;left:-24px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #c9d1de}
+.ticket-timeline li:first-child:before{border-color:#ff7a0b;background:#ff7a0b}
+.ticket-timeline li.me strong{color:#c2410c}
+.ticket-timeline time{color:var(--muted);font-size:.5rem}
+.ticket-timeline strong{color:var(--navy);font-size:.5625rem}
+.ticket-timeline p{margin:0;color:var(--muted);font-size:.5625rem;line-height:1.5}
+.ticket-rate{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:#f7f8fb;color:var(--navy);font-size:.5625rem;font-weight:600}
+.ticket-rated{margin:0;color:#1a7f4b;font-size:.5625rem;font-weight:600}
+.ticket-list{align-items:start}
+.ticket-card{align-content:start}
+.ticket-rate .appt-stars{display:flex;gap:2px}
+.ticket-rate .appt-stars button{width:30px;height:30px;padding:0;background:none!important;box-shadow:none!important;color:#d3d9e3;font-size:20px;line-height:1;transition:color .15s,transform .15s}
+.ticket-rate .appt-stars:hover button{color:#ffb217}
+.ticket-rate .appt-stars button:hover~button{color:#d3d9e3}
+.ticket-rate .appt-stars button:hover{transform:scale(1.15)}
