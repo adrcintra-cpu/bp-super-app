@@ -80,10 +80,11 @@ export const mockBilling = {
 };
 
 export const mockCommunications = [
-  { category: "financeiro", unread: true, label: "FINANCEIRO", title: "Boleto disponível", message: "Sua mensalidade de outubro vence em 10/10.", time: "há 2h" },
-  { category: "bommed", unread: true, label: "BOMMED", title: "Nova guia autorizada", message: "Guia médica autorizada para Dr. Paulo Andrade.", time: "ontem" },
+  { category: "financeiro", unread: true, label: "FINANCEIRO", title: "Fatura de dezembro disponível", message: "Sua mensalidade de R$ 250,00 vence em 10/12. Pague por Pix ou boleto.", time: "há 2h", route: "financeiro" },
+  { category: "bommed", unread: true, label: "BOMMED", title: "Nova guia autorizada", message: "Guia médica autorizada para Dr. Paulo Andrade.", time: "ontem", route: "bommed" },
   { category: "notice", unread: false, label: "CADASTRO", title: "Telefone confirmado", message: "Seu novo telefone foi verificado com sucesso.", time: "2 dias" },
-  { category: "notice", unread: false, label: "COMUNICADO", title: "Novo benefício disponível", message: "Conheça as novas vantagens para titulares.", time: "5 dias" },
+  { category: "notice", unread: false, label: "COMUNICADO", title: "Novo benefício disponível", message: "Conheça as novas vantagens para titulares.", time: "5 dias", route: "planos" },
+  { category: "notice", unread: false, label: "NOVIDADE", title: "Novo app da Área do Cliente", message: "Entrar ficou mais fácil: só o CPF, e você pode confiar no seu aparelho por 30 dias.", time: "1 semana" },
 ];
 
 export const mockGuides = [

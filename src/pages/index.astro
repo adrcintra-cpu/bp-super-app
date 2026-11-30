@@ -34,7 +34,7 @@ const navItems = [
   { id: "financeiro", label: "Financeiro", icon: "wallet", group: "Financeiro e solicitações" },
   { id: "chamados", label: "Meus chamados", icon: "file-text", group: "Financeiro e solicitações", badge: String(tickets.filter(t => t.status === 'pendencia').length || '') },
   { id: "cadastro", label: "Meu cadastro", icon: "user", group: "Financeiro e solicitações" },
-  { id: "avisos", label: "Comunicação", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
+  { id: "avisos", label: "Avisos e novidades", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
   { id: "instituto", label: "Acolhimento", icon: "heart-handshake", group: "Apoio" },
   { id: "ajuda", label: "Ajuda", icon: "help-circle", group: "Apoio" },
   { id: "bomcorp", label: "Painel da empresa", icon: "building-2", group: "Empresa" },
@@ -88,7 +88,7 @@ const shortcuts = [
             <section class="bell-popover" id="bell-popover" data-bell-popover role="dialog" aria-label="Notificações" hidden>
               <div class="bell-head"><strong>Notificações</strong><button class="text-link" type="button" data-bell-read>Marcar como lidas</button></div>
               <ul class="bell-list" data-bell-list></ul>
-              <div class="bell-foot"><button class="text-link" type="button" data-route="avisos" data-bell-go>Comunicação <span aria-hidden="true">→</span></button><button class="text-link" type="button" data-route="chamados" data-bell-go>Meus chamados <span aria-hidden="true">→</span></button></div>
+              <div class="bell-foot"><button class="text-link" type="button" data-route="avisos" data-bell-go>Ver todos <span aria-hidden="true">→</span></button><button class="text-link" type="button" data-route="chamados" data-bell-go>Meus chamados <span aria-hidden="true">→</span></button></div>
             </section>
           </div>
           <button class="profile-button" type="button" data-profile-button aria-expanded="false">
@@ -368,8 +368,11 @@ const shortcuts = [
         </section>
 
         <section class="screen" data-screen="avisos" aria-labelledby="avisos-title">
-          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE COMUNICAÇÃO</p><h1 id="avisos-title">Avisos e <strong>comunicados</strong></h1><p class="intro-text">Tudo o que importa sobre seu plano e seus serviços.</p></div><button class="button button-ghost" type="button" data-mark-all-read>Marcar tudo como lido</button></div>
-          <div class="notice-layout"><div class="filter-chips"><button class="active" type="button" aria-pressed="true" data-notice-filter="all">Todos</button><button type="button" aria-pressed="false" data-notice-filter="notice">Avisos</button><button type="button" aria-pressed="false" data-notice-filter="financeiro">Boletos</button><button type="button" aria-pressed="false" data-notice-filter="bommed">BomMed</button><button type="button" aria-pressed="false" data-notice-filter="instituto">Instituto</button></div><article class="panel notice-list">{communications.map((message) => <button class:list={["notice-item", { unread: message.unread }]} type="button" data-notice-item data-notice-category={message.category}><span class:list={["list-icon", message.category === "financeiro" ? "orange" : message.category === "bommed" ? "blue" : message.title.includes("Telefone") ? "green" : "purple"]}><img src={`/icons/${message.category === "financeiro" ? "wallet" : message.category === "bommed" ? "heart-pulse" : message.title.includes("Telefone") ? "check-circle" : "bell"}.svg`} alt="" /></span><span><small>{message.label}</small><strong>{message.title}</strong><p>{message.message}</p></span><time>{message.time}</time></button>)}<p class="notice-empty" data-notice-empty hidden>Nenhum comunicado nesta categoria.</p></article></div>
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE NOTIFICAÇÕES</p><h1 id="avisos-title">Avisos e <strong>novidades</strong></h1><p class="intro-text">Tudo o que aconteceu no seu plano, num lugar só. O sino do topo mostra os mesmos avisos.</p></div><button class="button button-ghost" type="button" data-mark-all-read>Marcar tudo como lido</button></div>
+          <div class="filter-chips notif-filters" role="group" aria-label="Filtrar avisos">
+            {[['all', 'Todos'], ['unread', 'Não lidos'], ['chamados', 'Chamados'], ['financeiro', 'Financeiro'], ['saude', 'Saúde'], ['comunicados', 'Novidades']].map(([id, label], i) => <button class={i === 0 ? 'active' : ''} type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-notif-filter={id}>{label} <b data-notif-count={id}></b></button>)}
+          </div>
+          <article class="panel notice-list"><ul class="notif-list" data-notif-list></ul><p class="notice-empty" data-notif-empty hidden>Nada por aqui. Quando tiver novidade, ela aparece neste lugar e no sino.</p></article>
         </section>
 
         <section class="screen" data-screen="plano" aria-labelledby="plano-title">
@@ -1269,14 +1272,6 @@ const shortcuts = [
       prefSave.addEventListener('click', () => { saved = snapshot(); sync(); prefStatus.textContent = 'Preferências salvas agora.'; showToast('Preferências de comunicação salvas'); });
     }
 
-    const noticeItems = [...document.querySelectorAll('[data-notice-item]')];
-    const noticeEmpty = document.querySelector('[data-notice-empty]');
-    const syncUnreadCount = () => { const count = noticeItems.filter(item => item.classList.contains('unread')).length; document.querySelectorAll('.nav-badge,.profile-menu-badge,.avatar-shell i').forEach(badge => { badge.textContent = String(count); badge.hidden = count === 0; badge.setAttribute('aria-label', `${count} comunicados não lidos`); }); };
-    const openNotice = item => { item.classList.remove('unread'); syncUnreadCount(); const category = item.querySelector('small').textContent; const title = item.querySelector('strong').textContent; const message = item.querySelector('p').textContent; openDialog({ eyebrow: category, title, description: message, fields: '<div class="dialog-information"><strong>Mensagem recebida</strong><p>Este comunicado foi marcado como lido e permanece disponível na sua central.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); };
-    noticeItems.forEach(item => item.addEventListener('click', () => openNotice(item)));
-    document.querySelectorAll('[data-notice-filter]').forEach(button => button.addEventListener('click', () => { const category = button.dataset.noticeFilter; document.querySelectorAll('[data-notice-filter]').forEach(item => { item.classList.toggle('active', item === button); item.setAttribute('aria-pressed', String(item === button)); }); let visible = 0; noticeItems.forEach(item => { const match = category === 'all' || item.dataset.noticeCategory === category; item.hidden = !match; if (match) visible += 1; }); noticeEmpty.hidden = visible > 0; }));
-    document.querySelector('[data-mark-all-read]')?.addEventListener('click', () => { noticeItems.forEach(item => item.classList.remove('unread')); syncUnreadCount(); showToast('Todos os comunicados foram marcados como lidos'); });
-    syncUnreadCount();
 
     const downloadDocuments = {
       contrato: ['contrato-bom-pastor.txt', 'GRUPO BOM PASTOR\nContrato BP-2018-0315-248197\nPlano TOTAL+\nTitular: Fernando Ernerto\nVigência contínua desde 15/03/2018.'],
@@ -2603,29 +2598,64 @@ const shortcuts = [
     const bellButton = document.querySelector('[data-bell-button]');
     const bellPopover = document.querySelector('[data-bell-popover]');
     const bellRead = new Set();
-    const bellItems = () => [
-      ...ticketState.filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, icon: 'alert-triangle', tone: 'warning', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados' })),
-      ...ticketState.filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, icon: 'file-text', tone: 'info', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados' })),
-      ...(mockData.communications || []).filter(c => c.unread).map((c, i) => ({ id: `c-${i}`, icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', title: c.title, text: c.message, time: c.time, route: 'avisos' })),
+    // Central única de notificações: o sino e a tela Avisos usam a mesma lista e o mesmo "lido".
+    const notifCat = { financeiro: 'financeiro', bommed: 'saude', notice: 'comunicados', instituto: 'comunicados' };
+    const notifications = () => [
+      ...ticketState.filter(t => t.status === 'pendencia').map(t => ({ id: `t-${t.id}`, cat: 'chamados', icon: 'alert-triangle', tone: 'warning', label: 'CHAMADO', title: `Chamado ${t.id} precisa de você`, text: t.need || t.title, time: t.updated, route: 'chamados', unread: true })),
+      ...ticketState.filter(t => t.fresh).map(t => ({ id: `n-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'info', label: 'CHAMADO', title: `Chamado ${t.id} aberto`, text: t.title, time: 'agora', route: 'chamados', unread: true })),
+      ...((() => { try { return planOverdue; } catch { return false; } })() && document.body.dataset.role !== 'dependente' ? [{ id: 'f-late', cat: 'financeiro', icon: 'wallet', tone: 'warning', label: 'FINANCEIRO', title: 'Você tem parcelas em atraso', text: 'Pague por Pix e o plano volta a ficar em dia na hora.', time: 'hoje', route: 'financeiro', unread: true }] : []),
+      ...ticketState.filter(t => t.status === 'andamento' && !t.fresh).map(t => ({ id: `u-${t.id}`, cat: 'chamados', icon: 'file-text', tone: 'neutral', label: 'CHAMADO', title: `Chamado ${t.id} atualizado`, text: t.update || t.title, time: t.updated, route: 'chamados', unread: false })),
+      ...(mockData.communications || []).map((c, i) => ({ id: `c-${i}`, cat: notifCat[c.category] || 'comunicados', icon: c.category === 'financeiro' ? 'wallet' : c.category === 'bommed' ? 'heart-pulse' : 'bell', tone: 'neutral', label: c.label, title: c.title, text: c.message, time: c.time, route: c.route || '', unread: !!c.unread })),
     ];
+    const isUnread = item => item.unread && !bellRead.has(item.id);
+    const bellItems = () => notifications().filter(isUnread).concat(notifications().filter(item => !isUnread(item))).slice(0, 6);
+    let notifFilter = 'all';
+    const syncNotifBadges = () => {
+      const n = notifications().filter(isUnread).length;
+      document.querySelectorAll('[data-nav-badge="avisos"], .profile-menu-badge, .avatar-shell i').forEach(badge => { badge.textContent = String(n); badge.hidden = !n; badge.setAttribute?.('aria-label', `${n} avisos não lidos`); });
+    };
+    const renderNotifications = () => {
+      const list = document.querySelector('[data-notif-list]'); if (!list) return;
+      const all = notifications();
+      const by = f => all.filter(item => f === 'all' || (f === 'unread' ? isUnread(item) : item.cat === f));
+      document.querySelectorAll('[data-notif-count]').forEach(el => { const n = by(el.dataset.notifCount).length; el.textContent = n || ''; });
+      const visible = by(notifFilter);
+      list.innerHTML = visible.map(item => `<li><button type="button" class="notif-item ${isUnread(item) ? 'unread' : ''}" data-notif="${item.id}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span class="notif-copy"><small>${escapeHtml(item.label || '')}</small><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.text)}</p></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('');
+      document.querySelector('[data-notif-empty]').hidden = visible.length > 0;
+      syncNotifBadges();
+    };
+    document.querySelectorAll('[data-notif-filter]').forEach(button => button.addEventListener('click', () => {
+      notifFilter = button.dataset.notifFilter;
+      document.querySelectorAll('[data-notif-filter]').forEach(b => { const on = b === button; b.classList.toggle('active', on); b.setAttribute('aria-pressed', String(on)); });
+      renderNotifications();
+    }));
+    document.querySelector('[data-notif-list]')?.addEventListener('click', event => {
+      const btn = event.target.closest('[data-notif]'); if (!btn) return;
+      const item = notifications().find(n => n.id === btn.dataset.notif); if (!item) return;
+      bellRead.add(item.id); renderNotifications(); renderBell();
+      if (item.route) navigate(item.route);
+      else openDialog({ eyebrow: item.label || 'AVISO', title: item.title, description: item.text, submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} });
+    });
+    document.querySelector('[data-mark-all-read]')?.addEventListener('click', () => { notifications().forEach(item => bellRead.add(item.id)); renderNotifications(); renderBell(); showToast('Tudo marcado como lido'); });
     const renderBell = () => {
-      const items = bellItems(); const unread = items.filter(item => !bellRead.has(item.id)).length;
+      const items = bellItems(); const unread = notifications().filter(isUnread).length;
       const badge = document.querySelector('[data-bell-count]'); badge.textContent = String(unread); badge.hidden = !unread;
       bellButton?.setAttribute('aria-label', unread ? `Notificações: ${unread} novas` : 'Notificações');
-      document.querySelector('[data-bell-list]').innerHTML = items.length ? items.map(item => `<li><button type="button" class="${bellRead.has(item.id) ? '' : 'unread'}" data-bell-item="${item.route}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.text)}</small></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('') : '<li class="bell-empty">Tudo em dia por aqui.</li>';
+      document.querySelector('[data-bell-list]').innerHTML = items.length ? items.map(item => `<li><button type="button" class="${isUnread(item) ? 'unread' : ''}" data-bell-item="${item.route || 'avisos'}" data-bell-id="${item.id}"><span class="bell-icon ${item.tone}"><img src="/icons/${item.icon}.svg" alt="" /></span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.text)}</small></span><time>${escapeHtml(item.time || '')}</time></button></li>`).join('') : '<li class="bell-empty">Tudo em dia por aqui.</li>';
     };
     const closeBell = () => { if (!bellPopover || bellPopover.hidden) return; bellPopover.hidden = true; bellButton.setAttribute('aria-expanded', 'false'); };
     bellButton?.addEventListener('click', event => { event.stopPropagation(); const open = bellPopover.hidden; bellPopover.hidden = !open; bellButton.setAttribute('aria-expanded', String(open)); if (open) renderBell(); });
     bellPopover?.addEventListener('click', event => {
       event.stopPropagation();
-      if (event.target.closest('[data-bell-read]')) { bellItems().forEach(item => bellRead.add(item.id)); renderBell(); return; }
+      if (event.target.closest('[data-bell-read]')) { notifications().forEach(item => bellRead.add(item.id)); renderBell(); renderNotifications(); return; }
       const go = event.target.closest('[data-bell-item],[data-bell-go]');
-      if (go) { closeBell(); if (go.dataset.bellItem) navigate(go.dataset.bellItem); }
+      if (go) { closeBell(); if (go.dataset.bellId) { bellRead.add(go.dataset.bellId); renderBell(); renderNotifications(); } if (go.dataset.bellItem) navigate(go.dataset.bellItem); }
     });
     document.addEventListener('click', closeBell);
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && bellPopover && !bellPopover.hidden) { closeBell(); bellButton.focus(); } });
-    document.addEventListener('bp:tickets-changed', () => { if (bellButton) renderBell(); });
-    renderBell();
+    document.addEventListener('bp:tickets-changed', () => { if (bellButton) renderBell(); renderNotifications(); });
+    document.addEventListener('bp:plan-status', () => queueMicrotask(() => { renderBell(); renderNotifications(); }));
+    queueMicrotask(() => { renderBell(); renderNotifications(); });
 
     // ---------- BomMed: consulta de atendimentos ----------
     const apptPanel = document.querySelector('[data-appointments]');
