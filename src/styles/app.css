@@ -1663,3 +1663,34 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 @media(max-width:1100px){.net-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.net-name{grid-column:1/-1}}
 @media(max-width:820px){.net-list{grid-template-columns:1fr}}
 @media(max-width:599px){.net-filters{grid-template-columns:1fr 1fr;padding:16px}.net-filters label:nth-child(3){grid-column:1/-1}.net-actions{grid-template-columns:1fr 1fr}.net-actions .sos-action{grid-column:1/-1}}
+
+/* ===== V2 · Serviços: Planos e benefícios ===== */
+[data-plan-cat][hidden],[data-svc-card][hidden],[data-svc-group][hidden]{display:none!important}
+.planos-current{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:14px;align-items:center;padding:18px 22px;margin-bottom:18px}
+.planos-current div{display:grid;gap:2px}
+.planos-current small{font-size:.5rem;font-weight:700;letter-spacing:.08em;color:var(--muted)}
+.planos-current strong{color:var(--navy);font-size:.75rem}
+.planos-current span{color:var(--muted);font-size:.5625rem}
+.planos-filters{margin:0 0 16px}
+.planos-filters b{margin-left:4px;font-weight:700;opacity:.7}
+@media(max-width:599px){.planos-current{grid-template-columns:42px minmax(0,1fr)}.planos-current .text-link{grid-column:2;justify-self:start}.planos-filters{flex-wrap:nowrap;overflow-x:auto}.planos-filters button{flex:0 0 auto}}
+[data-screen="planos"] .upgrade-icon{background:linear-gradient(135deg,#ff4a08 0%,#ff7a0b 55%,#ffb217 100%)}
+[data-screen="planos"] .button-primary{background:linear-gradient(110deg,#ff4a08 0%,#ff6d0a 50%,#ff9a10 100%);color:#fff;--btn-bg:linear-gradient(110deg,#ff4a08 0%,#ff6d0a 50%,#ff9a10 100%);--relief-glow:rgba(255,94,8,.45)}
+
+/* ===== V2 · Serviços: Acolhimento ===== */
+[data-screen="instituto"].is-gated>:not(.care-gate){display:none!important}
+.care-gate{max-width:620px;margin:40px auto;padding:40px 36px;text-align:center;display:grid;justify-items:center;gap:10px}
+.care-gate-icon{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(110deg,#e9dcbd,#c0aa72);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 24px rgba(170,145,84,.25)}
+.care-gate-icon img{width:30px;filter:brightness(0) invert(1)}
+.care-gate h2{margin:0;font-size:clamp(1.25rem,2.4vw,1.75rem);font-weight:300;letter-spacing:-.03em;color:var(--navy)}
+.care-gate>p:not(.eyebrow){margin:0;max-width:460px;color:var(--muted);font-size:.6563rem;line-height:1.6}
+.care-gate-actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.care-gate small{margin-top:10px;color:var(--muted);font-size:.5625rem}
+@media(max-width:599px){.care-gate{margin:16px 0;padding:28px 20px}.care-gate-actions{width:100%;flex-direction:column}.care-gate-actions .button{width:100%;justify-content:center}}
+/* Menu lateral mais compacto com as novas telas */
+.sidebar{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.sidebar::-webkit-scrollbar{display:none}
+.side-nav{margin-top:26px;gap:2px}
+.side-nav .nav-item{min-height:40px;padding-top:7px;padding-bottom:7px}
+.nav-group+.nav-group{margin-top:6px}
+.sidebar-help{margin-top:18px;flex-shrink:0}
