@@ -103,9 +103,25 @@ const shortcuts = [
         <button class="accessibility-backdrop" type="button" data-accessibility-backdrop aria-label="Fechar opções de acessibilidade" hidden></button>
         <section class="accessibility-panel" id="accessibility-panel" data-accessibility-panel role="dialog" aria-modal="true" aria-labelledby="accessibility-title" hidden>
           <div class="accessibility-head"><div><p class="eyebrow">ACESSIBILIDADE</p><h2 id="accessibility-title">Acessibilidade</h2></div><button class="icon-button" type="button" data-accessibility-close aria-label="Fechar opções de acessibilidade"><img src="/icons/x.svg" alt="" /></button></div>
-          <p class="accessibility-description">Ajuste a visualização para deixar sua experiência mais confortável.</p>
-          <div class="accessibility-section"><h3>Tamanho do texto</h3><div class="font-scale-controls" role="group" aria-label="Ajustar tamanho do texto"><button type="button" data-font-action="decrease" aria-label="Diminuir texto">A−</button><button type="button" data-font-action="default" aria-label="Usar tamanho padrão">A</button><button type="button" data-font-action="increase" aria-label="Aumentar texto">A+</button></div><p class="font-scale-status" data-font-scale-status aria-live="polite">Tamanho padrão</p></div>
-          <button class="button button-ghost accessibility-reset" type="button" data-font-reset>Restaurar padrão</button>
+          <p class="accessibility-description">Toque em uma opção. A mudança é na hora e fica salva neste aparelho.</p>
+          <div class="a11y-size">
+            <div class="a11y-size-head"><span class="a11y-ico"><img src="/icons/type.svg" alt="" /></span><span class="a11y-copy"><strong>Tamanho do texto</strong><small data-font-scale-status aria-live="polite">Tamanho padrão</small></span></div>
+            <div class="a11y-size-steps" role="radiogroup" aria-label="Tamanho do texto">
+              <button type="button" role="radio" data-font-step="0" aria-label="Pequeno"><span style="font-size:13px">A</span></button>
+              <button type="button" role="radio" data-font-step="1" aria-label="Um pouco menor"><span style="font-size:15px">A</span></button>
+              <button type="button" role="radio" data-font-step="2" aria-label="Padrão"><span style="font-size:18px">A</span></button>
+              <button type="button" role="radio" data-font-step="3" aria-label="Grande"><span style="font-size:21px">A</span></button>
+              <button type="button" role="radio" data-font-step="4" aria-label="Muito grande"><span style="font-size:25px">A</span></button>
+            </div>
+          </div>
+          <div class="a11y-list">
+            <button class="a11y-row" type="button" role="switch" aria-checked="false" data-theme-toggle><span class="a11y-ico"><img src="/icons/moon.svg" alt="" /></span><span class="a11y-copy"><strong>Modo escuro</strong><small>Fundo escuro, menos brilho na tela</small></span><span class="theme-switch" aria-hidden="true"></span></button>
+            <button class="a11y-row" type="button" role="switch" aria-checked="false" data-a11y="contrast"><span class="a11y-ico"><img src="/icons/contrast.svg" alt="" /></span><span class="a11y-copy"><strong>Alto contraste</strong><small>Textos e bordas mais fortes</small></span><span class="theme-switch" aria-hidden="true"></span></button>
+            <button class="a11y-row" type="button" role="switch" aria-checked="false" data-a11y="reading"><span class="a11y-ico"><img src="/icons/book-open.svg" alt="" /></span><span class="a11y-copy"><strong>Leitura facilitada</strong><small>Mais espaço entre linhas e letras, links sublinhados</small></span><span class="theme-switch" aria-hidden="true"></span></button>
+            <button class="a11y-row" type="button" role="switch" aria-checked="false" data-a11y="motion"><span class="a11y-ico"><img src="/icons/pause-circle.svg" alt="" /></span><span class="a11y-copy"><strong>Menos movimento</strong><small>Desliga animações e efeitos</small></span><span class="theme-switch" aria-hidden="true"></span></button>
+          </div>
+          <button class="a11y-listen" type="button" data-a11y-listen><img src="/icons/volume-2.svg" alt="" /> <span>Ouvir esta tela</span></button>
+          <button class="button button-ghost accessibility-reset" type="button" data-font-reset>Voltar ao padrão</button>
         </section>
         <div class="profile-popover" data-profile-popover hidden>
           <div><strong>{customer.name}</strong><small>Titular • {plan.name}</small></div>
@@ -1055,25 +1071,51 @@ const shortcuts = [
     const accessibilityBackdrop = document.querySelector('[data-accessibility-backdrop]');
     const accessibilityClose = document.querySelector('[data-accessibility-close]');
     const fontStatus = document.querySelector('[data-font-scale-status]');
-    const fontActions = [...document.querySelectorAll('[data-font-action]')];
+    const fontSteps = [...document.querySelectorAll('[data-font-step]')];
     const fontScales = [0.9, 1, 1.1, 1.2, 1.3];
     let fontScaleIndex = Math.max(0, fontScales.indexOf(Number(document.documentElement.dataset.fontLevel || 1.1)));
     const defaultFontIndex = 2;
-    const fontLevelLabel = index => index === defaultFontIndex ? 'Tamanho padrão' : index < defaultFontIndex ? `Texto reduzido −${defaultFontIndex - index}` : `Texto aumentado +${index - defaultFontIndex}`;
+    const fontNames = ['Pequeno', 'Um pouco menor', 'Tamanho padrão', 'Grande', 'Muito grande'];
     const applyFontScale = (index, persist = true) => {
       fontScaleIndex = Math.max(0, Math.min(fontScales.length - 1, index));
       const scale = fontScales[fontScaleIndex];
       document.documentElement.style.setProperty('--font-scale', String(scale));
       document.documentElement.dataset.fontLevel = String(scale);
-      fontStatus.textContent = fontLevelLabel(fontScaleIndex);
-      const decrease = document.querySelector('[data-font-action="decrease"]');
-      const standard = document.querySelector('[data-font-action="default"]');
-      const increase = document.querySelector('[data-font-action="increase"]');
-      decrease.disabled = fontScaleIndex === 0;
-      increase.disabled = fontScaleIndex === fontScales.length - 1;
-      standard.setAttribute('aria-pressed', String(fontScaleIndex === defaultFontIndex));
+      fontStatus.textContent = fontNames[fontScaleIndex];
+      fontSteps.forEach((button, i) => { button.setAttribute('aria-checked', String(i === fontScaleIndex)); button.tabIndex = i === fontScaleIndex ? 0 : -1; });
       if (persist) { try { localStorage.setItem('accessibility-font-scale', String(scale)); } catch {} }
     };
+    // Preferências de acessibilidade (salvas no aparelho)
+    const a11yKeys = { contrast: 'high', reading: 'easy', motion: 'reduce' };
+    const a11yRows = [...document.querySelectorAll('[data-a11y]')];
+    const setA11y = (key, on, persist = true) => {
+      if (on) document.documentElement.dataset[key] = a11yKeys[key]; else delete document.documentElement.dataset[key];
+      a11yRows.filter(r => r.dataset.a11y === key).forEach(r => r.setAttribute('aria-checked', String(on)));
+      if (persist) { try { on ? localStorage.setItem('bp-a11y-' + key, '1') : localStorage.removeItem('bp-a11y-' + key); } catch {} }
+    };
+    a11yRows.forEach(row => {
+      setA11y(row.dataset.a11y, Boolean(document.documentElement.dataset[row.dataset.a11y]), false);
+      row.addEventListener('click', () => setA11y(row.dataset.a11y, row.getAttribute('aria-checked') !== 'true'));
+    });
+    // Ouvir esta tela: leitura em voz alta pelo próprio navegador
+    const listenButton = document.querySelector('[data-a11y-listen]');
+    const stopListening = () => { try { speechSynthesis.cancel(); } catch {} listenButton.classList.remove('on'); listenButton.querySelector('span').textContent = 'Ouvir esta tela'; };
+    if (!('speechSynthesis' in window)) listenButton.hidden = true;
+    listenButton.addEventListener('click', () => {
+      if (listenButton.classList.contains('on')) { stopListening(); return; }
+      const screen = document.querySelector('.screen.active');
+      const text = (screen?.innerText || '').replace(/\s+\n/g, '\n').replace(/\n{2,}/g, '.\n').slice(0, 4000);
+      if (!text.trim()) return;
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = 'pt-BR'; speech.rate = 0.95;
+      const voice = speechSynthesis.getVoices().find(v => v.lang?.toLowerCase().startsWith('pt'));
+      if (voice) speech.voice = voice;
+      speech.onend = stopListening; speech.onerror = stopListening;
+      speechSynthesis.cancel(); speechSynthesis.speak(speech);
+      listenButton.classList.add('on'); listenButton.querySelector('span').textContent = 'Parar leitura';
+    });
+    window.addEventListener('bp:navigate', stopListening);
+    window.addEventListener('hashchange', stopListening);
     const openAccessibility = () => {
       closeProfilePopover();
       accessibilityPanel.hidden = false;
@@ -1093,12 +1135,20 @@ const shortcuts = [
     accessibilityButton.addEventListener('click', () => accessibilityPanel.hidden ? openAccessibility() : closeAccessibility());
     accessibilityClose.addEventListener('click', closeAccessibility);
     accessibilityBackdrop.addEventListener('click', closeAccessibility);
-    fontActions.forEach(button => button.addEventListener('click', () => {
-      if (button.dataset.fontAction === 'decrease') applyFontScale(fontScaleIndex - 1);
-      if (button.dataset.fontAction === 'default') applyFontScale(defaultFontIndex);
-      if (button.dataset.fontAction === 'increase') applyFontScale(fontScaleIndex + 1);
-    }));
-    document.querySelector('[data-font-reset]').addEventListener('click', () => applyFontScale(defaultFontIndex));
+    fontSteps.forEach((button, i) => {
+      button.addEventListener('click', () => applyFontScale(i));
+      button.addEventListener('keydown', event => {
+        const move = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
+        if (!move) return;
+        event.preventDefault(); applyFontScale(fontScaleIndex + move); fontSteps[fontScaleIndex].focus();
+      });
+    });
+    document.querySelector('[data-font-reset]').addEventListener('click', () => {
+      applyFontScale(defaultFontIndex);
+      Object.keys(a11yKeys).forEach(key => setA11y(key, false));
+      if (document.documentElement.dataset.theme === 'dark') document.querySelector('[data-theme-toggle]')?.click();
+      showToast('Tudo voltou ao padrão');
+    });
     accessibilityPanel.addEventListener('keydown', event => {
       if (event.key === 'Escape') { event.preventDefault(); closeAccessibility(); return; }
       if (event.key !== 'Tab') return;
@@ -2809,20 +2859,20 @@ const shortcuts = [
     renderUnits();
 
     // ---------- Modo escuro: escolha salva neste aparelho ----------
-    const themeToggle = document.querySelector('[data-theme-toggle]');
+    const themeToggles = [...document.querySelectorAll('[data-theme-toggle]')];
     const applyTheme = dark => {
       document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      themeToggle?.setAttribute('aria-checked', String(dark));
+      themeToggles.forEach(t => t.setAttribute('aria-checked', String(dark)));
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0c1220' : '#033266');
     };
     applyTheme(document.documentElement.dataset.theme === 'dark');
-    themeToggle?.addEventListener('click', event => {
+    themeToggles.forEach(themeToggle => themeToggle.addEventListener('click', event => {
       event.stopPropagation();
       const dark = document.documentElement.dataset.theme !== 'dark';
       applyTheme(dark);
       try { localStorage.setItem('bp-theme', dark ? 'dark' : 'light'); } catch {}
       showToast(dark ? 'Modo escuro ligado' : 'Modo claro ligado');
-    });
+    }));
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');

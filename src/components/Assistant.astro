@@ -422,6 +422,7 @@
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let frame = 0; let px = 0; let py = 0;
     const look = (x, y) => {
+      if (document.documentElement.dataset.motion) { eyes.style.setProperty('--ex', '0px'); eyes.style.setProperty('--ey', '0px'); return; }
       const r = mascot.getBoundingClientRect(); const cx = r.left + r.width / 2; const cy = r.top + r.height / 2;
       const dx = x - cx; const dy = y - cy; const dist = Math.hypot(dx, dy) || 1;
       const reach = Math.min(1, dist / 220); const max = r.width * 0.09;
@@ -436,8 +437,8 @@
     document.addEventListener('mouseleave', () => { eyes.style.setProperty('--ex', '0px'); eyes.style.setProperty('--ey', '0px'); });
     // Piscar em intervalos naturais (às vezes duas vezes seguidas).
     const blink = () => {
-      mascot.classList.add('blink');
-      setTimeout(() => mascot.classList.remove('blink'), 140);
+      if (!document.documentElement.dataset.motion) { mascot.classList.add('blink');
+      setTimeout(() => mascot.classList.remove('blink'), 140); }
       if (Math.random() < 0.25) setTimeout(() => { mascot.classList.add('blink'); setTimeout(() => mascot.classList.remove('blink'), 130); }, 260);
       setTimeout(blink, 2200 + Math.random() * 3200);
     };
