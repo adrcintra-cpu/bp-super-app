@@ -414,8 +414,8 @@
     setTimeout(blink, 1800);
     // Feliz no hover/foco e ao abrir o assistente.
     const happy = on => mascot.classList.toggle('happy', on);
-    fab.addEventListener('pointerenter', () => happy(true));
-    fab.addEventListener('pointerleave', () => happy(false));
+    fab.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') happy(true); });
+    fab.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse') happy(false); });
     fab.addEventListener('focus', () => happy(true));
     fab.addEventListener('blur', () => happy(false));
     // Balãozinho "Posso te ajudar?": aparece um pouco depois de entrar, some sozinho e volta no hover.
@@ -427,9 +427,15 @@
       if (ms) bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
     };
     const hideBubble = () => { clearTimeout(bubbleTimer); bubble?.classList.remove('show'); };
-    setTimeout(() => showBubble(7000), 2200);
-    fab.addEventListener('pointerenter', () => showBubble());
-    fab.addEventListener('pointerleave', () => { if (bubble?.classList.contains('show')) bubbleTimer = setTimeout(hideBubble, 900); });
+    // Só dentro do sistema: no login o mascote fica escondido; o balão aparece ao entrar.
+    const inLogin = () => document.body.classList.contains('login-open');
+    let greeted = false;
+    const greet = () => { if (greeted || inLogin()) return; greeted = true; setTimeout(() => showBubble(7000), 1500); };
+    new MutationObserver(() => { if (inLogin()) { greeted = false; hideBubble(); } else greet(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    setTimeout(greet, 700);
+    // Só no mouse: no toque, o primeiro toque já abre (sem virar "hover" no iPhone).
+    fab.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') showBubble(); });
+    fab.addEventListener('pointerleave', event => { if (event.pointerType === 'mouse' && bubble?.classList.contains('show')) bubbleTimer = setTimeout(hideBubble, 900); });
     fab.addEventListener('click', hideBubble);
     bubble?.addEventListener('pointerenter', () => clearTimeout(bubbleTimer));
     bubble?.addEventListener('pointerleave', () => { bubbleTimer = setTimeout(hideBubble, 900); });

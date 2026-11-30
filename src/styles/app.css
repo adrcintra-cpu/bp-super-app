@@ -1755,7 +1755,7 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 
 /* ===== Assistente: mascote (orbe gelatinoso violeta → ciano) ===== */
 .assistant .assistant-fab{position:relative;width:66px;height:66px;padding:0;background:none!important;box-shadow:none!important;border-radius:50%;overflow:visible;corner-shape:round;filter:none!important;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
-.assistant .assistant-fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:none!important}
+@media(hover:hover){.assistant .assistant-fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:none!important}}
 .assistant .assistant-fab:focus-visible{outline:3px solid rgba(110,90,255,.45);outline-offset:4px}
 .assistant .assistant-fab-icon{display:none!important}
 .mascot{position:relative;display:block;width:100%;height:100%;border-radius:50%;
@@ -1799,3 +1799,18 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 .assistant.open .mascot-bubble{opacity:0;pointer-events:none}
 @media(max-width:599px){.mascot-bubble{right:72px;bottom:16px}}
 @media(prefers-reduced-motion:reduce){.mascot-bubble{transition:opacity .2s ease;transform:none}}
+/* Assistente: o mascote só aparece dentro do sistema. No login, "Preciso de ajuda" ainda abre o painel. */
+body.login-open .assistant-fab,body.login-open .mascot-bubble{display:none!important}
+
+/* ===== Celular: nada pode passar da largura da tela ===== */
+html,body{max-width:100%;overflow-x:clip}
+.svc-tools{grid-template-columns:minmax(0,1fr)}
+.svc-tools>*,.svc-search,.svc-search input{min-width:0}
+.security-foot{flex-wrap:wrap}
+@media(max-width:360px){.profile-photo-wrap{flex-direction:column;align-items:flex-start}.profile-photo-wrap .large-avatar{width:120px;height:120px;flex-basis:120px}}
+
+/* ===== Assistente: abre com animação suave (mais lenta no celular) ===== */
+@keyframes assistant-open-slow{from{opacity:0;transform:translateY(28px) scale(.94)}to{opacity:1;transform:none}}
+.assistant.open .assistant-panel{transform-origin:100% 100%;animation:assistant-open-slow .45s cubic-bezier(.33,.8,.4,1) both}
+@media(max-width:599px){.assistant.open .assistant-panel{animation-duration:.7s}}
+@media(prefers-reduced-motion:reduce){.assistant.open .assistant-panel{animation:none}}
