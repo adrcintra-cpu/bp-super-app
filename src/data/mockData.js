@@ -22,18 +22,32 @@ export const mockCustomer = {
 export const mockPlan = {
   name: "TOTAL+",
   status: "active",
-  monthlyAmount: "R$ 79,90",
+  monthlyAmount: "R$ 250,00",
   contract: "BP-2018-0315-248197",
   startDate: "15/03/2018",
-  nextDueDate: "10/10/2026",
+  nextDueDate: "10/11/2026",
   cardNumber: "BP-248197-22",
+  // Dados do palco "Seu plano" (Início)
+  displayName: "BD FAMILIA TOTAL MAIS",
+  product: "TOTAL MAIS",
+  contractNumber: "999201",
+  validity: "Vigente",
+  clientSince: "2 de janeiro de 2025",
+  overdue: { late: 3, expired: 1 },
 };
 
+export const mockUpgrades = [
+  { id: "combo", name: "Combo Multi Assistência", tag: "Quatro assistências num só plano", price: "R$ 99,90", icon: "layers", items: ["Assistência Funeral Nacional para o titular + 3 dependentes", "Bom Med: telemedicina 24h para o titular + 3 dependentes", "Bom Pet: cremação individual e telemedicina veterinária para 1 pet (até 10 anos e 40 kg)", "Bom Auto: assistência 24h com reboque de 100 km"], note: "Vidas abaixo de 70 anos. Carência da assistência funeral: 100 dias (morte natural) e 24 horas (acidental). Vigência de 48 meses." },
+  { id: "total", name: "BD Família TOTAL+", tag: "Upgrade disponível", price: "R$ 139,90", icon: "heart-handshake", items: ["Cremação e coroa de flores já inclusas", "Telemedicina Bom Med para o titular + todos os dependentes", "Translado do corpo de 300 km (ida e volta)", "Cartão auxílio-alimentação de R$ 120,00 por 6 meses"], note: "Titular e cônjuge até 70 anos; filhos, pais e sogros sem limite de idade. Vigência de 48 meses." },
+  { id: "pet", name: "Bom Pet", tag: "Proteção para o seu pet", price: "R$ 59,90", icon: "dog", items: ["Cremação individual do pet, com urna de cinzas e ata", "Telemedicina veterinária 24 horas ilimitada", "Consultas veterinárias presenciais por R$ 75,00 (rede premium)", "Até 3 pets no mesmo plano"], note: "Carência de 30 dias para a telemedicina e de 90 dias para a cremação. Vigência de 48 meses." },
+  { id: "auto", name: "Bom Auto Ultra", tag: "Assistência veicular completa", price: "R$ 99,00", icon: "car", items: ["Reboque de 500 km (ida e volta) e 12 acionamentos por vigência", "Carro reserva: até 5 dias por colisão e até 7 por roubo ou furto", "Rastreador com aplicativo e seguros de R$ 50 mil (danos materiais) e R$ 100 mil (danos corporais) a terceiros", "Sem franquia nos acionamentos e sem perfil de condutor"], note: "Carência inicial de 30 dias. Vigência de 12 meses. Não atende van, ônibus e caminhão." },
+];
+
 export const mockBeneficiaries = [
-  { id: "fernando", name: "Fernando Ernerto", role: "Titular", number: "BP-248197-22", benefitCode: "BP 9284 7712" },
-  { id: "joao", name: "João da Silva", role: "Cônjuge", number: "BP-248197-23", benefitCode: "BP 9284 7713" },
-  { id: "ana", name: "Ana da Silva", role: "Filha", number: "BP-248197-24", benefitCode: "BP 9284 7714" },
-  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715" },
+  { id: "fernando", name: "Fernando Ernerto", role: "Titular", number: "BP-248197-22", benefitCode: "BP 9284 7712", cpf: "529.982.247-25", birth: "12/04/1972", initials: "FE", detail: "Titular" },
+  { id: "joao", name: "João da Silva", role: "Cônjuge", number: "BP-248197-23", benefitCode: "BP 9284 7713", cpf: "248.438.034-80", birth: "14/02/1976", initials: "JS", detail: "Cônjuge" },
+  { id: "ana", name: "Ana da Silva", role: "Filha", number: "BP-248197-24", benefitCode: "BP 9284 7714", cpf: "390.533.447-05", birth: "22/07/2009", initials: "AS", detail: "Filha • 17 anos", accessCode: "DEP-4821" },
+  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715", cpf: "153.509.460-56", birth: "05/03/2014", initials: "LS", detail: "Filho • 12 anos" },
 ];
 
 export const mockBilling = {
@@ -99,6 +113,32 @@ export const mockAppData = {
   customer: mockCustomer,
   plan: mockPlan,
   beneficiaries: mockBeneficiaries,
+  upgrades: mockUpgrades,
+  // Benefícios ativos do plano (Início). "available" = não contratados, levam ao upgrade.
+  benefits: {
+    active: [
+      { id: "funeral", name: "Assistência funeral familiar", text: "Titular e 3 dependentes, com cremação e coroa de flores inclusas.", meta: "4 vidas protegidas", icon: "heart-handshake", tone: "cremacao", action: "Ver coberturas", route: "plano", target: "plan-coverages" },
+      { id: "bommed", name: "BomMed", text: "Telemedicina 24h e até 35% de desconto em consultas e exames.", meta: "3 guias emitidas em 2026", icon: "heart-pulse", tone: "med", action: "Emitir guia", route: "bommed" },
+      { id: "parceiros", name: "Rede de parceiros", text: "Descontos em farmácias, óticas e laboratórios com a carteirinha.", meta: "Carteirinha digital ativa", icon: "credit-card", tone: "auto", action: "Ver carteirinha", route: "carteirinha" },
+      { id: "translado", name: "Translado de 300 km", text: "Translado do corpo de até 300 km, ida e volta, sem custo extra.", meta: "Incluso no plano", icon: "car", tone: "corp", action: "Ver coberturas", route: "plano", target: "plan-coverages" },
+      { id: "instituto", name: "Instituto do Luto", text: "Acolhimento e apoio psicológico para toda a família.", meta: "Atendimento em até 24h", icon: "users", tone: "descanso", action: "Pedir apoio", route: "instituto" },
+    ],
+    available: [
+      { id: "pet", name: "BomPet", text: "Cremação e telemedicina veterinária", price: "R$ 59,90/mês", icon: "dog", tone: "pet" },
+      { id: "auto", name: "Bom Auto Ultra", text: "Reboque de 500 km e carro reserva", price: "R$ 99,00/mês", icon: "car", tone: "auto" },
+    ],
+  },
+  // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
+  contactPreferences: {
+    channels: [{ id: "email", label: "E-mail" }, { id: "sms", label: "SMS" }, { id: "whatsapp", label: "WhatsApp" }, { id: "app", label: "App" }],
+    topics: [
+      { id: "boletos", label: "Boletos e cobranças", hint: "Vencimentos, 2ª via e confirmação de pagamento", on: ["email", "whatsapp", "app"] },
+      { id: "plano", label: "Avisos do plano", hint: "Mudanças de cobertura, carteirinha e contrato", on: ["email", "app"] },
+      { id: "bommed", label: "BomMed e guias", hint: "Guias autorizadas e lembretes de consulta", on: ["whatsapp", "app"] },
+      { id: "seguranca", label: "Segurança e códigos de acesso", hint: "Sempre ativo para proteger sua conta", on: ["email", "sms"], locked: true },
+      { id: "ofertas", label: "Novidades e ofertas", hint: "Benefícios e campanhas do Grupo Bom Pastor", on: [] },
+    ],
+  },
   billing: mockBilling,
   communications: mockCommunications,
   guides: mockGuides,

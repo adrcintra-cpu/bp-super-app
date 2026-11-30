@@ -2,6 +2,9 @@
   <div class="login-visual" aria-hidden="true" style="--login-shape: url('/elements/login-mask.svg')">
     <img class="login-photo" src="/media/image-login.png" alt="" />
     <img class="login-photo-mobile" src="/media/image-login.png" alt="" />
+    <!-- Foto alternativa para empresas (CNPJ): mesmas classes, sobreposta e revelada por transição. -->
+    <img class="login-photo login-photo-corp" src="/media/image-login-empresa.jpg" alt="" decoding="async" />
+    <img class="login-photo-mobile login-photo-corp" src="/media/image-login-empresa.jpg" alt="" decoding="async" />
     <div class="login-message"><p>Seu cuidado.<br /><strong>Seu jeito de viver.</strong></p></div>
   </div>
   <!-- Login unificado: um campo por vez. O CPF/CNPJ define o caminho (titular, primeiro acesso, dependente, colaborador ou empresa). -->
@@ -11,6 +14,7 @@
     <div class="login-heading">
       <p class="eyebrow" data-login-eyebrow>ACESSAR MINHA CONTA</p>
       <button class="login-back" type="button" data-login-back hidden><span aria-hidden="true">←</span> <span data-login-back-label>Trocar CPF</span></button>
+      <span class="login-status-icon" data-login-status-icon aria-hidden="true" hidden></span>
       <h1 data-login-title tabindex="-1">Qual é o seu CPF?</h1>
       <p class="login-demo-hint" data-login-hint>É de empresa conveniada? Digite o CNPJ.</p>
     </div>
@@ -52,9 +56,10 @@
 
     <div class="login-step" data-login-step="new-password" hidden>
       <label>Nova senha<span class="password-field"><input type="password" autocomplete="new-password" placeholder="Crie sua senha" data-new-password /><button type="button" data-password-toggle aria-label="Mostrar senha" aria-pressed="false"><img src="/icons/eye-off.svg" alt="" /></button></span></label>
-      <p class="login-rule" data-password-rule aria-live="polite">Use pelo menos 8 caracteres.</p>
+      <p class="login-rule" data-password-rule aria-live="polite">Use pelo menos 6 caracteres.</p>
     </div>
 
+    <p class="login-notice" data-login-notice role="status" hidden></p>
     <p class="login-error" data-login-error role="alert" aria-live="polite" hidden></p>
     <button class="button button-primary full login-submit" type="submit" data-login-submit>Continuar</button>
     <div class="login-links"><button type="button" data-login-link="a">Preciso de ajuda</button><button type="button" data-login-link="b">Contas de teste</button></div>
