@@ -2073,3 +2073,5 @@ html,body{max-width:100%;overflow-x:clip}
 /* Empresa: o grupo "Empresa" vem primeiro no menu */
 body[data-role="empresa"] .side-nav,body[data-role="empresa"] .mobile-drawer nav{display:flex;flex-direction:column}
 body[data-role="empresa"] .nav-group:has([data-route="bomcorp"]){order:-1}
+/* Rodapé do menu: copyright pequeno na base */
+.sidebar-copy{margin:auto 0 0;padding:14px 8px 2px;color:var(--muted);font-size:.5rem;line-height:1.4;opacity:.8}
