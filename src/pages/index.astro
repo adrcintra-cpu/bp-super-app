@@ -1079,9 +1079,9 @@ const shortcuts = [
     const loginAccounts = {
       '52998224725': { kind: 'titular', name: 'Fernando Ernerto', first: 'Fernando', password: '123456', phone: '(11) •••••-5432', email: 'fe•••@email.com', birth: '12/04/1972', dependents: true },
       '11144477735': { kind: 'titular', name: 'Marina Costa', first: 'Marina', password: null, phone: '(11) •••••-2210', email: 'ma•••@email.com', birth: '15/08/1985' },
-      '39053344705': { kind: 'dependente', name: 'Ana da Silva', first: 'Ana', beneficiaryId: 'ana', depCode: 'DEP-4821', holder: 'Fernando' },
+      '39053344705': { kind: 'dependente', name: 'Ana da Silva', first: 'Ana', beneficiaryId: 'ana', depCode: 'DEP-4821', holder: 'Fernando', phone: '(11) •••••-4821' },
       '35379838839': { kind: 'colaborador', name: 'Carlos Mendes', first: 'Carlos', password: '123456', company: 'Empresa Demo Ltda', phone: '(11) •••••-7788', email: 'ca•••@empresa.com' },
-      '11222333000181': { kind: 'empresa', name: 'Empresa Demo Ltda', first: 'Empresa Demo', password: '123456' },
+      '11222333000181': { kind: 'empresa', name: 'Empresa Demo Ltda', first: 'Empresa Demo', password: '123456', email: 'rh•••@empresademo.com.br' },
       // Senha vencida (troca obrigatória a cada 12 meses).
       '98765432100': { kind: 'titular', name: 'Roberto Lima', first: 'Roberto', password: '123456', phone: '(11) •••••-2210', email: 'ro•••@email.com', birth: '22/09/1968', passwordExpired: true },
       // Um CPF com dois acessos: plano próprio (GBP Clientes) e convênio da empresa (Bom Corp). Cada um tem a sua senha.
@@ -1091,6 +1091,8 @@ const shortcuts = [
       ],
     };
     const DEMO_CODE = '123456';
+    // Opções da entrada V2 que o cliente ainda vai decidir (liga/desliga).
+    const LOGIN_FEATURES = { biometria: true, dependenteSms: true };
     const CODE_TTL = 10 * 60 * 1000; // código vale 10 minutos
     // Verificação em duas etapas com "confiar neste aparelho" (30 dias, salvo só neste navegador).
     const TRUST_DAYS = 30;
@@ -1156,10 +1158,12 @@ const shortcuts = [
       const views = {
         id: { title: 'Qual é o seu CPF?', hint: 'É de empresa conveniada? Digite o CNPJ.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: ['Contas de teste', openDemoAccounts] },
         password: account?.kind === 'empresa'
-          ? { title: account.name, hint: `${privateDoc(login$.doc)} · Digite a senha do administrador da empresa.`, submit: 'Entrar', a: ['Esqueci a senha', explainCompanyPassword], b: null }
+          ? { title: account.name, hint: `${privateDoc(login$.doc)} · Digite a senha do administrador da empresa.`, submit: 'Entrar', a: ['Esqueci a senha', () => startCodeFlow('forgot')], b: null }
           : { title: login$.remembered ? `Olá de novo, ${first}!` : `Olá, ${first}! Digite sua senha.`, hint: `${privateDoc(login$.doc)} · ${account?.kind === 'colaborador' ? `Colaborador · ${account.company}` : kindLabel[account?.kind] || ''}`, submit: 'Entrar', a: ['Esqueci a senha', () => startCodeFlow('forgot')], b: ['Entrar com código', () => startCodeFlow('code-login')] },
-        birth: { title: `Que bom ter você aqui, ${first}! Vamos criar sua senha.`, hint: 'É o seu primeiro acesso. Primeiro, confirme sua data de nascimento.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: null },
-        channel: flow === '2fa' ? { title: `Confirme que é você, ${first}`, hint: 'Por segurança, pedimos um código de 6 números quando você entra de um aparelho novo.', submit: 'Enviar código', a: ['Mudei de celular ou e-mail', explainContactChange], b: null } : { title: 'Onde você quer receber o código?', hint: 'É um código de 6 números. Ele só vai para os contatos do seu contrato.', submit: 'Enviar código', a: ['Mudei de celular ou e-mail', explainContactChange], b: null },
+        birth: { title: `Que bom ter você aqui, ${first}! Vamos criar sua senha.`, hint: 'É o seu primeiro acesso. Primeiro, confirme sua data de nascimento.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: ['Meu contrato está sem data de nascimento', reportMissingData] },
+        channel: flow === 'dep' ? { title: `Olá, ${first}! Vamos te mandar um código.`, hint: 'Você é dependente: não precisa de senha. Enviamos um código de 6 números para o seu celular.', submit: 'Enviar código', a: [`Tenho o código do titular (DEP-)`, () => goLoginStep('dependent')], b: ['Preciso de ajuda', openLoginHelp] }
+          : account?.kind === 'empresa' ? { title: 'Vamos criar uma senha nova', hint: 'Enviamos um código para o e-mail do responsável pela empresa. Depois você cria a nova senha do administrador.', submit: 'Enviar código', a: ['Mudou o responsável?', explainContactChange], b: null }
+          : flow === '2fa' ? { title: `Confirme que é você, ${first}`, hint: 'Por segurança, pedimos um código de 6 números quando você entra de um aparelho novo.', submit: 'Enviar código', a: ['Mudei de celular ou e-mail', explainContactChange], b: null } : { title: 'Onde você quer receber o código?', hint: 'É um código de 6 números. Ele só vai para os contatos do seu contrato.', submit: 'Enviar código', a: ['Mudei de celular ou e-mail', explainContactChange], b: null },
         code: { title: 'Digite o código que enviamos', hint: `Enviamos para ${contact || 'o seu contato'}. Demonstração: use ${DEMO_CODE}.`, submit: 'Confirmar', a: ['Reenviar código', resendCode], b: ['Receber de outro jeito', () => goLoginStep('channel')] },
         'new-password': { title: flow === 'forgot' || flow === 'expired' ? 'Crie uma senha nova' : 'Agora, crie sua senha', hint: 'Dica: uma frase curta é fácil de lembrar e difícil de adivinhar.', submit: 'Salvar e entrar', a: ['Preciso de ajuda', openLoginHelp], b: null },
         choose: { title: `${login$.remembered ? 'Olá de novo' : 'Olá'}, ${login$.options?.[0]?.first || ''}! Por onde você quer entrar?`, hint: 'Seu CPF tem dois acessos, cada um com a sua senha. Você pode trocar quando quiser.', submit: 'Continuar', a: ['Preciso de ajuda', openLoginHelp], b: null },
@@ -1168,7 +1172,7 @@ const shortcuts = [
           : { title: 'Esse código venceu', hint: 'Os códigos valem por 10 minutos. Peça um novo: ele chega em segundos.', submit: 'Enviar novo código', a: ['Receber de outro jeito', () => goLoginStep('channel')], b: ['Preciso de ajuda', openLoginHelp] },
         'password-expired': { title: `Sua senha venceu, ${first}`, hint: 'Por segurança, pedimos uma senha nova a cada 12 meses. É rapidinho: enviamos um código e você cria a nova.', submit: 'Criar senha nova', a: ['Preciso de ajuda', openLoginHelp], b: null },
         'password-done': { title: 'Pronto! Sua senha foi alterada.', hint: `Use a senha nova a partir de agora. Por segurança, avisamos também por e-mail${account?.email ? ` (${account.email})` : ''}. Não foi você? Ligue 0800 950 1010.`, submit: 'Entrar no app', a: null, b: null },
-        dependent: { title: `Olá, ${first}! Digite seu código de acesso.`, hint: `Peça ao titular do plano${account?.holder ? ` (${account.holder})` : ''}: no app, Meu Plano › Gerar código. Começa com DEP-.`, submit: 'Entrar', a: ['Não tenho o código', explainDependentCode], b: ['Preciso de ajuda', openLoginHelp] },
+        dependent: { title: `Olá, ${first}! Digite seu código de acesso.`, hint: `Peça ao titular do plano${account?.holder ? ` (${account.holder})` : ''}: no app, Meu Plano › Gerar código. Começa com DEP-.`, submit: 'Entrar', a: ['Não tenho o código', explainDependentCode], b: LOGIN_FEATURES.dependenteSms && account?.phone ? ['Receber código no meu celular', () => { login$.flow = 'dep'; goLoginStep('channel'); }] : ['Preciso de ajuda', openLoginHelp] },
       };
       const view = views[step];
       if (login$.sessionExpired && step === 'password' && account?.kind !== 'empresa') Object.assign(view, { title: `Sua sessão expirou, ${first}`, hint: `${privateDoc(login$.doc)} · Digite sua senha para voltar de onde parou.`, submit: 'Entrar de novo' });
@@ -1189,7 +1193,17 @@ const shortcuts = [
           loginEls.options.append(label);
         });
       }
-      if (step === 'channel') { loginEls.sms.textContent = account?.phone || ''; loginEls.email.textContent = account?.email || ''; }
+      if (step === 'channel') {
+        loginEls.sms.textContent = account?.phone || ''; loginEls.email.textContent = account?.email || '';
+        const smsOpt = loginEls.sms.closest('.login-channel'); const emailOpt = loginEls.email.closest('.login-channel');
+        smsOpt.hidden = !account?.phone; emailOpt.hidden = !account?.email || flow === 'dep';
+        const pick = !account?.phone ? 'email' : (flow === 'dep' ? 'sms' : null);
+        if (pick) { loginForm.querySelector(`input[name="login-channel"][value="${pick}"]`).checked = true; login$.channel = pick; }
+      }
+      const bio = loginForm.querySelector('[data-login-bio]');
+      if (bio) bio.hidden = !(LOGIN_FEATURES.biometria && step === 'password' && account && account.kind !== 'empresa' && (login$.remembered || isTrusted(login$.doc)));
+      loginForm.querySelector('[data-login-bio-prompt]').hidden = true;
+      const terms = loginForm.querySelector('[data-login-terms]'); if (terms) terms.hidden = !(step === 'new-password' && flow === 'first');
       if (step === 'code') updateResendLink();
       if (focus) requestAnimationFrame(() => {
         const input = loginSteps.find(section => !section.hidden)?.querySelector('input:not([type=checkbox]):not([disabled])');
@@ -1215,11 +1229,11 @@ const shortcuts = [
     }
     function continueWithAccount() {
       const account = login$.account; login$.tries = 0; login$.locked = false; loginEls.password.value = '';
-      if (account.kind === 'dependente') goLoginStep('dependent');
+      if (account.kind === 'dependente') { if (LOGIN_FEATURES.dependenteSms && account.phone) { login$.flow = 'dep'; login$.channel = 'sms'; loginForm.querySelector('input[name="login-channel"][value="sms"]').checked = true; goLoginStep('channel'); } else goLoginStep('dependent'); }
       else if (!account.password) { login$.flow = 'first'; goLoginStep('birth'); }
       else goLoginStep('password');
     }
-    function startCodeFlow(flow) { login$.flow = flow; login$.channel = 'sms'; loginForm.querySelector('input[name="login-channel"][value="sms"]').checked = true; goLoginStep('channel'); }
+    function startCodeFlow(flow) { const channel = login$.account?.phone ? 'sms' : 'email'; login$.flow = flow; login$.channel = channel; loginForm.querySelector(`input[name="login-channel"][value="${channel}"]`).checked = true; goLoginStep('channel'); }
     function updateResendLink() {
       clearTimeout(resendTimer);
       const wait = Math.ceil((login$.resendAt - Date.now()) / 1000);
@@ -1230,8 +1244,17 @@ const shortcuts = [
     }
     function resendCode() { if (Date.now() < login$.resendAt) return; login$.resendAt = Date.now() + 30000; login$.codeSentAt = Date.now(); login$.codeTries = 0; login$.codeBlocked = false; updateResendLink(); showToast('Enviamos um código novo. Use sempre o mais recente.'); }
     function openLoginHelp() { document.dispatchEvent(new CustomEvent('bp:assistant-open')); }
+    function reportMissingData() { document.dispatchEvent(new CustomEvent('bp:protocol', { detail: { category: 'Cadastro', title: 'Primeiro acesso: falta dado no contrato', request: `${privateDoc(login$.doc)}. Quero criar minha senha, mas meu contrato está sem data de nascimento ou CPF.` } })); }
+    // Biometria (só front): simula a leitura e entra.
+    const bioPrompt = loginForm.querySelector('[data-login-bio-prompt]'); let bioTimer;
+    loginForm.querySelector('[data-login-bio]')?.addEventListener('click', () => {
+      bioPrompt.hidden = false; bioPrompt.classList.remove('ok'); bioPrompt.querySelector('[data-bio-text]').textContent = 'Toque no sensor ou olhe para a câmera';
+      clearTimeout(bioTimer);
+      bioTimer = setTimeout(() => { bioPrompt.classList.add('ok'); bioPrompt.querySelector('[data-bio-text]').textContent = 'Reconhecido!'; bioTimer = setTimeout(() => completeLogin(), 600); }, 1400);
+    });
+    loginForm.querySelector('[data-bio-cancel]')?.addEventListener('click', () => { clearTimeout(bioTimer); bioPrompt.hidden = true; loginEls.password.focus(); });
     function explainCompanyPassword() { openDialog({ eyebrow: 'BOM CORP', title: 'Senha do administrador', description: 'Por segurança, a senha da empresa é trocada pela central de atendimento.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
-    function explainContactChange() { openDialog({ eyebrow: 'ACESSO', title: 'Mudou de celular ou e-mail?', description: 'O código só vai para os contatos do seu contrato. Para atualizar, fale com a central.', fields: '<div class="dialog-information"><strong>0800 950 1010</strong><p>Ligação gratuita. Seg. a sex., 7h às 18h30 · Sáb., 8h às 14h. Também pelo WhatsApp.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
+    function explainContactChange() { openDialog({ eyebrow: 'ACESSO', title: 'Mudou de celular ou e-mail?', description: 'O código só vai para os contatos do seu contrato. Abra um chamado e a nossa equipe atualiza para você, com segurança.', submitLabel: 'Abrir chamado', onSubmit: () => { setTimeout(() => document.dispatchEvent(new CustomEvent('bp:protocol', { detail: { category: 'Cadastro', title: 'Atualizar celular ou e-mail para receber o código', request: `${privateDoc(login$.doc)}. Não tenho mais acesso ao contato cadastrado e preciso atualizar para entrar no app.` } })), 220); } }); }
     function explainDependentCode() { openDialog({ eyebrow: 'DEPENDENTE', title: 'Como conseguir o código', description: 'O dependente não precisa de senha. O titular do plano gera um código de acesso para você.', fields: '<div class="dialog-information"><strong>No app do titular</strong><p>Meu Plano › no cartão do dependente › Gerar código de acesso. O código começa com DEP- e vale para uma entrada.</p></div>', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }); }
     function openDemoAccounts() {
       const rows = [
@@ -1314,11 +1337,13 @@ const shortcuts = [
           return showLoginError(`Código incorreto. Confira os 6 números ou peça um novo. ${left === 1 ? 'Resta 1 tentativa' : `Restam ${left} tentativas`}.`, loginEls.code);
         }
         if (login$.flow === 'code-login') return completeLogin();
+        if (login$.flow === 'dep') return completeLogin();
         if (login$.flow === '2fa') { if (loginForm.querySelector('[data-login-trust]')?.checked) trustDevice(login$.doc); return completeLogin(); }
         return goLoginStep('new-password');
       }
       if (step === 'new-password') {
         if (loginEls.newPassword.value.length < MIN_PASSWORD) return showLoginError(`A senha precisa ter pelo menos ${MIN_PASSWORD} caracteres.`, loginEls.newPassword);
+        if (login$.flow === 'first' && !loginForm.querySelector('[data-terms-accept]')?.checked) return showLoginError('Para criar sua conta, marque que leu e aceita os Termos de Uso e o Aviso de Privacidade.', loginForm.querySelector('[data-terms-accept]'));
         account.password = loginEls.newPassword.value;
         if (login$.flow === 'forgot' || login$.flow === 'expired') { account.passwordExpired = false; return goLoginStep('password-done'); }
         return completeLogin('Senha criada');
@@ -1774,7 +1799,9 @@ const shortcuts = [
           const ticket = createTicket({ category: String(form.get('category')), title: String(form.get('title')).trim() || 'Solicitação', request: String(form.get('request')).trim(), via: via || (fromAssistant ? 'pelo assistente' : '') });
           showToast(`Chamado ${ticket.id} aberto`);
           document.dispatchEvent(new CustomEvent('bp:protocol-created', { detail: { id: ticket.id } }));
-          setTimeout(() => openDialog({ eyebrow: 'CHAMADO ABERTO', title: `Protocolo ${ticket.id}`, description: 'Pronto! Seu pedido chegou na nossa equipe. Avisamos por aqui e pelo seu contato principal quando houver novidade.', submitLabel: 'Ver meus chamados', onSubmit: () => { navigate('chamados'); } }), 250);
+          setTimeout(() => openDialog(isAuthenticated
+            ? { eyebrow: 'CHAMADO ABERTO', title: `Protocolo ${ticket.id}`, description: 'Pronto! Seu pedido chegou na nossa equipe. Avisamos por aqui e pelo seu contato principal quando houver novidade.', submitLabel: 'Ver meus chamados', onSubmit: () => { navigate('chamados'); } }
+            : { eyebrow: 'CHAMADO ABERTO', title: `Protocolo ${ticket.id}`, description: 'Pronto! Anote o número do protocolo. A nossa equipe entra em contato em até 1 dia útil. Depois de entrar no app, você acompanha em Meus chamados.', submitLabel: 'Entendi', hideCancel: true, onSubmit: () => {} }), 250);
         },
       });
     };
