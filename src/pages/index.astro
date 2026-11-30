@@ -16,6 +16,9 @@ const plansCatalog = mockAppData.plansCatalog || [];
 const planCats = [...new Map(plansCatalog.map(p => [p.cat, p.catName])).entries()];
 const digits = v => String(v || "").replace(/\D/g, "");
 const accessHistory = mockAppData.accessHistory || [];
+const helpTutorials = mockAppData.helpTutorials || [];
+const helpVideos = mockAppData.helpVideos || [];
+const helpFaq = mockAppData.helpFaq || [];
 const consents = mockAppData.consents || [];
 const { customer, plan, beneficiaries, upgrades, billing, communications, guides, guideCatalog, contactPreferences, benefits, appointments } = mockAppData;
 const unreadMessages = communications.filter((message) => message.unread).length;
@@ -33,6 +36,7 @@ const navItems = [
   { id: "cadastro", label: "Meu cadastro", icon: "user", group: "Financeiro e solicitações" },
   { id: "avisos", label: "Comunicação", icon: "bell", group: "Financeiro e solicitações", badge: String(unreadMessages) },
   { id: "instituto", label: "Acolhimento", icon: "heart-handshake", group: "Apoio" },
+  { id: "ajuda", label: "Ajuda", icon: "help-circle", group: "Apoio" },
   { id: "bomcorp", label: "Painel da empresa", icon: "building-2", group: "Empresa" },
 ];
 const navGroups = [...new Set(navItems.map(item => item.group))].map(name => ({ name, items: navItems.filter(item => item.group === name) }));
@@ -689,6 +693,48 @@ const shortcuts = [
           <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
         </section>
 
+        <section class="screen" data-screen="ajuda" aria-labelledby="ajuda-title">
+          <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">CENTRAL DE AJUDA</p><h1 id="ajuda-title">Como podemos <strong>ajudar?</strong></h1><p class="intro-text">Passo a passo, vídeos com legenda e respostas rápidas sobre o app.</p></div></div>
+          <label class="svc-search help-search"><img src="/icons/search.svg" alt="" aria-hidden="true" /><span class="sr-only">Buscar na ajuda</span><input type="search" placeholder="Busque: boleto, carteirinha, senha, dependente…" autocomplete="off" data-help-search /></label>
+          <p class="help-empty panel" data-help-empty hidden><span>Não achamos nada com essas palavras.</span><button type="button" class="contact-action strong" data-help-ask>Perguntar ao assistente</button></p>
+          <section class="section-block" aria-labelledby="help-tut-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">TUTORIAIS</p><h2 id="help-tut-title">Escolha o que você quer <strong>fazer</strong></h2></div></div>
+            <div class="help-grid">
+              {helpTutorials.map(item => (
+                <article class="panel help-card" data-help-item data-help-text={`${item.title} ${item.text} ${item.steps.join(' ')}`}>
+                  <div class="help-card-top"><h3>{item.title}</h3><span class="soft-badge neutral"><img src="/icons/clock.svg" alt="" aria-hidden="true" />{item.minutes} min</span></div>
+                  <p>{item.text}</p>
+                  <details class="help-steps"><summary>Ver passo a passo</summary><ol>{item.steps.map(step => <li>{step}</li>)}</ol></details>
+                  <div class="help-actions">
+                    <button type="button" class="contact-action" data-help-video={item.title}><img src="/icons/play.svg" alt="" aria-hidden="true" />Assistir vídeo</button>
+                    {item.target && <button type="button" class="contact-action strong" data-help-show={item.target} data-help-route={item.route || ''}>Me mostre no app</button>}
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+          <section class="section-block" aria-labelledby="help-vid-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">VÍDEOS COM NARRAÇÃO</p><h2 id="help-vid-title">Com legenda: dá para ver <strong>sem som</strong></h2></div></div>
+            <div class="help-videos">
+              <button type="button" class="panel help-video-hero" data-help-video="Tutorial completo da Área do Cliente" data-help-item data-help-text="tutorial completo área do cliente vídeo"><span class="help-play"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><span><small>TUTORIAL COMPLETO · 14 MIN</small><strong>Tutorial completo da Área do Cliente</strong><em>Do primeiro acesso até o acolhimento, com narração e legenda.</em></span></button>
+              <ul class="help-video-list">
+                {helpVideos.map(v => <li data-help-item data-help-text={`${v.title} ${v.group} vídeo`}><button type="button" data-help-video={v.title}><span class="help-play small"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><span><strong>{v.title}</strong><small>{v.group} · {v.time}</small></span></button></li>)}
+              </ul>
+            </div>
+          </section>
+          <section class="section-block" aria-labelledby="help-faq-title" data-help-section>
+            <div class="section-heading"><div><p class="eyebrow">PERGUNTAS FREQUENTES</p><h2 id="help-faq-title">Respostas <strong>rápidas</strong></h2></div></div>
+            <div class="panel help-faq">
+              {helpFaq.map(item => <details data-help-item data-help-text={`${item.q} ${item.a}`}><summary>{item.q}</summary><p>{item.a}</p></details>)}
+            </div>
+          </section>
+          <article class="panel help-contact">
+            <div><p class="eyebrow">NÃO ACHOU O QUE PRECISAVA?</p><h3>Fale com a gente</h3><p>O assistente resolve na hora ou passa para uma pessoa da nossa equipe.</p></div>
+            <div class="help-contact-actions"><button type="button" class="button button-primary" data-open-assistant>Falar com o assistente</button><a class="button button-ghost" href="tel:08009501010"><img src="/icons/phone.svg" alt="" aria-hidden="true" /> 0800 950 1010</a><button type="button" class="button button-ghost" data-help-tour>Rever o tour do app</button></div>
+          </article>
+          <footer class="screen-footer"><button class="page-footer-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button></footer>
+        </section>
+
         <section class="screen" data-screen="chamados" aria-labelledby="chamados-title">
           <div class="page-intro"><div><button class="page-back" type="button" data-route="inicio"><span aria-hidden="true">←</span> Voltar ao início</button><p class="eyebrow">SOLICITAÇÕES</p><h1 id="chamados-title">Meus <strong>chamados</strong></h1><p class="intro-text">Acompanhe seus pedidos. O que você resolveu por telefone, WhatsApp ou no balcão também aparece aqui.</p></div><button class="button button-primary" type="button" data-ticket-new><img src="/icons/file-text.svg" alt="" aria-hidden="true" /> Abrir chamado</button></div>
           <div class="tickets-help panel"><span class="tickets-help-icon"><img src="/icons/message-circle.svg" alt="" /></span><div><strong>Antes de abrir, fale com o assistente</strong><small>Ele resolve a maioria dos pedidos na hora. Se não conseguir, ele mesmo abre o chamado para a nossa equipe.</small></div><button class="text-link" type="button" data-open-assistant>Falar com o assistente <span aria-hidden="true">→</span></button></div>
@@ -737,8 +783,8 @@ const shortcuts = [
     const toast = document.querySelector('[data-toast-box]');
     const login = document.querySelector('[data-login]');
     const protectedSurfaces = [...document.querySelectorAll('.sidebar,.app-main,.bottom-nav')];
-    const individualRoutes = new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
-    const roleRoutes = { dependente: new Set(['planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
+    const individualRoutes = new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'financeiro', 'bommed', 'instituto', 'chamados']);
+    const roleRoutes = { dependente: new Set(['ajuda', 'planos', 'rede', 'acionamento', 'inicio', 'cadastro', 'avisos', 'plano', 'carteirinha', 'bommed', 'instituto', 'chamados']), empresa: new Set(['bomcorp']) };
     const allowedRoutes = () => roleRoutes[document.body.dataset.role] || individualRoutes;
     const homeRoute = () => (document.body.dataset.role === 'empresa' ? 'bomcorp' : 'inicio');
     let isAuthenticated = sessionStorage.getItem('bp-master-authenticated') === 'true';
@@ -2520,6 +2566,38 @@ const shortcuts = [
       });
     }));
     queueMicrotask(renderCadastro);
+
+    // ---------- Central de Ajuda: busca, "Me mostre no app" e vídeos ----------
+    const helpScreen = document.querySelector('[data-screen="ajuda"]');
+    const helpSearch = helpScreen?.querySelector('[data-help-search]');
+    helpSearch?.addEventListener('input', () => {
+      const q = normalizeText(helpSearch.value).trim(); let total = 0;
+      helpScreen.querySelectorAll('[data-help-item]').forEach(item => { const ok = !q || q.split(/\s+/).every(w => normalizeText(item.dataset.helpText).includes(w)); item.hidden = !ok; if (ok) total += 1; if (ok && q && item.tagName === 'DETAILS') item.open = true; });
+      helpScreen.querySelectorAll('[data-help-section]').forEach(sec => { sec.hidden = !sec.querySelector('[data-help-item]:not([hidden])'); });
+      helpScreen.querySelector('[data-help-empty]').hidden = total > 0;
+    });
+    helpScreen?.querySelector('[data-help-ask]')?.addEventListener('click', () => document.dispatchEvent(new CustomEvent('bp:assistant-open')));
+    helpScreen?.querySelector('[data-help-tour]')?.addEventListener('click', () => { navigate('inicio'); setTimeout(() => document.dispatchEvent(new CustomEvent('bp:tour')), 400); });
+    const spotlight = selector => {
+      const el = document.querySelector(selector); if (!el) return;
+      document.dispatchEvent(new CustomEvent('bp:reveal', { detail: { el } }));
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.remove('help-spot'); void el.offsetWidth; el.classList.add('help-spot');
+        setTimeout(() => el.classList.remove('help-spot'), 4200);
+      });
+    };
+    helpScreen?.querySelectorAll('[data-help-show]').forEach(button => button.addEventListener('click', () => {
+      const route = button.dataset.helpRoute;
+      if (route) navigate(route);
+      setTimeout(() => spotlight(button.dataset.helpShow), route ? 380 : 0);
+    }));
+    helpScreen?.querySelectorAll('[data-help-video]').forEach(button => button.addEventListener('click', () => openDialog({
+      eyebrow: 'VÍDEO COM LEGENDA', title: button.dataset.helpVideo,
+      description: 'Vídeo de demonstração: o arquivo final entra aqui quando estiver pronto.',
+      fields: `<div class="help-player span-2" role="img" aria-label="Prévia do vídeo"><span class="help-play big"><img src="/icons/play.svg" alt="" aria-hidden="true" /></span><p class="help-caption">“Olá! Neste vídeo eu mostro, passo a passo, ${escapeHtml(button.dataset.helpVideo.toLocaleLowerCase('pt-BR'))}.”</p></div>`,
+      submitLabel: 'Fechar', hideCancel: true, onSubmit: () => {},
+    })));
 
     // ---------- Sino de notificações ----------
     const bellButton = document.querySelector('[data-bell-button]');
