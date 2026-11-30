@@ -1792,3 +1792,10 @@ input[type="checkbox"]:focus-visible{outline:3px solid rgba(255,255,255,.9)!impo
 .mascot-mini .mascot-eyes i{animation:mascot-mini-blink 5s infinite}
 @keyframes mascot-mini-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 @media(prefers-reduced-motion:reduce){.mascot-mini .mascot-eyes i{animation:none}}
+/* Balãozinho do mascote */
+.mascot-bubble{position:absolute;right:calc(100% - 66px + 78px);right:84px;bottom:20px;padding:8px 14px;border-radius:16px 16px 4px 16px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--navy);font-size:.5938rem;font-weight:600;white-space:nowrap;box-shadow:0 8px 22px rgba(60,70,170,.16),inset 0 0 0 1px rgba(120,110,255,.14);pointer-events:none;opacity:0;transform:translateX(8px) scale(.92);transform-origin:100% 100%;transition:opacity .25s ease,transform .35s cubic-bezier(.34,1.56,.64,1)}
+.mascot-bubble:after{content:'';position:absolute;right:-5px;bottom:7px;width:10px;height:10px;background:inherit;border-radius:0 0 3px 0;transform:rotate(-45deg);box-shadow:inset -1px -1px 0 rgba(120,110,255,.1)}
+.mascot-bubble.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
+.assistant.open .mascot-bubble{opacity:0;pointer-events:none}
+@media(max-width:599px){.mascot-bubble{right:72px;bottom:16px}}
+@media(prefers-reduced-motion:reduce){.mascot-bubble{transition:opacity .2s ease;transform:none}}

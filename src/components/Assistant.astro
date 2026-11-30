@@ -6,6 +6,7 @@
 ---
 
 <div class="assistant" data-assistant>
+  <button class="mascot-bubble" type="button" data-mascot-bubble tabindex="-1" aria-hidden="true">Posso te ajudar?</button>
   <button class="assistant-fab" type="button" data-assistant-toggle aria-expanded="false" aria-controls="assistant-panel" aria-label="Abrir assistente de dúvidas" title="Dúvidas? Fale com o assistente">
     <span class="mascot" data-mascot aria-hidden="true"><span class="mascot-shine"></span><span class="mascot-eyes" data-mascot-eyes><i></i><i></i></span><span class="mascot-cheeks"><b></b><b></b></span></span>
     <svg class="assistant-fab-close" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -417,6 +418,22 @@
     fab.addEventListener('pointerleave', () => happy(false));
     fab.addEventListener('focus', () => happy(true));
     fab.addEventListener('blur', () => happy(false));
+    // Balãozinho "Posso te ajudar?": aparece um pouco depois de entrar, some sozinho e volta no hover.
+    const bubble = document.querySelector('[data-mascot-bubble]'); const root = document.querySelector('[data-assistant]');
+    let bubbleTimer = 0;
+    const showBubble = (ms = 0) => {
+      if (!bubble || root?.classList.contains('open')) return;
+      bubble.classList.add('show'); clearTimeout(bubbleTimer);
+      if (ms) bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms);
+    };
+    const hideBubble = () => { clearTimeout(bubbleTimer); bubble?.classList.remove('show'); };
+    setTimeout(() => showBubble(7000), 2200);
+    fab.addEventListener('pointerenter', () => showBubble());
+    fab.addEventListener('pointerleave', () => { if (bubble?.classList.contains('show')) bubbleTimer = setTimeout(hideBubble, 900); });
+    fab.addEventListener('click', hideBubble);
+    bubble?.addEventListener('pointerenter', () => clearTimeout(bubbleTimer));
+    bubble?.addEventListener('pointerleave', () => { bubbleTimer = setTimeout(hideBubble, 900); });
+    bubble?.addEventListener('click', () => { hideBubble(); fab.click(); });
     fab.addEventListener('click', () => { mascot.classList.remove('bounce'); void mascot.offsetWidth; mascot.classList.add('bounce'); });
     // No celular (sem mouse), olha em volta de vez em quando.
     if (!window.matchMedia('(pointer: fine)').matches && !reduce) {
