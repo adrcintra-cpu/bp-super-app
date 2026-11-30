@@ -47,7 +47,7 @@ export const mockBeneficiaries = [
   { id: "fernando", name: "Fernando Ernerto", role: "Titular", number: "BP-248197-22", benefitCode: "BP 9284 7712", cpf: "529.982.247-25", birth: "12/04/1972", initials: "FE", detail: "Titular" },
   { id: "joao", name: "João da Silva", role: "Cônjuge", number: "BP-248197-23", benefitCode: "BP 9284 7713", cpf: "248.438.034-80", birth: "14/02/1976", initials: "JS", detail: "Cônjuge" },
   { id: "ana", name: "Ana da Silva", role: "Filha", number: "BP-248197-24", benefitCode: "BP 9284 7714", cpf: "390.533.447-05", birth: "22/07/2009", initials: "AS", detail: "Filha • 17 anos", accessCode: "DEP-4821" },
-  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715", cpf: "153.509.460-56", birth: "05/03/2014", initials: "LS", detail: "Filho • 12 anos" },
+  { id: "lucas", name: "Lucas da Silva", role: "Filho", number: "BP-248197-25", benefitCode: "BP 9284 7715", cpf: "153.509.460-56", birth: "05/03/2014", initials: "LS", detail: "Filho • 12 anos", missing: "RG" },
 ];
 
 export const mockBilling = {
@@ -80,10 +80,11 @@ export const mockBilling = {
 };
 
 export const mockCommunications = [
-  { category: "financeiro", unread: true, label: "FINANCEIRO", title: "Boleto disponível", message: "Sua mensalidade de outubro vence em 10/10.", time: "há 2h" },
-  { category: "bommed", unread: true, label: "BOMMED", title: "Nova guia autorizada", message: "Guia médica autorizada para Dr. Paulo Andrade.", time: "ontem" },
+  { category: "financeiro", unread: true, label: "FINANCEIRO", title: "Fatura de dezembro disponível", message: "Sua mensalidade de R$ 250,00 vence em 10/12. Pague por Pix ou boleto.", time: "há 2h", route: "financeiro" },
+  { category: "bommed", unread: true, label: "BOMMED", title: "Nova guia autorizada", message: "Guia médica autorizada para Dr. Paulo Andrade.", time: "ontem", route: "bommed" },
   { category: "notice", unread: false, label: "CADASTRO", title: "Telefone confirmado", message: "Seu novo telefone foi verificado com sucesso.", time: "2 dias" },
-  { category: "notice", unread: false, label: "COMUNICADO", title: "Novo benefício disponível", message: "Conheça as novas vantagens para titulares.", time: "5 dias" },
+  { category: "notice", unread: false, label: "COMUNICADO", title: "Novo benefício disponível", message: "Conheça as novas vantagens para titulares.", time: "5 dias", route: "planos" },
+  { category: "notice", unread: false, label: "NOVIDADE", title: "Novo app da Área do Cliente", message: "Entrar ficou mais fácil: só o CPF, e você pode confiar no seu aparelho por 30 dias.", time: "1 semana" },
 ];
 
 export const mockGuides = [
@@ -205,6 +206,94 @@ export const mockAppData = {
     { id: "corp", cat: "outros", catName: "Outros serviços", name: "BomCorp", text: "Multiassistência corporativa para empresas, com gerente de conta dedicado.", price: "Sob consulta", items: ["Assistência funeral e telemedicina para funcionários", "Gerente de conta dedicado", "4 níveis modulares ou plano sob medida"] },
     { id: "legado", cat: "outros", catName: "Outros serviços", name: "Meu Legado", text: "Planejamento sucessório, inventário em cartório e memória digital.", price: "Sob consulta", items: ["Inventário extrajudicial em cartório", "Planejamento sucessório em vida", "Cofre de memórias digitais"] },
   ],
+  // Meu Cadastro › Histórico de acessos (demonstração).
+  accessHistory: [
+    { when: "Hoje, 17:32", device: "Safari no iPhone", place: "Barueri, SP", how: "Senha + aparelho confiável", current: true },
+    { when: "Hoje, 09:14", device: "Chrome no Windows", place: "Barueri, SP", how: "Senha + código por SMS" },
+    { when: "27/11/2026, 22:41", device: "Safari no iPhone", place: "Barueri, SP", how: "Biometria" },
+    { when: "24/11/2026, 08:03", device: "Chrome no Android", place: "Campinas, SP", how: "Senha + código por SMS" },
+    { when: "18/11/2026, 19:27", device: "Chrome no Windows", place: "Barueri, SP", how: "Senha + código por SMS" },
+  ],
+  // Meu Cadastro › Segurança › Privacidade (LGPD). Versões como no sistema atual.
+  consents: [
+    { id: "biometria", title: "Verificação de identidade por biometria facial", version: "2026-09", optional: true, on: false, text: "Para conferir sua identidade, comparamos a foto do seu documento com uma selfie. Biometria é dado pessoal sensível (LGPD, art. 5º, II) e depende do seu consentimento. As imagens não ficam guardadas. Você pode revogar quando quiser, sem afetar o contrato." },
+    { id: "marketing", title: "Novidades e campanhas por e-mail e WhatsApp", version: "2026-09", optional: true, on: false, text: "Autorização opcional para receber novidades, campanhas e ofertas do Grupo Bom Pastor. Recusar não afeta seu plano nem o atendimento. Avisos do contrato (vencimento, cobrança, situação) continuam chegando." },
+    { id: "privacidade", title: "Aviso de Privacidade", version: "2026-09", optional: false, on: true, text: "Usamos CPF, nome, nascimento, endereço, telefone e e-mail para identificar você, cumprir o contrato, emitir cobrança e atender. Base legal: execução do contrato e obrigações legais (LGPD, art. 7º, II e V)." },
+    { id: "termos", title: "Termos de Uso do app", version: "2026-09", optional: false, on: true, text: "Você é responsável por manter sua senha e seus códigos de acesso em sigilo. O app não substitui os canais oficiais nem os prazos do contrato." },
+  ],
+  // Central de Ajuda (conteúdo do sistema atual, com "Me mostre no app" apontando para as telas da V2).
+  helpTutorials: [
+    { id: "pagar", title: "Como pagar minha fatura", text: "Boleto, Pix e 2ª via, sem sair de casa.", minutes: 2, route: "financeiro", target: "[data-invoice]", steps: ["Abra Financeiro no menu.", "Na fatura em destaque, toque em \"Copiar código Pix\" ou em \"2ª via boleto\".", "Cole o código no app do seu banco e confirme.", "Pelo Pix a baixa é na hora. Pelo boleto, em até 2 dias úteis."] },
+    { id: "guia", title: "Como emitir uma guia médica", text: "Ache um médico da rede e tire a guia na hora.", minutes: 3, route: "bommed", target: "[data-guide-flow]", steps: ["Abra Guias e atendimentos.", "Escolha consulta, exame ou terapia e busque a especialidade.", "Confira para quem é a guia e o local.", "Toque em \"Emitir guia\" e apresente no atendimento."] },
+    { id: "carteirinha", title: "Como mostrar a carteirinha", text: "Na tela do celular, pelo WhatsApp ou no papel.", minutes: 1, route: "carteirinha", target: ".wallet-card", steps: ["Abra Carteirinha.", "Escolha de quem é a carteirinha.", "Mostre o QR ou o código do benefício ao parceiro.", "Se precisar, envie pelo WhatsApp ou imprima."] },
+    { id: "chamado", title: "Como abrir um chamado", text: "Faça um pedido para a nossa equipe e acompanhe.", minutes: 2, route: "chamados", target: "[data-ticket-new]", steps: ["Abra Meus chamados.", "Toque em \"Abrir chamado\" e escolha o assunto.", "Escreva o que você precisa e envie.", "Acompanhe as respostas na linha do tempo do chamado."] },
+    { id: "dependente", title: "Como atualizar um dependente", text: "Corrija nome, CPF, telefone ou e-mail de quem está no plano.", minutes: 2, route: "cadastro", target: "#cad-panel-dependentes", steps: ["Abra Meu cadastro.", "Toque na aba Dependentes e códigos.", "No dependente, toque em \"Atualizar informações\".", "Confira os dados e salve."] },
+    { id: "codigo", title: "Como o meu dependente entra no app", text: "Gere o código de acesso para ele.", minutes: 2, route: "cadastro", target: "#cad-panel-dependentes .cad-dep", steps: ["Abra Meu cadastro › Dependentes e códigos.", "No dependente, toque em \"Gerar código de acesso\".", "Envie o código para ele. Vale por 24 horas.", "Na entrada do app, ele digita o CPF dele e o código."] },
+    { id: "primeiro", title: "Primeiro acesso: criar a senha", text: "Para o titular que ainda não tem senha.", minutes: 3, steps: ["Na entrada do app, digite seu CPF.", "Confirme sua data de nascimento.", "Digite o código que chega por SMS.", "Crie sua senha e aceite os termos."] },
+    { id: "urgente", title: "Como pedir ajuda urgente", text: "Plantão 24 horas, guincho e assistência funeral.", minutes: 1, route: "acionamento", target: ".sos-central", steps: ["Abra Serviços 24h no menu.", "Ligue grátis para 0800 940 3227, a qualquer hora.", "Ou busque o serviço pelo que aconteceu, por exemplo \"pneu furado\".", "Em risco de vida, ligue 192 (SAMU)."] },
+    { id: "letra", title: "Como deixar a letra maior", text: "Letra, cores e botões do seu jeito.", minutes: 1, target: "[data-accessibility-button]", steps: ["Toque no botão de acessibilidade, ao lado da sua foto.", "Use A+ para aumentar a letra.", "A escolha fica salva neste aparelho."] },
+  ],
+  helpVideos: [
+    { group: "Entrar no app", title: "Primeiro acesso: criar a senha", time: "1 min 34 s" },
+    { group: "Entrar no app", title: "Entrar no app", time: "55 s" },
+    { group: "Entrar no app", title: "Esqueci minha senha", time: "1 min 12 s" },
+    { group: "Entrar no app", title: "Código e entrada do dependente", time: "1 min 45 s" },
+    { group: "Área do cliente", title: "Tela Início e menu", time: "1 min 17 s" },
+    { group: "Área do cliente", title: "Meu Plano e Carteirinha", time: "1 min 5 s" },
+    { group: "Área do cliente", title: "Financeiro: pagar o boleto", time: "1 min" },
+    { group: "Área do cliente", title: "Rede credenciada e guias", time: "57 s" },
+    { group: "Área do cliente", title: "Serviços 24h e chamados", time: "1 min 7 s" },
+    { group: "Área do cliente", title: "Planos e benefícios", time: "43 s" },
+    { group: "Área do cliente", title: "Meu cadastro", time: "53 s" },
+    { group: "Área do cliente", title: "Novidades, Ajuda e Acolhimento", time: "1 min 38 s" },
+  ],
+  helpFaq: [
+    { q: "Como eu pago minha fatura?", a: "Em Financeiro, na fatura em destaque: copie o código Pix ou baixe a 2ª via do boleto. Parcelas atrasadas já mostram o valor com multa e juros. Parcelas expiradas têm o botão \"Gerar boleto atualizado\"." },
+    { q: "Como funciona a carteirinha digital?", a: "Em Carteirinha, escolha de quem é e mostre o QR ou o código do benefício ao parceiro. O QR vale 7 dias e você gera outro quando quiser. Dá para enviar pelo WhatsApp ou imprimir." },
+    { q: "Como incluo ou atualizo um dependente?", a: "Em Meu cadastro › Dependentes e códigos. Atualizar telefone e e-mail é na hora. Incluir ou retirar alguém vira um chamado para a nossa equipe, e você acompanha em Meus chamados." },
+    { q: "Meu dependente não tem senha. Como ele acessa?", a: "Ele não precisa de senha: gere um código de acesso em Meu cadastro › Dependentes e códigos. Na entrada do app, ele digita o CPF dele e o código, que vale por 24 horas." },
+    { q: "Esqueci minha senha. O que eu faço?", a: "Na entrada do app, digite seu CPF e toque em \"Esqueci minha senha\". Enviamos um código por SMS ou e-mail e você cria uma senha nova." },
+    { q: "Como funciona a rede credenciada (Bom Med)?", a: "Em Rede credenciada, escolha estado, cidade e especialidade, ou peça para o assistente: \"dentista perto de casa\". Toque em \"Emitir guia\" no local escolhido e apresente a guia no atendimento." },
+    { q: "Como abro um chamado e acompanho?", a: "Em Meus chamados, toque em \"Abrir chamado\". Cada chamado tem protocolo e linha do tempo com as respostas. Pedidos feitos por telefone ou no balcão também aparecem lá." },
+    { q: "Como faço a troca de titularidade do plano?", a: "Em Meu cadastro › Dados e cobrança › Outras solicitações, toque em \"Trocar o titular do plano\". A nossa equipe entra em contato para conferir os documentos." },
+    { q: "Meus dados estão errados. Como corrijo?", a: "Em Meu cadastro › Dados e cobrança, corrija nome, endereço e CEP e salve. Contatos (e-mail e telefone) você confirma por código na mesma tela." },
+  ],
+  // Bom Corp (painel do gestor): empresa, contratos e colaboradores (demonstração).
+  company: {
+    name: "Empresa Demo Ltda", cnpj: "11.222.333/0001-81", manager: "Camila Torres", managerPhone: "(19) 3451-2200",
+    contracts: [{ id: "CT-1021", name: "Bom Corp Essencial", perLife: 18.9 }, { id: "CT-2041", name: "Bom Corp Saúde", perLife: 39.9 }],
+    invoice: { month: "Dezembro 2026", due: "10/12/2026" },
+  },
+  employees: [
+    {"id": "c1", "name": "Ana Souza", "email": "ana.souza@empresademo.com.br", "cpf": "123.456.789-09", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 2, "since": "03/2024"},
+    {"id": "c2", "name": "Carlos Mendes", "email": "carlos.mendes@empresademo.com.br", "cpf": "353.798.388-39", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "07/2024"},
+    {"id": "c3", "name": "Júlia Rocha", "email": "julia.rocha@empresademo.com.br", "cpf": "", "contract": "CT-1021", "status": "semcpf", "addedThisMonth": true, "dependents": 0, "since": "11/2026"},
+    {"id": "c4", "name": "Paula Rocha", "email": "paula.rocha@empresademo.com.br", "cpf": "111.444.777-35", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 3, "since": "09/2025"},
+    {"id": "c5", "name": "Marcos Vieira", "email": "marcos.vieira@empresademo.com.br", "cpf": "", "contract": "CT-2041", "status": "semcpf", "addedThisMonth": false, "dependents": 1, "since": "05/2023"},
+    {"id": "c6", "name": "Renata Lima", "email": "renata.lima@empresademo.com.br", "cpf": "248.438.034-80", "contract": "CT-1021", "status": "ativo", "addedThisMonth": true, "dependents": 0, "since": "11/2026"},
+    {"id": "c7", "name": "Tiago Alves", "email": "tiago.alves@empresademo.com.br", "cpf": "390.533.447-05", "contract": "CT-2041", "status": "ativo", "addedThisMonth": true, "dependents": 2, "since": "11/2026"},
+    {"id": "c8", "name": "Beatriz Nunes", "email": "beatriz.nunes@empresademo.com.br", "cpf": "153.509.460-56", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "07/2024"},
+    {"id": "c9", "name": "Eduardo Prado", "email": "eduardo.prado@empresademo.com.br", "cpf": "529.982.247-25", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "01/2025"},
+    {"id": "c10", "name": "Fernanda Costa", "email": "fernanda.costa@empresademo.com.br", "cpf": "714.602.380-01", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 2, "since": "09/2025"},
+    {"id": "c11", "name": "Gustavo Ramos", "email": "gustavo.ramos@empresademo.com.br", "cpf": "862.191.340-43", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "05/2023"},
+    {"id": "c12", "name": "Helena Duarte", "email": "helena.duarte@empresademo.com.br", "cpf": "935.411.347-80", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "02/2024"},
+    {"id": "c13", "name": "Igor Martins", "email": "igor.martins@empresademo.com.br", "cpf": "028.462.960-68", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 3, "since": "03/2024"},
+    {"id": "c14", "name": "Juliana Freitas", "email": "juliana.freitas@empresademo.com.br", "cpf": "455.893.870-36", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "07/2024"},
+    {"id": "c15", "name": "Leonardo Batista", "email": "leonardo.batista@empresademo.com.br", "cpf": "610.337.560-30", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "01/2025"},
+    {"id": "c16", "name": "Mariana Teixeira", "email": "mariana.teixeira@empresademo.com.br", "cpf": "374.125.680-95", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 2, "since": "09/2025"},
+    {"id": "c17", "name": "Nicolas Pereira", "email": "nicolas.pereira@empresademo.com.br", "cpf": "813.270.050-04", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "05/2023"},
+    {"id": "c18", "name": "Olívia Cardoso", "email": "olivia.cardoso@empresademo.com.br", "cpf": "262.548.870-49", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "02/2024"},
+    {"id": "c19", "name": "Pedro Henrique Lopes", "email": "pedro.lopes@empresademo.com.br", "cpf": "097.586.640-90", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 2, "since": "03/2024"},
+    {"id": "c20", "name": "Rafaela Monteiro", "email": "rafaela.monteiro@empresademo.com.br", "cpf": "541.903.170-27", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "07/2024"},
+    {"id": "c21", "name": "Sérgio Antunes", "email": "sergio.antunes@empresademo.com.br", "cpf": "689.144.820-63", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "01/2025"},
+    {"id": "c22", "name": "Tatiane Gomes", "email": "tatiane.gomes@empresademo.com.br", "cpf": "317.250.430-14", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "09/2025"},
+    {"id": "c23", "name": "Vinícius Barros", "email": "vinicius.barros@empresademo.com.br", "cpf": "926.471.810-52", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 2, "since": "05/2023"},
+    {"id": "c24", "name": "Yasmin Correia", "email": "yasmin.correia@empresademo.com.br", "cpf": "180.632.950-88", "contract": "CT-2041", "status": "ativo", "addedThisMonth": false, "dependents": 0, "since": "02/2024"},
+    {"id": "c25", "name": "Wagner Siqueira", "email": "wagner.siqueira@empresademo.com.br", "cpf": "733.508.160-71", "contract": "CT-1021", "status": "ativo", "addedThisMonth": false, "dependents": 1, "since": "03/2024"},
+    {"id": "c26", "name": "Lúcia Fontes", "email": "lucia.fontes@empresademo.com.br", "cpf": "402.817.630-19", "contract": "CT-2041", "status": "excluido", "addedThisMonth": false, "dependents": 0, "since": "07/2024", "removed": "10/11/2026"},
+    {"id": "c27", "name": "Roberto Dias", "email": "roberto.dias@empresademo.com.br", "cpf": "586.024.190-77", "contract": "CT-1021", "status": "excluido", "addedThisMonth": false, "dependents": 1, "since": "01/2025", "removed": "10/11/2026"},
+    {"id": "c28", "name": "Sandra Melo", "email": "sandra.melo@empresademo.com.br", "cpf": "659.731.240-05", "contract": "CT-1021", "status": "excluido", "addedThisMonth": false, "dependents": 0, "since": "09/2025", "removed": "10/11/2026"},
+  ],
   // Preferência de comunicação: assunto × canal. "locked" = obrigatório por segurança.
   contactPreferences: {
     channels: [{ id: "email", label: "E-mail" }, { id: "sms", label: "SMS" }, { id: "whatsapp", label: "WhatsApp" }, { id: "app", label: "App" }],
@@ -220,9 +309,11 @@ export const mockAppData = {
   communications: mockCommunications,
   // Meus Chamados (protocolos). status: registrado | andamento | pendencia | concluido
   tickets: [
-    { id: "BP-2611-0412", category: "Plano e contrato", title: "2ª via do contrato assinado", opened: "28/11/2026, 11:12", status: "andamento", request: "Quero uma cópia do contrato para conferir os dependentes incluídos.", update: "Equipe de contratos separando a cópia assinada. Envio por e-mail em até 2 dias úteis.", updated: "29/11/2026" },
-    { id: "BP-2611-0388", category: "Dependentes", title: "Incluir dependente: Marcos", opened: "11/11/2026, 14:45", status: "pendencia", request: "Incluir meu sogro, Marcos, como dependente do plano.", update: "Falta a foto do documento com CPF do Marcos. Responda este chamado com o arquivo para seguirmos.", updated: "26/11/2026", need: "Enviar documento com CPF" },
-    { id: "BP-2607-0130", category: "Cadastro", title: "Atualização do endereço de cobrança", opened: "03/07/2026, 09:30", status: "concluido", request: "Mudei de endereço e preciso atualizar a cobrança.", update: "Endereço atualizado e confirmado por telefone.", updated: "04/07/2026" },
+    { id: "BP-2611-0455", owner: "empresa", category: "Cadastro", title: "Incluir colaboradora: Renata Lima", opened: "18/11/2026, 10:20", status: "concluido", request: "Inclusão no contrato CT-1021.", update: "Renata incluída no contrato Bom Corp Essencial.", updated: "19/11/2026", history: [{ when: "18/11/2026, 10:20", who: "Você, pelo painel", text: "Pedido registrado." }, { when: "19/11/2026, 09:02", who: "Camila · Gerente de conta", text: "Inclusão feita no contrato CT-1021." }] },
+    { id: "BP-2611-0461", owner: "empresa", category: "Plano e contrato", title: "Trocar plano: Ana Souza", opened: "25/11/2026, 16:05", status: "andamento", request: "Passar Ana Souza para o Bom Corp Saúde.", update: "Troca agendada para a próxima fatura.", updated: "26/11/2026", history: [{ when: "25/11/2026, 16:05", who: "Você, pelo painel", text: "Pedido registrado." }, { when: "26/11/2026, 11:40", who: "Camila · Gerente de conta", text: "Troca agendada para a próxima fatura." }] },
+    { id: "BP-2611-0412", category: "Plano e contrato", title: "2ª via do contrato assinado", opened: "28/11/2026, 11:12", status: "andamento", request: "Quero uma cópia do contrato para conferir os dependentes incluídos.", update: "Equipe de contratos separando a cópia assinada. Envio por e-mail em até 2 dias úteis.", updated: "29/11/2026", history: [{ when: "28/11/2026, 11:12", who: "Você, pelo app", text: "Pedido registrado." }, { when: "28/11/2026, 15:40", who: "Carla · Contratos", text: "Recebemos o pedido e separamos a pasta do seu contrato." }, { when: "29/11/2026, 10:05", who: "Carla · Contratos", text: "Cópia assinada localizada. Envio por e-mail em até 2 dias úteis." }] },
+    { id: "BP-2611-0388", category: "Dependentes", title: "Incluir dependente: Marcos", opened: "11/11/2026, 14:45", status: "pendencia", request: "Incluir meu sogro, Marcos, como dependente do plano.", update: "Falta a foto do documento com CPF do Marcos. Responda este chamado com o arquivo para seguirmos.", updated: "26/11/2026", need: "Enviar documento com CPF", history: [{ when: "11/11/2026, 14:45", who: "Você, por telefone", text: "Pedido registrado pela central 0800." }, { when: "12/11/2026, 09:20", who: "Rafael · Cadastro", text: "Documentos recebidos pelo WhatsApp. Conferindo com a unidade." }, { when: "26/11/2026, 16:02", who: "Rafael · Cadastro", text: "Falta a foto do documento com CPF do Marcos." }] },
+    { id: "BP-2607-0130", category: "Cadastro", title: "Atualização do endereço de cobrança", opened: "03/07/2026, 09:30", status: "concluido", request: "Mudei de endereço e preciso atualizar a cobrança.", update: "Endereço atualizado e confirmado por telefone.", updated: "04/07/2026", history: [{ when: "03/07/2026, 09:30", who: "Você, no balcão", text: "Pedido registrado na unidade Barueri." }, { when: "04/07/2026, 11:18", who: "Júlia · Cadastro", text: "Endereço atualizado e confirmado com você por telefone." }] },
   ],
   // Parcelas em aberto para a central de pendências (plano inadimplente).
   overdueInstallments: [
