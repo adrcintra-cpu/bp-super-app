@@ -2330,3 +2330,8 @@ html[data-theme="dark"] .corp-facts dd a,html[data-theme="dark"] .corp-missing{c
 .bot{filter:drop-shadow(0 .14em .14em rgba(70,90,255,.35))}
 .mascot.bot.happy .mascot-eyes i{border-width:.034em}
 html[data-theme="dark"] .bot-band{border-color:#4a5596;box-shadow:inset 0 .012em 0 rgba(255,255,255,.28)}
+/* Mascote 20% maior */
+.assistant .assistant-fab{width:79px;height:79px}
+.assistant-fab .mascot.bot{font-size:79px}
+.mascot-bubble{right:97px}
+@media(max-width:599px){.assistant .assistant-fab{width:70px;height:70px}.assistant-fab .mascot.bot{font-size:70px}.mascot-bubble{right:84px}}
